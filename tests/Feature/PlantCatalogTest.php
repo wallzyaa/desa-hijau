@@ -20,7 +20,8 @@ class PlantCatalogTest extends TestCase
 
     public function test_daftar_tanaman_menampilkan_data_dari_database(): void
     {
-        $this->seed(PlantSeeder::class);
+        $this->seed(\Database\Seeders\PlantSeeder::class);
+        $this->seed(\Database\Seeders\DummyPlantSeeder::class);
 
         $this->get('/tanaman')
             ->assertOk()
@@ -62,6 +63,32 @@ class PlantCatalogTest extends TestCase
 
         $this->assertSame('jahe-merah', $pertama->slug);
         $this->assertSame('jahe-merah-2', $kedua->slug);
+    }
+
+    public function test_foto_tidak_ada_memakai_gambar_placeholder(): void
+    {
+        $plant = Plant::create([
+            'nama_tanaman' => 'Contoh',
+            'kategori' => 'TOGA',
+            'foto_url' => 'url-foto-jahe.jpg',
+        ]);
+
+        $this->assertStringEndsWith('images/placeholder-tanaman.svg', $plant->foto_src);
+
+        $this->get('/tanaman/'.$plant->slug)
+            ->assertOk()
+            ->assertSee('images/placeholder-tanaman.svg', false);
+    }
+
+    public function test_foto_berupa_url_penuh_dipakai_apa_adanya(): void
+    {
+        $plant = Plant::create([
+            'nama_tanaman' => 'Contoh URL',
+            'kategori' => 'Bunga',
+            'foto_url' => 'https://contoh.test/foto.jpg',
+        ]);
+
+        $this->assertSame('https://contoh.test/foto.jpg', $plant->foto_src);
     }
 
     public function test_perintah_import_csv_menambah_data_dan_melewati_duplikat(): void
