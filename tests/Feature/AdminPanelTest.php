@@ -153,13 +153,72 @@ class AdminPanelTest extends TestCase
         $this->assertDatabaseHas('plants', ['nama_tanaman' => '[DUMMY] Bayam Hijau']);
     }
 
-    public function test_seeder_produksi_tanpa_dummy(): void
+    public function test_seeder_produksi_kosong_tanpa_data_tanaman(): void
     {
         $this->seed(ProductionSeeder::class);
 
-        $this->assertDatabaseCount('plants', 1);
-        $this->assertDatabaseHas('plants', ['slug' => 'jahe']);
-        $this->assertDatabaseMissing('plants', ['nama_tanaman' => '[DUMMY] Mawar Merah']);
+        $this->assertDatabaseCount('plants', 0);
+    }
+
+    public function test_foto_besar_diperkecil_jadi_jpeg_1200px(): void
+    {
+        Storage::fake('public');
+        $this->seed(PlantSeeder::class);
+        $plant = Plant::where('slug', 'jahe')->firstOrFail();
+
+        $besar = UploadedFile::fake()->image('besar.jpg', 2400, 1800);
+
+        Livewire::test(EditPlant::class, ['record' => $plant->getRouteKey()])
+            ->fillForm(['foto_url' => $besar])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $plant->refresh();
+
+        $this->assertStringEndsWith('.jpg', $plant->foto_url);
+        Storage::disk('public')->assertExists($plant->foto_url);
+
+        $info = getimagesize(Storage::disk('public')->path($plant->foto_url));
+
+        $this->assertSame(1200, $info[0]);
+        $this->assertSame(900, $info[1]);
+        $this->assertSame(IMAGETYPE_JPEG, $info[2]);
+    }
+
+    public function test_foto_kecil_tidak_diperbesar(): void
+    {
+        Storage::fake('public');
+        $this->seed(PlantSeeder::class);
+        $plant = Plant::where('slug', 'jahe')->firstOrFail();
+
+        $kecil = UploadedFile::fake()->image('kecil.png', 600, 400);
+
+        Livewire::test(EditPlant::class, ['record' => $plant->getRouteKey()])
+            ->fillForm(['foto_url' => $kecil])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $info = getimagesize(Storage::disk('public')->path($plant->fresh()->foto_url));
+
+        $this->assertSame(600, $info[0]);
+        $this->assertSame(400, $info[1]);
+        $this->assertSame(IMAGETYPE_JPEG, $info[2]);
+    }
+
+    public function test_foto_lebih_dari_8mb_ditolak(): void
+    {
+        Storage::fake('public');
+        $this->seed(PlantSeeder::class);
+        $plant = Plant::where('slug', 'jahe')->firstOrFail();
+
+        $terlaluBesar = UploadedFile::fake()->image('besar.jpg', 3000, 3000)->size(9000);
+
+        Livewire::test(EditPlant::class, ['record' => $plant->getRouteKey()])
+            ->fillForm(['foto_url' => $terlaluBesar])
+            ->call('save')
+            ->assertHasFormErrors(['foto_url']);
+
+        $this->assertSame('url-foto-jahe.jpg', $plant->fresh()->foto_url);
     }
 
     public function test_template_csv_bisa_dibaca_perintah_import(): void

@@ -3,11 +3,13 @@
 namespace App\Filament\Resources\Plants\Schemas;
 
 use App\Models\Plant;
+use App\Support\PlantPhoto;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Illuminate\Http\UploadedFile;
 
 class PlantForm
 {
@@ -65,8 +67,9 @@ class PlantForm
                     ->disk('public')
                     ->directory('plants')
                     ->visibility('public')
-                    ->maxSize(2048)
-                    ->helperText('JPG/PNG/WebP, maksimal 2 MB. Kosongkan untuk memakai gambar placeholder.')
+                    ->maxSize(8192)
+                    ->helperText('JPG/PNG/WebP, maksimal 8 MB. Foto otomatis diperkecil (lebar maks 1200 px, JPEG kualitas 80) agar ringan dibuka di HP. Kosongkan untuk memakai gambar placeholder.')
+                    ->saveUploadedFileUsing(fn (UploadedFile $file): ?string => app(PlantPhoto::class)->store($file))
                     ->columnSpanFull(),
                 TextInput::make('link_bibit')
                     ->label('Link pembelian bibit')
