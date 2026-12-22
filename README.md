@@ -14,7 +14,7 @@ Admin mengelola data lewat panel Filament (`/admin`).
 ## Status fitur
 
 - [x] Fase 1 — migration & model `Plant`, seeder (contoh Jahe + 2 data `[DUMMY]`), perintah `plants:import`, halaman daftar `/tanaman` dan detail `/tanaman/{slug}`, test route
-- [ ] Fase 2 — admin Filament: login, CRUD tanaman, upload foto, ubah status, dashboard
+- [x] Fase 2 — admin Filament: login, CRUD tanaman, upload foto, ubah status, dashboard jumlah tanaman per kategori, seeder lokal vs produksi, template CSV
 - [ ] Fase 3 — filter kategori, pencarian, beranda final (menunggu wireframe), halaman tentang & kontak
 - [ ] Fase 4 — QR code per tanaman + download PNG/SVG + download semua, pengecekan akhir
 
@@ -58,14 +58,21 @@ Catatan: di Git Bash pada Windows, perintah `composer` bawaan Laragon bisa gagal
 
 ## Data tanaman
 
-Seeder bawaan hanya berisi 1 contoh dari divisi acara (Jahe) dan 2 data dummy berawalan `[DUMMY]` untuk uji tampilan. Data 27 tanaman asli belum dimasukkan.
+Data 27 tanaman asli belum dimasukkan. Seeder bawaan hanya berisi 1 contoh dari divisi acara (Jahe). Data dummy (`[DUMMY] Bayam Hijau`, `[DUMMY] Mawar Merah`) hanya untuk uji tampilan di lokal.
+
+Template CSV siap isi ada di `docs/template-tanaman.csv` (header + 1 baris contoh Jahe).
+
+### Seeder: lokal vs produksi
+
+- `DatabaseSeeder` (`php artisan migrate --seed`): menjalankan `PlantSeeder` (Jahe) dan **hanya di environment `local`** menambahkan `DummyPlantSeeder`. Di produksi/`testing`, data dummy tidak ikut.
+- `ProductionSeeder` (`php artisan db:seed --class=ProductionSeeder --force`): sengaja kosong, tidak menambah tanaman apa pun (termasuk Jahe). Data produksi diisi lewat panel admin `/admin` atau `plants:import`.
 
 ### Impor CSV
 
-Setelah CSV 27 tanaman tersedia:
+Setelah CSV 27 tanaman tersedia (isi `docs/template-tanaman.csv` lalu impor, atau pakai file lain):
 
 ```bash
-php artisan plants:import path/ke/data-tanaman.csv
+php artisan plants:import docs/template-tanaman.csv
 ```
 
 Kolom CSV yang dibaca (urutan bebas, nama kolom huruf kecil):
@@ -80,13 +87,29 @@ Kolom CSV yang dibaca (urutan bebas, nama kolom huruf kecil):
 
 ## Akun admin
 
-Panel admin ada di `/admin` (Filament). Buat akun admin lewat terminal:
+Panel admin ada di `/admin` (Filament). Hanya user dengan `is_admin = true` yang bisa masuk panel; user baru tanpa `is_admin` akan ditolak (403). Tidak ada halaman registrasi publik.
+
+Buat akun admin lewat terminal — password tidak disimpan di seeder maupun repo:
 
 ```bash
 php artisan make:filament-user
 ```
 
-Isi nama, email, dan password. (Login dan CRUD tanaman tersedia di Fase 2.)
+Perintah ini otomatis menandai user baru sebagai `is_admin = true`. Isi nama, email, dan password.
+
+Di produksi:
+- Jalankan `php artisan make:filament-user` di server (atau lewat SSH/terminal hosting) untuk membuat admin baru.
+- Kalau akun sudah ada di tabel `users` tapi belum bisa masuk, set `is_admin = 1`:
+  ```bash
+  php artisan tinker --execute="App\Models\User::where('email', 'email@admin')->update(['is_admin' => true]);"
+  ```
+- Jangan pernah mengisi password admin di seeder atau commit ke repo.
+
+Di panel admin tersedia:
+- **Tanaman**: daftar, cari, tambah, edit, hapus, ubah status tanam, dan unggah foto (disimpan di `storage/app/public/plants`, tampil di halaman publik lewat `/storage/...`). Foto maksimal 8 MB dan otomatis diperkecil saat upload: lebar maksimal 1200 px, JPEG kualitas 80.
+- **Dashboard**: jumlah total tanaman dan jumlah per kategori (Sayuran, Bunga, TOGA).
+
+Pastikan `php artisan storage:link` sudah dijalankan agar foto hasil upload tampil di halaman publik.
 
 ## Pengujian
 
@@ -101,6 +124,8 @@ Test mencakup beranda, daftar tanaman, detail tanaman, 404 untuk slug yang tidak
 - Selama foto asli belum tersedia, tampilan memakai gambar placeholder `public/images/placeholder-tanaman.svg`.
 - Foto yang diunggah lewat admin disimpan di disk `public` (jalankan `php artisan storage:link` di server).
 - Kolom `foto_url` bisa berisi URL penuh (mis. `https://...`) atau path file di disk `public`.
+- Saat upload, foto otomatis diperkecil (lebar maks 1200 px, JPEG kualitas 80) dan diputar sesuai orientasi EXIF supaya foto portrait dari HP tidak miring. Rotasi EXIF hanya jalan kalau ekstensi PHP `exif` aktif; kalau tidak ada, foto tetap tersimpan tanpa error (hanya orientasinya tidak dikoreksi).
+- Ekstensi PHP yang dibutuhkan hosting: `gd` (dengan dukungan **JPEG** dan **WebP**), `pdo_mysql`, `fileinfo`, `mbstring`, `openssl`, `zip`; `exif` disarankan. Cek dengan `php -r "print_r(gd_info());"`.
 
 ## Deploy (ringkas)
 
@@ -110,7 +135,8 @@ Test mencakup beranda, daftar tanaman, detail tanaman, 404 untuk slug yang tidak
    ```bash
    composer install --no-dev --optimize-autoloader
    php artisan key:generate
-   php artisan migrate --force --seed
+   php artisan migrate --force
+   php artisan db:seed --class=ProductionSeeder --force   # kosong; data diisi lewat admin atau plants:import
    php artisan storage:link
    php artisan optimize
    ```
