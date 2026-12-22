@@ -1,0 +1,109 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+class Plant extends Model
+{
+    use HasFactory;
+
+    public const KATEGORI = ['Sayuran', 'Bunga', 'TOGA'];
+
+    public const STATUS = ['Belum ditanam', 'Sudah ditanam'];
+
+    public const STATUS_BELUM = 'Belum ditanam';
+
+    public const STATUS_SUDAH = 'Sudah ditanam';
+
+    protected $fillable = [
+        'nama_tanaman',
+        'slug',
+        'nama_ilmiah',
+        'kategori',
+        'deskripsi',
+        'ciri_ciri',
+        'bagian_dimanfaatkan',
+        'manfaat',
+        'cara_tanam',
+        'perawatan',
+        'estimasi_panen',
+        'status',
+        'foto_url',
+        'link_bibit',
+    ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (Plant $plant) {
+            // Slug selalu diturunkan dari nama_tanaman (kecuali sudah diisi manual saat import).
+            if (blank($plant->slug)) {
+                $plant->slug = static::uniqueSlug($plant->nama_tanaman, $plant->id);
+            }
+
+            if (blank($plant->status)) {
+                $plant->status = self::STATUS_BELUM;
+            }
+        });
+    }
+
+    /**
+     * Buat slug unik dari nama tanaman. Contoh: "Jahe" -> "jahe", jika bentrok -> "jahe-2".
+     */
+    public static function uniqueSlug(string $nama, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($nama) ?: 'tanaman';
+        $slug = $base;
+        $i = 2;
+
+        while (static::query()
+            ->where('slug', $slug)
+            ->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))
+            ->exists()) {
+            $slug = "{$base}-{$i}";
+            $i++;
+        }
+
+        return $slug;
+    }
+
+    /**
+     * Alamat halaman detail memakai slug, bukan id.
+     */
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    /**
+     * URL foto yang siap dipakai di <img>, dengan gambar placeholder bila kosong.
+     */
+    public function getFotoSrcAttribute(): string
+    {
+        $foto = trim((string) $this->foto_url);
+
+        if ($foto === '') {
+            return asset('images/placeholder-tanaman.svg');
+        }
+
+        if (Str::startsWith($foto, ['http://', 'https://', '//', 'data:'])) {
+            return $foto;
+        }
+
+        if (Str::startsWith($foto, ['images/', '/images/', 'storage/', '/storage/'])) {
+            return asset(ltrim($foto, '/'));
+        }
+
+        return Storage::disk('public')->url($foto);
+    }
+
+    public function getStatusBadgeClassAttribute(): string
+    {
+        return $this->status === self::STATUS_SUDAH
+            ? 'bg-green-100 text-green-800'
+            : 'bg-amber-100 text-amber-800';
+    }
+}

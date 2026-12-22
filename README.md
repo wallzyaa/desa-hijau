@@ -1,58 +1,120 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Desa Hijau Sukajaya — Katalog Digital Tanaman
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Website katalog tanaman untuk program KKN **Desa Hijau Sukajaya**. Pengunjung (terutama dari scan QR di lokasi) bisa melihat daftar tanaman, mencari dan memfilter kategori, lalu membuka detail tanaman: foto, nama ilmiah, deskripsi, ciri-ciri, bagian yang dimanfaatkan, manfaat, cara tanam, perawatan, estimasi panen, status tanam, dan link pembelian bibit.
 
-## About Laravel
+Admin mengelola data lewat panel Filament (`/admin`).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Laravel 13 + PHP 8.3 + MySQL
+- Filament 5 (panel admin)
+- Blade + Tailwind CSS 4 (via Vite)
+- QR code per tanaman (Fase 4)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Status fitur
 
-## Learning Laravel
+- [x] Fase 1 — migration & model `Plant`, seeder (contoh Jahe + 2 data `[DUMMY]`), perintah `plants:import`, halaman daftar `/tanaman` dan detail `/tanaman/{slug}`, test route
+- [ ] Fase 2 — admin Filament: login, CRUD tanaman, upload foto, ubah status, dashboard
+- [ ] Fase 3 — filter kategori, pencarian, beranda final (menunggu wireframe), halaman tentang & kontak
+- [ ] Fase 4 — QR code per tanaman + download PNG/SVG + download semua, pengecekan akhir
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Setup lokal
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Prasyarat: PHP 8.3+, Composer, Node.js 20+, MySQL (di sini memakai Laragon).
 
 ```bash
-composer require laravel/boost --dev
+git clone https://github.com/wallzyaa/desa-hijau.git
+cd desa-hijau
 
-php artisan boost:install
+composer install
+npm install
+
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Sesuaikan bagian database di `.env`:
 
-## Contributing
+```env
+APP_URL=http://localhost:8000
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=desa_hijau
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-## Code of Conduct
+Buat database `desa_hijau` di Laragon (menu Database / HeidiSQL), lalu:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan migrate --seed
+npm run build      # atau `npm run dev` saat mengembangkan tampilan
+php artisan serve  # buka http://localhost:8000
+```
 
-## Security Vulnerabilities
+Catatan: di Git Bash pada Windows, perintah `composer` bawaan Laragon bisa gagal karena masalah path. Jalankan lewat PowerShell/CMD, atau panggil langsung `php "D:/laragon/bin/composer/composer.phar" <perintah>`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Data tanaman
 
-## License
+Seeder bawaan hanya berisi 1 contoh dari divisi acara (Jahe) dan 2 data dummy berawalan `[DUMMY]` untuk uji tampilan. Data 27 tanaman asli belum dimasukkan.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Impor CSV
+
+Setelah CSV 27 tanaman tersedia:
+
+```bash
+php artisan plants:import path/ke/data-tanaman.csv
+```
+
+Kolom CSV yang dibaca (urutan bebas, nama kolom huruf kecil):
+
+`id, nama_tanaman, nama_ilmiah, kategori, deskripsi, ciri_ciri, bagian_dimanfaatkan, manfaat, cara_tanam, perawatan, estimasi_panen, status, foto_url, link_bibit`
+
+- `kategori`: `Sayuran`, `Bunga`, atau `TOGA`.
+- `status`: `Belum ditanam` atau `Sudah ditanam` (kosong/tidak dikenal → `Belum ditanam`).
+- Slug dibuat otomatis dari `nama_tanaman` dan dipakai di URL `/tanaman/{slug}`.
+- Data yang namanya/slug-nya sudah ada akan dilewati, jadi perintah aman dijalankan berulang.
+- Baris dengan kategori tidak dikenal dilaporkan sebagai tidak valid dan tidak diimpor.
+
+## Akun admin
+
+Panel admin ada di `/admin` (Filament). Buat akun admin lewat terminal:
+
+```bash
+php artisan make:filament-user
+```
+
+Isi nama, email, dan password. (Login dan CRUD tanaman tersedia di Fase 2.)
+
+## Pengujian
+
+```bash
+php artisan test
+```
+
+Test mencakup beranda, daftar tanaman, detail tanaman, 404 untuk slug yang tidak ada, pembuatan slug unik, dan perintah impor CSV (termasuk melewati duplikat).
+
+## Catatan foto
+
+- Selama foto asli belum tersedia, tampilan memakai gambar placeholder `public/images/placeholder-tanaman.svg`.
+- Foto yang diunggah lewat admin disimpan di disk `public` (jalankan `php artisan storage:link` di server).
+- Kolom `foto_url` bisa berisi URL penuh (mis. `https://...`) atau path file di disk `public`.
+
+## Deploy (ringkas)
+
+1. Upload/kloning repo ke hosting, arahkan document root ke folder `public/`.
+2. Salin `.env`, isi `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://domain-final`, dan kredensial database.
+3. Jalankan:
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   php artisan key:generate
+   php artisan migrate --force --seed
+   php artisan storage:link
+   php artisan optimize
+   ```
+4. Build aset: `npm ci && npm run build`.
+5. Pastikan folder `storage/` dan `bootstrap/cache/` bisa ditulis.
+
+**Penting untuk QR:** QR code dibentuk dari `APP_URL`. Jangan mencetak QR sebelum alamat web final dikunci dan dikonfigurasi di `APP_URL`.
