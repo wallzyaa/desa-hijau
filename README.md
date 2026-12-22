@@ -14,7 +14,7 @@ Admin mengelola data lewat panel Filament (`/admin`).
 ## Status fitur
 
 - [x] Fase 1 — migration & model `Plant`, seeder (contoh Jahe + 2 data `[DUMMY]`), perintah `plants:import`, halaman daftar `/tanaman` dan detail `/tanaman/{slug}`, test route
-- [ ] Fase 2 — admin Filament: login, CRUD tanaman, upload foto, ubah status, dashboard
+- [x] Fase 2 — admin Filament: login, CRUD tanaman, upload foto, ubah status, dashboard jumlah tanaman per kategori, seeder lokal vs produksi, template CSV
 - [ ] Fase 3 — filter kategori, pencarian, beranda final (menunggu wireframe), halaman tentang & kontak
 - [ ] Fase 4 — QR code per tanaman + download PNG/SVG + download semua, pengecekan akhir
 
@@ -58,14 +58,21 @@ Catatan: di Git Bash pada Windows, perintah `composer` bawaan Laragon bisa gagal
 
 ## Data tanaman
 
-Seeder bawaan hanya berisi 1 contoh dari divisi acara (Jahe) dan 2 data dummy berawalan `[DUMMY]` untuk uji tampilan. Data 27 tanaman asli belum dimasukkan.
+Data 27 tanaman asli belum dimasukkan. Seeder bawaan hanya berisi 1 contoh dari divisi acara (Jahe). Data dummy (`[DUMMY] Bayam Hijau`, `[DUMMY] Mawar Merah`) hanya untuk uji tampilan di lokal.
+
+Template CSV siap isi ada di `docs/template-tanaman.csv` (header + 1 baris contoh Jahe).
+
+### Seeder: lokal vs produksi
+
+- `DatabaseSeeder` (`php artisan migrate --seed`): menjalankan `PlantSeeder` (Jahe) dan **hanya di environment `local`** menambahkan `DummyPlantSeeder`. Di produksi/`testing`, data dummy tidak ikut.
+- `ProductionSeeder` (`php artisan db:seed --class=ProductionSeeder --force`): hanya data asli tanpa dummy.
 
 ### Impor CSV
 
-Setelah CSV 27 tanaman tersedia:
+Setelah CSV 27 tanaman tersedia (isi `docs/template-tanaman.csv` lalu impor, atau pakai file lain):
 
 ```bash
-php artisan plants:import path/ke/data-tanaman.csv
+php artisan plants:import docs/template-tanaman.csv
 ```
 
 Kolom CSV yang dibaca (urutan bebas, nama kolom huruf kecil):
@@ -80,13 +87,19 @@ Kolom CSV yang dibaca (urutan bebas, nama kolom huruf kecil):
 
 ## Akun admin
 
-Panel admin ada di `/admin` (Filament). Buat akun admin lewat terminal:
+Panel admin ada di `/admin` (Filament). Buat akun admin lewat terminal — password tidak disimpan di seeder maupun repo:
 
 ```bash
 php artisan make:filament-user
 ```
 
-Isi nama, email, dan password. (Login dan CRUD tanaman tersedia di Fase 2.)
+Isi nama, email, dan password. Semua akun di tabel `users` bisa masuk panel admin.
+
+Di panel admin tersedia:
+- **Tanaman**: daftar, cari, tambah, edit, hapus, ubah status tanam, dan unggah foto (disimpan di `storage/app/public/plants`, tampil di halaman publik lewat `/storage/...`).
+- **Dashboard**: jumlah total tanaman dan jumlah per kategori (Sayuran, Bunga, TOGA).
+
+Pastikan `php artisan storage:link` sudah dijalankan agar foto hasil upload tampil di halaman publik.
 
 ## Pengujian
 
@@ -110,7 +123,8 @@ Test mencakup beranda, daftar tanaman, detail tanaman, 404 untuk slug yang tidak
    ```bash
    composer install --no-dev --optimize-autoloader
    php artisan key:generate
-   php artisan migrate --force --seed
+   php artisan migrate --force
+   php artisan db:seed --class=ProductionSeeder --force   # hanya data asli, tanpa dummy
    php artisan storage:link
    php artisan optimize
    ```
