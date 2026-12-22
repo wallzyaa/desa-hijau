@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Foto tanaman belum tersedia">
+  <rect width="800" height="600" fill="#ecfdf5"/>
+  <g fill="none" stroke="#86efac" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M400 470V250"/>
+    <path d="M400 330c-80 0-130-45-140-115 75 5 130 45 140 115Z" fill="#bbf7d0"/>
+    <path d="M400 270c80 0 130-45 140-115-75 5-130 45-140 115Z" fill="#bbf7d0"/>
+  </g>
+  <text x="400" y="540" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="26" fill="#15803d">Foto tanaman belum tersedia</text>
+</svg>
