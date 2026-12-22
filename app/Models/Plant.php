@@ -79,25 +79,35 @@ class Plant extends Model
     }
 
     /**
-     * URL foto yang siap dipakai di <img>, dengan gambar placeholder bila kosong.
+     * URL foto yang siap dipakai di <img>.
+     * - URL penuh (http/https) dipakai apa adanya.
+     * - Path hasil upload admin di disk "public" (mis. plants/jahe.jpg) -> /storage/...
+     * - File yang tidak ada / kosong -> gambar placeholder.
      */
     public function getFotoSrcAttribute(): string
     {
+        $placeholder = asset('images/placeholder-tanaman.svg');
         $foto = trim((string) $this->foto_url);
 
         if ($foto === '') {
-            return asset('images/placeholder-tanaman.svg');
+            return $placeholder;
         }
 
         if (Str::startsWith($foto, ['http://', 'https://', '//', 'data:'])) {
             return $foto;
         }
 
-        if (Str::startsWith($foto, ['images/', '/images/', 'storage/', '/storage/'])) {
-            return asset(ltrim($foto, '/'));
+        $foto = ltrim($foto, '/');
+
+        if (Str::startsWith($foto, ['images/', 'storage/'])) {
+            return asset($foto);
         }
 
-        return Storage::disk('public')->url($foto);
+        if (Storage::disk('public')->exists($foto)) {
+            return Storage::disk('public')->url($foto);
+        }
+
+        return $placeholder;
     }
 
     public function getStatusBadgeClassAttribute(): string
