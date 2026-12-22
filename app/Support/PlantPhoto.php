@@ -57,6 +57,10 @@ class PlantPhoto
         $width = imagesx($source);
         $height = imagesy($source);
 
+        $source = $this->applyExifOrientation($source, $path);
+        $width = imagesx($source);
+        $height = imagesy($source);
+
         $newWidth = min($width, self::MAX_WIDTH);
         $newHeight = max(1, (int) round($height * $newWidth / $width));
 
@@ -72,5 +76,66 @@ class PlantPhoto
         imagedestroy($canvas);
 
         return $ok && is_string($output) && $output !== '' ? $output : null;
+    }
+
+    /**
+     * Putar gambar sesuai tag EXIF Orientation supaya foto portrait dari HP
+     * tidak tampil miring. Kalau ekstensi exif tidak ada, gambar dibiarkan
+     * apa adanya tanpa error.
+     */
+    private function applyExifOrientation(\GdImage $image, string $path): \GdImage
+    {
+        if (! function_exists('exif_read_data')) {
+            return $image;
+        }
+
+        $exif = @exif_read_data($path);
+        $orientation = (int) ($exif['Orientation'] ?? 1);
+
+        $background = imagecolorallocate($image, 255, 255, 255);
+
+        switch ($orientation) {
+            case 2:
+                imageflip($image, IMG_FLIP_HORIZONTAL);
+
+                return $image;
+            case 3:
+                $rotated = imagerotate($image, 180, $background);
+                break;
+            case 4:
+                imageflip($image, IMG_FLIP_VERTICAL);
+
+                return $image;
+            case 5:
+                $rotated = imagerotate($image, -90, $background);
+                if ($rotated !== false) {
+                    imageflip($rotated, IMG_FLIP_HORIZONTAL);
+                }
+                break;
+            case 6:
+                // Foto diambil dengan HP diputar: perlu diputar 90 derajat searah jarum jam.
+                $rotated = imagerotate($image, -90, $background);
+                break;
+            case 7:
+                $rotated = imagerotate($image, 90, $background);
+                if ($rotated !== false) {
+                    imageflip($rotated, IMG_FLIP_HORIZONTAL);
+                }
+                break;
+            case 8:
+                // Perlu diputar 90 derajat berlawanan arah jarum jam.
+                $rotated = imagerotate($image, 90, $background);
+                break;
+            default:
+                return $image;
+        }
+
+        if ($rotated === false) {
+            return $image;
+        }
+
+        imagedestroy($image);
+
+        return $rotated;
     }
 }

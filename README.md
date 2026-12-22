@@ -124,6 +124,8 @@ Test mencakup beranda, daftar tanaman, detail tanaman, 404 untuk slug yang tidak
 - Selama foto asli belum tersedia, tampilan memakai gambar placeholder `public/images/placeholder-tanaman.svg`.
 - Foto yang diunggah lewat admin disimpan di disk `public` (jalankan `php artisan storage:link` di server).
 - Kolom `foto_url` bisa berisi URL penuh (mis. `https://...`) atau path file di disk `public`.
+- Saat upload, foto otomatis diperkecil (lebar maks 1200 px, JPEG kualitas 80) dan diputar sesuai orientasi EXIF supaya foto portrait dari HP tidak miring. Rotasi EXIF hanya jalan kalau ekstensi PHP `exif` aktif; kalau tidak ada, foto tetap tersimpan tanpa error (hanya orientasinya tidak dikoreksi).
+- Ekstensi PHP yang dibutuhkan hosting: `gd` (dengan dukungan **JPEG** dan **WebP**), `pdo_mysql`, `fileinfo`, `mbstring`, `openssl`, `zip`; `exif` disarankan. Cek dengan `php -r "print_r(gd_info());"`.
 
 ## Deploy (ringkas)
 
