@@ -7,11 +7,12 @@ use Illuminate\Database\Seeder;
 class ProductionSeeder extends Seeder
 {
     /**
-     * Seeder untuk produksi: hanya data asli, tanpa data dummy.
-     * Jalankan dengan: php artisan db:seed --class=ProductionSeeder --force
+     * Seeder untuk produksi: sengaja kosong, tidak menambah tanaman apa pun
+     * (termasuk data contoh Jahe). Data produksi diisi lewat panel admin
+     * atau perintah `php artisan plants:import docs/template-tanaman.csv`.
      */
     public function run(): void
     {
-        $this->call(PlantSeeder::class);
+        //
     }
 }

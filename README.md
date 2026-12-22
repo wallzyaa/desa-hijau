@@ -65,7 +65,7 @@ Template CSV siap isi ada di `docs/template-tanaman.csv` (header + 1 baris conto
 ### Seeder: lokal vs produksi
 
 - `DatabaseSeeder` (`php artisan migrate --seed`): menjalankan `PlantSeeder` (Jahe) dan **hanya di environment `local`** menambahkan `DummyPlantSeeder`. Di produksi/`testing`, data dummy tidak ikut.
-- `ProductionSeeder` (`php artisan db:seed --class=ProductionSeeder --force`): hanya data asli tanpa dummy.
+- `ProductionSeeder` (`php artisan db:seed --class=ProductionSeeder --force`): sengaja kosong, tidak menambah tanaman apa pun (termasuk Jahe). Data produksi diisi lewat panel admin `/admin` atau `plants:import`.
 
 ### Impor CSV
 
@@ -96,7 +96,7 @@ php artisan make:filament-user
 Isi nama, email, dan password. Semua akun di tabel `users` bisa masuk panel admin.
 
 Di panel admin tersedia:
-- **Tanaman**: daftar, cari, tambah, edit, hapus, ubah status tanam, dan unggah foto (disimpan di `storage/app/public/plants`, tampil di halaman publik lewat `/storage/...`).
+- **Tanaman**: daftar, cari, tambah, edit, hapus, ubah status tanam, dan unggah foto (disimpan di `storage/app/public/plants`, tampil di halaman publik lewat `/storage/...`). Foto maksimal 8 MB dan otomatis diperkecil saat upload: lebar maksimal 1200 px, JPEG kualitas 80.
 - **Dashboard**: jumlah total tanaman dan jumlah per kategori (Sayuran, Bunga, TOGA).
 
 Pastikan `php artisan storage:link` sudah dijalankan agar foto hasil upload tampil di halaman publik.
@@ -124,7 +124,7 @@ Test mencakup beranda, daftar tanaman, detail tanaman, 404 untuk slug yang tidak
    composer install --no-dev --optimize-autoloader
    php artisan key:generate
    php artisan migrate --force
-   php artisan db:seed --class=ProductionSeeder --force   # hanya data asli, tanpa dummy
+   php artisan db:seed --class=ProductionSeeder --force   # kosong; data diisi lewat admin atau plants:import
    php artisan storage:link
    php artisan optimize
    ```
