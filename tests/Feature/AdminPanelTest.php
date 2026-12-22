@@ -13,6 +13,7 @@ use Database\Seeders\PlantSeeder;
 use Database\Seeders\ProductionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -23,7 +24,7 @@ class AdminPanelTest extends TestCase
 
     private function admin(): User
     {
-        return User::factory()->create();
+        return User::factory()->create(['is_admin' => true]);
     }
 
     public function test_tamu_yang_membuka_admin_diarahkan_ke_halaman_login(): void
@@ -41,6 +42,41 @@ class AdminPanelTest extends TestCase
             ->assertOk()
             ->assertSee('Tanaman')
             ->assertSee('Jahe');
+    }
+
+    public function test_user_tanpa_is_admin_ditolak_dari_panel(): void
+    {
+        $user = User::factory()->create(['is_admin' => false]);
+
+        $this->actingAs($user)->get('/admin')->assertForbidden();
+        $this->actingAs($user)->get('/admin/plants')->assertForbidden();
+    }
+
+    public function test_user_hasil_make_filament_user_adalah_admin_dan_bisa_masuk_panel(): void
+    {
+        $this->artisan('make:filament-user', [
+            '--name' => 'Admin Baru',
+            '--email' => 'admin.baru@example.test',
+            '--password' => 'rahasia12345',
+        ])->assertSuccessful();
+
+        $user = User::where('email', 'admin.baru@example.test')->firstOrFail();
+
+        $this->assertTrue($user->is_admin);
+
+        $this->actingAs($user)->get('/admin')->assertOk();
+        $this->actingAs($user)->get('/admin/plants')->assertOk();
+    }
+
+    public function test_tidak_ada_route_registrasi_publik(): void
+    {
+        $uris = collect(Route::getRoutes())->map(fn ($route) => $route->uri());
+
+        $this->assertFalse($uris->contains(fn (string $uri) => str_contains($uri, 'register')));
+        $this->assertFalse($uris->contains(fn (string $uri) => str_contains($uri, 'signup')));
+
+        $this->get('/register')->assertNotFound();
+        $this->get('/daftar')->assertNotFound();
     }
 
     public function test_admin_bisa_menambah_tanaman_lewat_form(): void

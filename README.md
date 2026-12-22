@@ -87,13 +87,23 @@ Kolom CSV yang dibaca (urutan bebas, nama kolom huruf kecil):
 
 ## Akun admin
 
-Panel admin ada di `/admin` (Filament). Buat akun admin lewat terminal — password tidak disimpan di seeder maupun repo:
+Panel admin ada di `/admin` (Filament). Hanya user dengan `is_admin = true` yang bisa masuk panel; user baru tanpa `is_admin` akan ditolak (403). Tidak ada halaman registrasi publik.
+
+Buat akun admin lewat terminal — password tidak disimpan di seeder maupun repo:
 
 ```bash
 php artisan make:filament-user
 ```
 
-Isi nama, email, dan password. Semua akun di tabel `users` bisa masuk panel admin.
+Perintah ini otomatis menandai user baru sebagai `is_admin = true`. Isi nama, email, dan password.
+
+Di produksi:
+- Jalankan `php artisan make:filament-user` di server (atau lewat SSH/terminal hosting) untuk membuat admin baru.
+- Kalau akun sudah ada di tabel `users` tapi belum bisa masuk, set `is_admin = 1`:
+  ```bash
+  php artisan tinker --execute="App\Models\User::where('email', 'email@admin')->update(['is_admin' => true]);"
+  ```
+- Jangan pernah mengisi password admin di seeder atau commit ke repo.
 
 Di panel admin tersedia:
 - **Tanaman**: daftar, cari, tambah, edit, hapus, ubah status tanam, dan unggah foto (disimpan di `storage/app/public/plants`, tampil di halaman publik lewat `/storage/...`). Foto maksimal 8 MB dan otomatis diperkecil saat upload: lebar maksimal 1200 px, JPEG kualitas 80.
