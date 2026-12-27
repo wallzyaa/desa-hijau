@@ -1,7 +1,7 @@
 @props([])
 
-<header class="sticky top-0 z-20 border-b border-green-100 bg-white/95 backdrop-blur">
-    <div class="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4">
+<header class="fixed inset-x-0 top-3 z-30 px-4">
+    <div class="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 rounded-full border border-green-100 bg-white/95 px-4 shadow-lg shadow-green-900/5 backdrop-blur">
         <a href="{{ route('home') }}" class="flex items-center gap-2">
             <span class="flex h-9 w-9 items-center justify-center rounded-full bg-green-800 text-white">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true">
