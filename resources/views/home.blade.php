@@ -5,31 +5,31 @@
 @section('content')
     @if ($slides->isEmpty())
         <section class="bg-gradient-to-b from-green-900 to-green-800">
-            <div class="mx-auto flex min-h-[360px] max-w-5xl flex-col justify-end px-4 py-8 text-white sm:min-h-[420px]">
-                <h1 class="max-w-md text-3xl font-bold leading-tight sm:text-5xl">Kenali tanaman di sekitar desa kita</h1>
-                <p class="mt-3 max-w-md text-sm text-green-50 sm:text-base">Kenali jenis dan status tanam tanaman di Sukajaya.</p>
-                <x-button :href="route('plants.index')" variant="white" class="mt-5 w-full sm:w-auto sm:self-start">Lihat katalog tanaman</x-button>
+            <div class="mx-auto flex min-h-[360px] max-w-5xl flex-col justify-end px-4 py-8 text-white sm:min-h-[420px] lg:h-[72vh] lg:min-h-[560px] lg:py-24">
+                <h1 class="max-w-md text-3xl font-bold leading-tight sm:text-5xl lg:max-w-[38rem] lg:text-6xl">Kenali tanaman di sekitar desa kita</h1>
+                <p class="mt-3 max-w-md text-sm text-green-50 sm:text-base lg:max-w-[36rem] lg:text-lg">Kenali jenis dan status tanam tanaman di Sukajaya.</p>
+                <x-button :href="route('plants.index')" variant="white" class="mt-5 w-full sm:w-auto sm:self-start lg:mt-6">Lihat katalog tanaman</x-button>
             </div>
         </section>
     @else
         <section class="relative bg-green-900" aria-label="Sorotan tanaman">
             <div id="hero-track" class="hero-track flex snap-x snap-mandatory overflow-x-auto scroll-smooth">
                 @foreach ($slides as $i => $slide)
-                    <div class="relative h-[420px] w-full shrink-0 snap-center sm:h-[480px]">
+                    <div class="relative h-[420px] w-full shrink-0 snap-center sm:h-[480px] lg:h-[72vh] lg:min-h-[560px]">
                         <img src="{{ $slide->gambar_src }}"
                              alt="{{ $slide->teks_alternatif ?? '' }}"
                              class="absolute inset-0 h-full w-full object-cover"
                              @if ($i === 0) loading="eager" fetchpriority="high" @else loading="lazy" @endif>
-                        <div class="absolute inset-0 bg-green-950/45"></div>
+                        <div class="absolute inset-0 bg-green-950/45 lg:bg-transparent lg:bg-gradient-to-r lg:from-green-950/90 lg:via-green-950/50 lg:to-green-950/5"></div>
                     </div>
                 @endforeach
             </div>
 
             <div class="pointer-events-none absolute inset-0">
-                <div class="mx-auto flex h-full max-w-5xl flex-col justify-end px-4 pb-14 text-white sm:pb-16">
-                    <h1 class="max-w-md text-3xl font-bold leading-tight sm:text-5xl">Kenali tanaman di sekitar desa kita</h1>
-                    <p class="mt-3 max-w-md text-sm text-green-50 sm:text-base">Kenali jenis dan status tanam tanaman di Sukajaya.</p>
-                    <x-button :href="route('plants.index')" variant="white" class="pointer-events-auto mt-5 w-full sm:w-auto sm:self-start">Lihat katalog tanaman</x-button>
+                <div class="mx-auto flex h-full max-w-5xl flex-col justify-end px-4 pb-14 text-white sm:pb-16 lg:pb-24">
+                    <h1 class="max-w-md text-3xl font-bold leading-tight sm:text-5xl lg:max-w-[38rem] lg:text-6xl">Kenali tanaman di sekitar desa kita</h1>
+                    <p class="mt-3 max-w-md text-sm text-green-50 sm:text-base lg:max-w-[36rem] lg:text-lg">Kenali jenis dan status tanam tanaman di Sukajaya.</p>
+                    <x-button :href="route('plants.index')" variant="white" class="pointer-events-auto mt-5 w-full sm:w-auto sm:self-start lg:mt-6">Lihat katalog tanaman</x-button>
                 </div>
             </div>
 
