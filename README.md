@@ -15,7 +15,7 @@ Admin mengelola data lewat panel Filament (`/admin`).
 
 - [x] Fase 1 — migration & model `Plant`, seeder (contoh Jahe + 2 data `[DUMMY]`), perintah `plants:import`, halaman daftar `/tanaman` dan detail `/tanaman/{slug}`, test route
 - [x] Fase 2 — admin Filament: login, CRUD tanaman, upload foto, ubah status, dashboard jumlah tanaman per kategori, seeder lokal vs produksi, template CSV
-- [x] Fase 3 — pencarian nama (`?q=`), filter kategori (`?kategori=`), muat lebih banyak (`?batas=`), beranda final (hero aman tanpa `hero.jpg`, 4 tanaman unggulan), footer kontak dari config, halaman tentang & kontak `/tentang`
+- [x] Fase 3 — pencarian nama (`?q=`), filter kategori (`?kategori=`), muat lebih banyak (`?batas=`), beranda final (hero aman tanpa `hero.jpg`, 4 tanaman unggulan), footer dengan rentang tahun & kredit dari env, kontak dari config, halaman tentang & kontak `/tentang`, kategori Sayuran/Buah/Bunga/Tanaman Obat/Lainnya, importer CSV format divisi acara, data dummy lokal dari CSV acara
 - [ ] Fase 4 — QR code per tanaman + download PNG/SVG + download semua, pengecekan akhir
 
 ## Setup lokal
@@ -58,32 +58,41 @@ Catatan: di Git Bash pada Windows, perintah `composer` bawaan Laragon bisa gagal
 
 ## Data tanaman
 
-Data 27 tanaman asli belum dimasukkan. Seeder bawaan hanya berisi 1 contoh dari divisi acara (Jahe). Data dummy (`[DUMMY] Bayam Hijau`, `[DUMMY] Mawar Merah`) hanya untuk uji tampilan di lokal.
+Kategori yang dipakai: **Sayuran, Buah, Bunga, Tanaman Obat, Lainnya** (konstanta `Plant::KATEGORI`).
 
-Template CSV siap isi ada di `docs/template-tanaman.csv` (header + 1 baris contoh Jahe).
+Data tanaman di lokal diambil dari **CSV contoh divisi acara** (`database/seeders/data/dummy-plants.csv`, 27 tanaman, hasil AI dan **belum diverifikasi** — hanya untuk pengembangan lokal, bukan data resmi). `DummyPlantSeeder` mengimpor CSV itu lewat service `PlantImporter`, menambah 2 baris `[DUMMY]` (kategori Buah dan Lainnya) agar semua kategori bisa diuji, dan menandai 4 tanaman (Cabai Rawit, Bayam Hijau, Bunga Matahari, Jahe) sebagai "Sudah ditanam". Total 29 tanaman di lokal; seeder idempotent (aman dijalankan berulang).
+
+Template CSV siap isi ada di `docs/template-tanaman.csv` (header format divisi acara + 1 baris contoh Jahe).
 
 ### Seeder: lokal vs produksi
 
-- `DatabaseSeeder` (`php artisan migrate --seed`): menjalankan `PlantSeeder` (Jahe) dan **hanya di environment `local`** menambahkan `DummyPlantSeeder`. Di produksi/`testing`, data dummy tidak ikut.
-- `ProductionSeeder` (`php artisan db:seed --class=ProductionSeeder --force`): sengaja kosong, tidak menambah tanaman apa pun (termasuk Jahe). Data produksi diisi lewat panel admin `/admin` atau `plants:import`.
+- `DatabaseSeeder` (`php artisan migrate --seed`): **hanya di environment `local`** menjalankan `DummyPlantSeeder`. Di production/`testing` tidak menambah tanaman apa pun.
+- `ProductionSeeder`: kosong.
+- **Jangan jalankan `php artisan db:seed` di server produksi.** Data asli diisi lewat panel admin `/admin` atau `php artisan plants:import`. Seeder hanya untuk pengembangan lokal.
 
-### Impor CSV
-
-Setelah CSV 27 tanaman tersedia (isi `docs/template-tanaman.csv` lalu impor, atau pakai file lain):
+### Impor CSV (`plants:import`)
 
 ```bash
-php artisan plants:import docs/template-tanaman.csv
+php artisan plants:import path/ke/data.csv
 ```
 
-Kolom CSV yang dibaca (urutan bebas, nama kolom huruf kecil):
+- Mendukung UTF-8 dengan BOM, pemisah koma, dan teks multi-baris di dalam tanda kutip.
+- Nama kolom mengikuti format divisi acara dan diterjemahkan otomatis:
 
-`id, nama_tanaman, nama_ilmiah, kategori, deskripsi, ciri_ciri, bagian_dimanfaatkan, manfaat, cara_tanam, perawatan, estimasi_panen, status, foto_url, link_bibit`
+  | Kolom CSV | Kolom tabel `plants` |
+  |---|---|
+  | `manfaat_kegunaan` | `manfaat` |
+  | `estimasi_panen_atau_berbunga` | `estimasi_panen` |
+  | `status_penanaman` | `status` |
+  | `link_pencarian_bibit` | `link_bibit` |
+  | `url_foto` | `foto_url` |
 
-- `kategori`: `Sayuran`, `Bunga`, atau `TOGA`.
+  Kolom lain yang tidak dikenal (mis. `bentuk_bibit_disarankan`, `kata_kunci_foto`) diabaikan tanpa error dan tidak pernah disimpan/ditampilkan.
+- `kategori`: `Sayuran`, `Buah`, `Bunga`, `Tanaman Obat` (ejaan `TOGA`/`toga`/`tanaman obat` diterima), `Lainnya`. Kategori tidak dikenal dilaporkan sebagai baris tidak valid dan tidak diimpor.
 - `status`: `Belum ditanam` atau `Sudah ditanam` (kosong/tidak dikenal → `Belum ditanam`).
+- `url_foto` kosong → memakai gambar placeholder.
 - Slug dibuat otomatis dari `nama_tanaman` dan dipakai di URL `/tanaman/{slug}`.
-- Data yang namanya/slug-nya sudah ada akan dilewati, jadi perintah aman dijalankan berulang.
-- Baris dengan kategori tidak dikenal dilaporkan sebagai tidak valid dan tidak diimpor.
+- Data yang namanya/slug-nya sudah ada dilewati, jadi perintah aman dijalankan berulang.
 
 ## Akun admin
 
@@ -107,7 +116,7 @@ Di produksi:
 
 Di panel admin tersedia:
 - **Tanaman**: daftar, cari, tambah, edit, hapus, ubah status tanam, dan unggah foto (disimpan di `storage/app/public/plants`, tampil di halaman publik lewat `/storage/...`). Foto maksimal 8 MB dan otomatis diperkecil saat upload: lebar maksimal 1200 px, JPEG kualitas 80.
-- **Dashboard**: jumlah total tanaman dan jumlah per kategori (Sayuran, Bunga, TOGA).
+- **Dashboard**: jumlah total tanaman dan jumlah per kategori (Sayuran, Buah, Bunga, Tanaman Obat, Lainnya).
 
 Pastikan `php artisan storage:link` sudah dijalankan agar foto hasil upload tampil di halaman publik.
 
@@ -122,10 +131,19 @@ Test mencakup beranda, daftar tanaman, detail tanaman, 404 untuk slug yang tidak
 ## Tampilan & halaman publik
 
 - `/` — beranda: hero, chip kategori, 4 tanaman unggulan (status "Sudah ditanam" didahulukan, lalu terbaru).
-- `/tanaman` — katalog dengan pencarian `?q=`, filter `?kategori=Sayuran|Bunga|TOGA`, dan muat lebih banyak `?batas=12` (kelipatan 12, maks 96). Semua parameter bisa digabung.
-- `/tanaman/{slug}` — detail tanaman; blok info yang kosong disembunyikan.
+- `/tanaman` — katalog dengan pencarian `?q=`, filter `?kategori=Sayuran|Buah|Bunga|Tanaman Obat|Lainnya`, dan muat lebih banyak `?batas=12` (kelipatan 12, maks 96). Semua parameter bisa digabung. Chip filter selalu menampilkan semua kategori.
+- `/tanaman/{slug}` — detail tanaman; blok info yang kosong disembunyikan. Untuk kategori Tanaman Obat ada catatan kecil bahwa informasi bersifat umum.
 - `/tentang` — halaman tentang program dan kontak.
 - Hero beranda memakai `public/images/hero.jpg` kalau file itu ada; kalau belum ada, otomatis pakai gradasi hijau tanpa error 404.
+
+## Footer
+
+```env
+DESA_HIJAU_TAHUN_MULAI=2026
+DESA_HIJAU_KREDIT=
+```
+
+Footer menampilkan `© {tahunMulai}-{tahunSekarang} Desa Hijau Sukajaya. {kredit}`. Kalau tahun mulai sama dengan tahun sekarang hanya satu angka yang tampil; kalau `DESA_HIJAU_KREDIT` kosong hanya bagian hak cipta yang tampil.
 
 ## Kontak & media sosial
 
