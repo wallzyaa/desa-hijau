@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Katalog Tanaman — Desa Hijau Sukajaya')
+@section('title', 'Katalog Tanaman')
 
 @section('content')
     <div class="mx-auto max-w-5xl px-4 py-5 sm:py-8">

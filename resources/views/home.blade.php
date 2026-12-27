@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Beranda — Desa Hijau Sukajaya')
+@section('title', 'Beranda')
 
 @section('content')
     @if ($slides->isEmpty())

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tentang — Desa Hijau Sukajaya')
+@section('title', 'Tentang')
 
 @section('content')
     @php($adaKontak = collect(config('desa_hijau'))->filter()->isNotEmpty())

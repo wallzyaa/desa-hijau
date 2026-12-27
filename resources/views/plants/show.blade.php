@@ -1,7 +1,9 @@
 @extends('layouts.app')
 
-@section('title', $plant->nama_tanaman.' — Desa Hijau Sukajaya')
+@section('title', $plant->nama_tanaman)
 @section('meta_description', \Illuminate\Support\Str::limit((string) $plant->deskripsi, 150))
+@section('og_type', 'article')
+@section('og_image', filled($plant->foto_url) && ! str_ends_with($plant->foto_src, 'placeholder-tanaman.svg') ? $plant->foto_src : '')
 
 @section('content')
     <div class="mx-auto max-w-3xl px-4 py-5 sm:py-8">
