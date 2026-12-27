@@ -11,18 +11,16 @@
         </div>
     </a>
 
-    <div class="p-4">
-        <div class="flex flex-wrap items-center gap-2">
-            <span class="rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-medium text-green-800">{{ $plant->kategori }}</span>
-            <span class="rounded-full px-2.5 py-0.5 text-xs font-medium {{ $plant->status_badge_class }}">{{ $plant->status }}</span>
-        </div>
-
-        <h3 class="mt-3 text-base font-semibold leading-snug text-gray-900">
+    <div class="p-3 sm:p-4">
+        <h3 class="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-gray-900 sm:text-base">
             <a href="{{ route('plants.show', $plant) }}" class="hover:text-green-800">{{ $plant->nama_tanaman }}</a>
         </h3>
 
-        @if ($plant->nama_ilmiah)
-            <p class="mt-0.5 text-sm italic text-gray-500">{{ $plant->nama_ilmiah }}</p>
-        @endif
+        <p class="mt-0.5 truncate text-xs italic text-gray-500 sm:text-sm">{{ $plant->nama_ilmiah ?: ' ' }}</p>
+
+        <div class="mt-2 flex flex-wrap items-center gap-1.5">
+            <x-badge :class="$plant->kategori_badge_class">{{ $plant->kategori }}</x-badge>
+            <x-badge :class="$plant->status_badge_class">{{ $plant->status }}</x-badge>
+        </div>
     </div>
 </article>

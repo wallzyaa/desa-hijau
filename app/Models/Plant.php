@@ -116,4 +116,14 @@ class Plant extends Model
             ? 'bg-green-100 text-green-800'
             : 'bg-amber-100 text-amber-800';
     }
+
+    public function getKategoriBadgeClassAttribute(): string
+    {
+        return match ($this->kategori) {
+            'Sayuran' => 'bg-green-100 text-green-800',
+            'Bunga' => 'bg-pink-100 text-pink-800',
+            'TOGA' => 'bg-sky-100 text-sky-800',
+            default => 'bg-gray-100 text-gray-700',
+        };
+    }
 }
