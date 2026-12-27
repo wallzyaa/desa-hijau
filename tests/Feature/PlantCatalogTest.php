@@ -18,7 +18,8 @@ class PlantCatalogTest extends TestCase
             ->assertSee('Desa Hijau Sukajaya')
             ->assertSee('Jelajahi kategori')
             ->assertSee('Tanaman unggulan')
-            ->assertSee('Pilihan tanaman di Desa Hijau.');
+            ->assertSee('Belum ada tanaman untuk ditampilkan.')
+            ->assertSee('Lihat katalog tanaman');
     }
 
     public function test_beranda_menampilkan_tanaman_unggulan_dari_database(): void
@@ -41,14 +42,14 @@ class PlantCatalogTest extends TestCase
             ->assertSee('Jahe')
             ->assertSee('Zingiber officinale Roscoe')
             ->assertSee('[DUMMY] Mawar Merah')
-            ->assertSee('3 tanaman terdaftar');
+            ->assertSee('3 tanaman ditemukan');
     }
 
     public function test_daftar_tanaman_kosong_tidak_error(): void
     {
         $this->get('/tanaman')
             ->assertOk()
-            ->assertSee('Belum ada data tanaman');
+            ->assertSee('Tanaman tidak ditemukan');
     }
 
     public function test_detail_tanaman_memakai_slug(): void
