@@ -113,8 +113,13 @@ class Plant extends Model
     public function getStatusBadgeClassAttribute(): string
     {
         return $this->status === self::STATUS_SUDAH
-            ? 'bg-green-100 text-green-800'
-            : 'bg-amber-100 text-amber-800';
+            ? 'border border-green-700/40 bg-white text-green-800'
+            : 'border border-gray-300 bg-white text-gray-600';
+    }
+
+    public function getStatusDotClassAttribute(): string
+    {
+        return $this->status === self::STATUS_SUDAH ? 'bg-green-700' : 'bg-gray-400';
     }
 
     public function getKategoriBadgeClassAttribute(): string

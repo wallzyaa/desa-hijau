@@ -14,7 +14,9 @@
 
         <div class="mt-4 flex flex-wrap items-center gap-2">
             <x-badge :class="$plant->kategori_badge_class">{{ $plant->kategori }}</x-badge>
-            <x-badge :class="$plant->status_badge_class">{{ $plant->status }}</x-badge>
+            <x-badge :class="$plant->status_badge_class">
+                <span class="h-1.5 w-1.5 shrink-0 rounded-full {{ $plant->status_dot_class }}" aria-hidden="true"></span>{{ $plant->status }}
+            </x-badge>
         </div>
 
         <h1 class="mt-2 text-2xl font-bold leading-tight text-gray-900 sm:text-3xl">{{ $plant->nama_tanaman }}</h1>

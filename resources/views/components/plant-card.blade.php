@@ -20,7 +20,9 @@
 
         <div class="mt-2 flex flex-wrap items-center gap-1.5">
             <x-badge :class="$plant->kategori_badge_class">{{ $plant->kategori }}</x-badge>
-            <x-badge :class="$plant->status_badge_class">{{ $plant->status }}</x-badge>
+            <x-badge :class="$plant->status_badge_class">
+                <span class="h-1.5 w-1.5 shrink-0 rounded-full {{ $plant->status_dot_class }}" aria-hidden="true"></span>{{ $plant->status }}
+            </x-badge>
         </div>
     </div>
 </article>

@@ -48,7 +48,7 @@ class PlantsTable
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->color(fn (string $state): string => $state === Plant::STATUS_SUDAH ? 'success' : 'warning')
+                    ->color(fn (string $state): string => $state === Plant::STATUS_SUDAH ? 'success' : 'gray')
                     ->sortable(),
                 TextColumn::make('estimasi_panen')
                     ->label('Estimasi panen')
