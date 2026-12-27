@@ -5,7 +5,8 @@ use App\Models\Plant;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    $unggulan = Plant::orderByRaw('status = ? desc', ['Sudah ditanam'])
+    $unggulan = Plant::query()
+        ->orderByRaw('status = ? desc', [Plant::STATUS_SUDAH])
         ->orderBy('nama_tanaman')
         ->take(3)
         ->get();
@@ -15,3 +16,5 @@ Route::get('/', function () {
 
 Route::get('/tanaman', [PlantController::class, 'index'])->name('plants.index');
 Route::get('/tanaman/{plant:slug}', [PlantController::class, 'show'])->name('plants.show');
+
+Route::get('/tentang', fn () => view('about'))->name('about');
