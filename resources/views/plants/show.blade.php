@@ -59,6 +59,8 @@
             </p>
         @endif
 
+        <x-related-plants :plant="$plant" />
+
         <div class="mt-8 flex justify-center">
             <x-button :href="route('plants.index')" variant="outline">Lihat semua tanaman</x-button>
         </div>
