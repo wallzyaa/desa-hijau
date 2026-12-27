@@ -15,7 +15,7 @@ Admin mengelola data lewat panel Filament (`/admin`).
 
 - [x] Fase 1 — migration & model `Plant`, seeder (contoh Jahe + 2 data `[DUMMY]`), perintah `plants:import`, halaman daftar `/tanaman` dan detail `/tanaman/{slug}`, test route
 - [x] Fase 2 — admin Filament: login, CRUD tanaman, upload foto, ubah status, dashboard jumlah tanaman per kategori, seeder lokal vs produksi, template CSV
-- [x] Fase 3 — pencarian nama (`?q=`), filter kategori (`?kategori=`), muat lebih banyak (`?batas=`), beranda final (hero aman tanpa `hero.jpg`, 4 tanaman unggulan), footer dengan rentang tahun & kredit dari env, kontak dari config, halaman tentang & kontak `/tentang`, kategori Sayuran/Buah/Bunga/Tanaman Obat/Lainnya, importer CSV format divisi acara, data dummy lokal dari CSV acara
+- [x] Fase 3 — pencarian nama (`?q=`), filter kategori (`?kategori=`), muat lebih banyak (`?batas=`), beranda final (carousel slide hero dari admin, 4 tanaman unggulan), navbar pil mengambang, badge kategori pastel & status bergaris, footer dengan rentang tahun & kredit dari env, kontak dari config, halaman tentang & kontak `/tentang`, kategori Sayuran/Buah/Bunga/Tanaman Obat/Lainnya, importer CSV format divisi acara, data dummy lokal dari CSV acara
 - [x] Fase 4 — QR code per tanaman (isi = `APP_URL` + `/tanaman/{slug}`), unduh PNG/SVG per tanaman, halaman cetak semua QR, unduh semua QR (ZIP berisi PNG + SVG + daftar URL), akses khusus admin
 
 ## Setup lokal
@@ -141,11 +141,20 @@ Test mencakup beranda, daftar tanaman, detail tanaman, 404 untuk slug yang tidak
 
 ## Tampilan & halaman publik
 
-- `/` — beranda: hero, chip kategori, 4 tanaman unggulan (status "Sudah ditanam" didahulukan, lalu terbaru).
+- `/` — beranda: carousel slide hero (dari admin), chip kategori, 4 tanaman unggulan (status "Sudah ditanam" didahulukan, lalu terbaru).
 - `/tanaman` — katalog dengan pencarian `?q=`, filter `?kategori=Sayuran|Buah|Bunga|Tanaman Obat|Lainnya`, dan muat lebih banyak `?batas=12` (kelipatan 12, maks 96). Semua parameter bisa digabung. Chip filter selalu menampilkan semua kategori.
 - `/tanaman/{slug}` — detail tanaman; blok info yang kosong disembunyikan. Untuk kategori Tanaman Obat ada catatan kecil bahwa informasi bersifat umum.
 - `/tentang` — halaman tentang program dan kontak.
-- Hero beranda memakai `public/images/hero.jpg` kalau file itu ada; kalau belum ada, otomatis pakai gradasi hijau tanpa error 404.
+- Navbar berbentuk pil putih mengambang (fixed) di semua halaman publik; di beranda navbar mengambang di atas hero.
+- Badge kategori: pil pastel satu warna per kategori. Badge status: pil bergaris putih dengan titik warna (hijau tua = Sudah ditanam, abu-abu = Belum ditanam).
+
+## Slide hero (carousel beranda)
+
+Kelola di `/admin/hero-slides` (menu **Slide Hero**):
+- Unggah gambar (maks 8 MB, otomatis diperkecil ke lebar maks 1600 px, JPEG kualitas 80, rotasi EXIF), isi teks alternatif, atur urutan dengan drag, saklar aktif, hapus.
+- Maksimal **5 slide aktif**; slide nonaktif tetap tersimpan tapi tidak tampil di beranda dan tidak dihitung dalam batas 5.
+- Beranda menampilkan slide aktif berurutan sebagai carousel geser (CSS scroll-snap) dengan titik indikator dan autoplay 5 detik (berhenti saat disentuh/digeser atau kursor di atasnya). Kalau hanya 1 slide: tanpa titik dan tanpa autoplay. Kalau tidak ada slide aktif: hero memakai gradasi hijau.
+- `public/images/hero.jpg` tidak dipakai lagi.
 
 ## Footer
 
