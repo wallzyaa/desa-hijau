@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\PlantController;
+use App\Models\HeroSlide;
 use App\Models\Plant;
 use Illuminate\Support\Facades\Route;
 
@@ -12,7 +13,9 @@ Route::get('/', function () {
         ->take(4)
         ->get();
 
-    return view('home', compact('unggulan'));
+    $slides = HeroSlide::query()->aktif()->urut()->get();
+
+    return view('home', compact('unggulan', 'slides'));
 })->name('home');
 
 Route::get('/tanaman', [PlantController::class, 'index'])->name('plants.index');

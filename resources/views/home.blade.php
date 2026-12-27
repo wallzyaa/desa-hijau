@@ -3,22 +3,50 @@
 @section('title', 'Beranda — Desa Hijau Sukajaya')
 
 @section('content')
-    @php($adaHero = is_file(public_path('images/hero.jpg')))
+    @if ($slides->isEmpty())
+        <section class="bg-gradient-to-b from-green-900 to-green-800">
+            <div class="mx-auto flex min-h-[360px] max-w-5xl flex-col justify-end px-4 py-8 text-white sm:min-h-[420px]">
+                <h1 class="max-w-md text-3xl font-bold leading-tight sm:text-5xl">Kenali tanaman di sekitar desa kita</h1>
+                <p class="mt-3 max-w-md text-sm text-green-50 sm:text-base">Kenali jenis dan status tanam tanaman di Sukajaya.</p>
+                <x-button :href="route('plants.index')" variant="white" class="mt-5 w-full sm:w-auto sm:self-start">Lihat katalog tanaman</x-button>
+            </div>
+        </section>
+    @else
+        <section class="relative bg-green-900" aria-label="Sorotan tanaman">
+            <div id="hero-track" class="hero-track flex snap-x snap-mandatory overflow-x-auto scroll-smooth">
+                @foreach ($slides as $i => $slide)
+                    <div class="relative h-[420px] w-full shrink-0 snap-center sm:h-[480px]">
+                        <img src="{{ $slide->gambar_src }}"
+                             alt="{{ $slide->teks_alternatif ?? '' }}"
+                             class="absolute inset-0 h-full w-full object-cover"
+                             @if ($i === 0) loading="eager" fetchpriority="high" @else loading="lazy" @endif>
+                        <div class="absolute inset-0 bg-green-950/45"></div>
+                    </div>
+                @endforeach
+            </div>
 
-    <section @class([
-        'bg-cover bg-center',
-        'bg-green-900' => $adaHero,
-        'bg-gradient-to-b from-green-900 to-green-800' => ! $adaHero,
-    ])
-    @if ($adaHero)
-        style="background-image: linear-gradient(rgba(5,46,22,.35), rgba(5,46,22,.85)), url('{{ asset('images/hero.jpg') }}')"
-    @endif>
-        <div class="mx-auto flex min-h-[360px] max-w-5xl flex-col justify-end px-4 py-8 text-white sm:min-h-[420px]">
-            <h1 class="max-w-md text-3xl font-bold leading-tight sm:text-5xl">Kenali tanaman di sekitar desa kita</h1>
-            <p class="mt-3 max-w-md text-sm text-green-50 sm:text-base">Kenali jenis dan status tanam tanaman di Sukajaya.</p>
-            <x-button :href="route('plants.index')" variant="white" class="mt-5 w-full sm:w-auto sm:self-start">Lihat katalog tanaman</x-button>
-        </div>
-    </section>
+            <div class="pointer-events-none absolute inset-0">
+                <div class="mx-auto flex h-full max-w-5xl flex-col justify-end px-4 pb-14 text-white sm:pb-16">
+                    <h1 class="max-w-md text-3xl font-bold leading-tight sm:text-5xl">Kenali tanaman di sekitar desa kita</h1>
+                    <p class="mt-3 max-w-md text-sm text-green-50 sm:text-base">Kenali jenis dan status tanam tanaman di Sukajaya.</p>
+                    <x-button :href="route('plants.index')" variant="white" class="pointer-events-auto mt-5 w-full sm:w-auto sm:self-start">Lihat katalog tanaman</x-button>
+                </div>
+            </div>
+
+            @if ($slides->count() > 1)
+                <div id="hero-dots" class="absolute inset-x-0 bottom-5 flex justify-center gap-1.5">
+                    @foreach ($slides as $i => $slide)
+                        <button type="button" data-slide="{{ $i }}" aria-label="Slide {{ $i + 1 }}"
+                                @class([
+                                    'hero-dot h-1.5 rounded-full transition-all',
+                                    'w-5 bg-white' => $i === 0,
+                                    'w-1.5 bg-white/50' => $i !== 0,
+                                ])></button>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+    @endif
 
     <div class="mx-auto max-w-5xl px-4 py-6">
         <h2 class="text-xl font-bold text-green-900">Jelajahi kategori</h2>
@@ -48,4 +76,72 @@
             <x-button :href="route('plants.index')" variant="outline">Lihat semua tanaman</x-button>
         </div>
     </div>
+
+    @if ($slides->count() > 1)
+        <script>
+            (() => {
+                const track = document.getElementById('hero-track');
+                const dots = Array.from(document.querySelectorAll('.hero-dot'));
+                if (!track || dots.length < 2) return;
+
+                let index = 0;
+                let timer = null;
+                let berhenti = false;
+
+                const tandai = (i) => {
+                    index = i;
+                    dots.forEach((d, n) => {
+                        d.classList.toggle('w-5', n === i);
+                        d.classList.toggle('bg-white', n === i);
+                        d.classList.toggle('w-1.5', n !== i);
+                        d.classList.toggle('bg-white/50', n !== i);
+                    });
+                };
+
+                const ke = (i) => {
+                    track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+                    tandai(i);
+                };
+
+                const mulai = () => {
+                    if (berhenti || timer) return;
+                    timer = setInterval(() => ke((index + 1) % dots.length), 5000);
+                };
+
+                const stop = () => {
+                    if (timer) {
+                        clearInterval(timer);
+                        timer = null;
+                    }
+                };
+
+                track.addEventListener('scroll', () => {
+                    const i = Math.round(track.scrollLeft / track.clientWidth);
+                    if (i !== index) tandai(i);
+                }, { passive: true });
+
+                ['touchstart', 'pointerdown'].forEach((ev) => {
+                    track.addEventListener(ev, () => {
+                        berhenti = true;
+                        stop();
+                    }, { passive: true });
+                });
+
+                track.addEventListener('mouseenter', stop);
+                track.addEventListener('mouseleave', () => {
+                    if (!berhenti) mulai();
+                });
+
+                dots.forEach((dot) => {
+                    dot.addEventListener('click', () => {
+                        berhenti = true;
+                        stop();
+                        ke(Number(dot.dataset.slide));
+                    });
+                });
+
+                mulai();
+            })();
+        </script>
+    @endif
 @endsection
