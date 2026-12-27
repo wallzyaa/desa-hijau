@@ -4,14 +4,17 @@ namespace App\Filament\Resources\Plants\Tables;
 
 use App\Models\Plant;
 use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Collection;
 
 class PlantsTable
 {
@@ -77,6 +80,34 @@ class PlantsTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    BulkAction::make('tandai_sudah_ditanam')
+                        ->label('Tandai sudah ditanam')
+                        ->icon(Heroicon::OutlinedCheckCircle)
+                        ->requiresConfirmation()
+                        ->action(function (Collection $records): void {
+                            $jumlah = $records->count();
+
+                            $records->each(fn (Plant $plant) => $plant->update(['status' => Plant::STATUS_SUDAH]));
+
+                            Notification::make()
+                                ->title("{$jumlah} tanaman ditandai sudah ditanam")
+                                ->success()
+                                ->send();
+                        }),
+                    BulkAction::make('tandai_belum_ditanam')
+                        ->label('Tandai belum ditanam')
+                        ->icon(Heroicon::OutlinedArrowUturnLeft)
+                        ->requiresConfirmation()
+                        ->action(function (Collection $records): void {
+                            $jumlah = $records->count();
+
+                            $records->each(fn (Plant $plant) => $plant->update(['status' => Plant::STATUS_BELUM]));
+
+                            Notification::make()
+                                ->title("{$jumlah} tanaman ditandai belum ditanam")
+                                ->success()
+                                ->send();
+                        }),
                     DeleteBulkAction::make(),
                 ]),
             ]);
