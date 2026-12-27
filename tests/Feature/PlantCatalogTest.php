@@ -15,7 +15,20 @@ class PlantCatalogTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Desa Hijau Sukajaya');
+            ->assertSee('Desa Hijau Sukajaya')
+            ->assertSee('Jelajahi kategori')
+            ->assertSee('Tanaman unggulan')
+            ->assertSee('Pilihan tanaman di Desa Hijau.');
+    }
+
+    public function test_beranda_menampilkan_tanaman_unggulan_dari_database(): void
+    {
+        $this->seed(PlantSeeder::class);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Jahe')
+            ->assertSee('Zingiber officinale Roscoe');
     }
 
     public function test_daftar_tanaman_menampilkan_data_dari_database(): void
