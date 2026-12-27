@@ -15,7 +15,7 @@ Admin mengelola data lewat panel Filament (`/admin`).
 
 - [x] Fase 1 — migration & model `Plant`, seeder (contoh Jahe + 2 data `[DUMMY]`), perintah `plants:import`, halaman daftar `/tanaman` dan detail `/tanaman/{slug}`, test route
 - [x] Fase 2 — admin Filament: login, CRUD tanaman, upload foto, ubah status, dashboard jumlah tanaman per kategori, seeder lokal vs produksi, template CSV
-- [ ] Fase 3 — filter kategori, pencarian, beranda final (menunggu wireframe), halaman tentang & kontak
+- [x] Fase 3 — pencarian nama (`?q=`), filter kategori (`?kategori=`), muat lebih banyak (`?batas=`), beranda final (hero aman tanpa `hero.jpg`, 4 tanaman unggulan), footer kontak dari config, halaman tentang & kontak `/tentang`
 - [ ] Fase 4 — QR code per tanaman + download PNG/SVG + download semua, pengecekan akhir
 
 ## Setup lokal
@@ -118,6 +118,29 @@ php artisan test
 ```
 
 Test mencakup beranda, daftar tanaman, detail tanaman, 404 untuk slug yang tidak ada, pembuatan slug unik, dan perintah impor CSV (termasuk melewati duplikat).
+
+## Tampilan & halaman publik
+
+- `/` — beranda: hero, chip kategori, 4 tanaman unggulan (status "Sudah ditanam" didahulukan, lalu terbaru).
+- `/tanaman` — katalog dengan pencarian `?q=`, filter `?kategori=Sayuran|Bunga|TOGA`, dan muat lebih banyak `?batas=12` (kelipatan 12, maks 96). Semua parameter bisa digabung.
+- `/tanaman/{slug}` — detail tanaman; blok info yang kosong disembunyikan.
+- `/tentang` — halaman tentang program dan kontak.
+- Hero beranda memakai `public/images/hero.jpg` kalau file itu ada; kalau belum ada, otomatis pakai gradasi hijau tanpa error 404.
+
+## Kontak & media sosial
+
+Diisi lewat `.env` (opsional). Bagian yang kosong tidak ditampilkan di footer maupun halaman `/tentang`:
+
+```env
+DESA_HIJAU_ALAMAT=
+DESA_HIJAU_EMAIL=
+DESA_HIJAU_TELEPON=
+DESA_HIJAU_INSTAGRAM=
+DESA_HIJAU_FACEBOOK=
+DESA_HIJAU_YOUTUBE=
+```
+
+Nilai dibaca lewat `config/desa_hijau.php`. Isi `INSTAGRAM`/`FACEBOOK`/`YOUTUBE` cukup nama pengguna tanpa `@`.
 
 ## Catatan foto
 
