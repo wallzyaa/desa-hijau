@@ -37,16 +37,16 @@
         @endif
 
         <div class="mt-6 space-y-3">
-            <x-info-block judul="Deskripsi" :isi="$plant->deskripsi" />
-            <x-info-block judul="Manfaat" :isi="$plant->manfaat" />
-            <x-info-block judul="Cara tanam" :isi="$plant->cara_tanam" />
-            <x-info-block judul="Perawatan" :isi="$plant->perawatan" />
-            <x-info-block judul="Ciri-ciri" :isi="$plant->ciri_ciri" />
+            <x-info-block jenis="deskripsi" judul="Deskripsi" :isi="$plant->deskripsi" />
+            <x-info-block jenis="manfaat" judul="Manfaat" :isi="$plant->manfaat" />
+            <x-info-block jenis="cara_tanam" judul="Cara tanam" :isi="$plant->cara_tanam" />
+            <x-info-block jenis="perawatan" judul="Perawatan" :isi="$plant->perawatan" />
+            <x-info-block jenis="ciri_ciri" judul="Ciri-ciri" :isi="$plant->ciri_ciri" />
 
             @if (filled($plant->bagian_dimanfaatkan) || filled($plant->estimasi_panen))
-                <div class="grid grid-cols-2 gap-3">
-                    <x-info-block judul="Bagian yang dimanfaatkan" :isi="$plant->bagian_dimanfaatkan" />
-                    <x-info-block judul="Estimasi panen" :isi="$plant->estimasi_panen" />
+                <div class="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
+                    <x-info-fact jenis="bagian" label="Bagian yang dimanfaatkan" :nilai="$plant->bagian_dimanfaatkan" />
+                    <x-info-fact jenis="panen" label="Estimasi panen" :nilai="$plant->estimasi_panen" />
                 </div>
             @endif
         </div>
