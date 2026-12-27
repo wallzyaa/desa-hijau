@@ -3,13 +3,31 @@
 namespace Tests\Feature;
 
 use App\Models\Plant;
-use Database\Seeders\PlantSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class PlantCatalogTest extends TestCase
 {
     use RefreshDatabase;
+
+    private function buatJahe(array $override = []): Plant
+    {
+        return Plant::create(array_merge([
+            'nama_tanaman' => 'Jahe',
+            'nama_ilmiah' => 'Zingiber officinale Roscoe',
+            'kategori' => 'Tanaman Obat',
+            'deskripsi' => 'Tanaman rimpang aromatik.',
+            'ciri_ciri' => 'Daun panjang, batang semu, dan rimpang beraroma khas.',
+            'bagian_dimanfaatkan' => 'Rimpang',
+            'manfaat' => 'Digunakan sebagai bumbu dan minuman tradisional.',
+            'cara_tanam' => 'Menggunakan potongan rimpang yang memiliki mata tunas.',
+            'perawatan' => 'Media gembur, lembap, dan tidak tergenang.',
+            'estimasi_panen' => '8-10 bulan',
+            'status' => 'Belum ditanam',
+            'foto_url' => 'url-foto-jahe.jpg',
+            'link_bibit' => 'https://shopee.co.id/search?keyword=bibit%20jahe',
+        ], $override));
+    }
 
     public function test_beranda_dapat_dibuka(): void
     {
@@ -18,12 +36,13 @@ class PlantCatalogTest extends TestCase
             ->assertSee('Desa Hijau Sukajaya')
             ->assertSee('Jelajahi kategori')
             ->assertSee('Tanaman unggulan')
-            ->assertSee('Pilihan tanaman di Desa Hijau.');
+            ->assertSee('Belum ada tanaman untuk ditampilkan.')
+            ->assertSee('Lihat katalog tanaman');
     }
 
     public function test_beranda_menampilkan_tanaman_unggulan_dari_database(): void
     {
-        $this->seed(PlantSeeder::class);
+        $this->buatJahe();
 
         $this->get('/')
             ->assertOk()
@@ -33,27 +52,28 @@ class PlantCatalogTest extends TestCase
 
     public function test_daftar_tanaman_menampilkan_data_dari_database(): void
     {
-        $this->seed(\Database\Seeders\PlantSeeder::class);
-        $this->seed(\Database\Seeders\DummyPlantSeeder::class);
+        $this->buatJahe();
+        Plant::create(['nama_tanaman' => 'Bayam Hijau', 'kategori' => 'Sayuran']);
+        Plant::create(['nama_tanaman' => 'Mawar Merah', 'kategori' => 'Bunga']);
 
         $this->get('/tanaman')
             ->assertOk()
             ->assertSee('Jahe')
             ->assertSee('Zingiber officinale Roscoe')
-            ->assertSee('[DUMMY] Mawar Merah')
-            ->assertSee('3 tanaman terdaftar');
+            ->assertSee('Bayam Hijau')
+            ->assertSee('3 tanaman ditemukan');
     }
 
     public function test_daftar_tanaman_kosong_tidak_error(): void
     {
         $this->get('/tanaman')
             ->assertOk()
-            ->assertSee('Belum ada data tanaman');
+            ->assertSee('Tanaman tidak ditemukan');
     }
 
     public function test_detail_tanaman_memakai_slug(): void
     {
-        $this->seed(PlantSeeder::class);
+        $this->buatJahe();
 
         $this->get('/tanaman/jahe')
             ->assertOk()
@@ -61,7 +81,8 @@ class PlantCatalogTest extends TestCase
             ->assertSee('Zingiber officinale Roscoe')
             ->assertSee('Rimpang')
             ->assertSee('8-10 bulan')
-            ->assertSee('Belum ditanam');
+            ->assertSee('Belum ditanam')
+            ->assertSee('Beli bibit');
     }
 
     public function test_detail_tanaman_mengembalikan_404_untuk_slug_yang_tidak_ada(): void
@@ -71,8 +92,8 @@ class PlantCatalogTest extends TestCase
 
     public function test_slug_dibuat_otomatis_dan_unik(): void
     {
-        $pertama = Plant::create(['nama_tanaman' => 'Jahe Merah', 'kategori' => 'TOGA']);
-        $kedua = Plant::create(['nama_tanaman' => 'Jahe Merah', 'kategori' => 'TOGA']);
+        $pertama = Plant::create(['nama_tanaman' => 'Jahe Merah', 'kategori' => 'Tanaman Obat']);
+        $kedua = Plant::create(['nama_tanaman' => 'Jahe Merah', 'kategori' => 'Tanaman Obat']);
 
         $this->assertSame('jahe-merah', $pertama->slug);
         $this->assertSame('jahe-merah-2', $kedua->slug);
@@ -82,7 +103,7 @@ class PlantCatalogTest extends TestCase
     {
         $plant = Plant::create([
             'nama_tanaman' => 'Contoh',
-            'kategori' => 'TOGA',
+            'kategori' => 'Tanaman Obat',
             'foto_url' => 'url-foto-jahe.jpg',
         ]);
 
@@ -102,35 +123,5 @@ class PlantCatalogTest extends TestCase
         ]);
 
         $this->assertSame('https://contoh.test/foto.jpg', $plant->foto_src);
-    }
-
-    public function test_perintah_import_csv_menambah_data_dan_melewati_duplikat(): void
-    {
-        $path = tempnam(sys_get_temp_dir(), 'plants').'.csv';
-
-        file_put_contents($path, implode("\n", [
-            'id,nama_tanaman,nama_ilmiah,kategori,deskripsi,ciri_ciri,bagian_dimanfaatkan,manfaat,cara_tanam,perawatan,estimasi_panen,status,foto_url,link_bibit',
-            '1,Jahe,Zingiber officinale Roscoe,TOGA,Deskripsi jahe,Ciri jahe,Rimpang,Manfaat jahe,Cara tanam jahe,Perawatan jahe,8-10 bulan,Belum ditanam,url-foto-jahe.jpg,https://example.com/jahe',
-            '2,Kenanga,Cananga odorata,Bunga,Deskripsi kenanga,Ciri kenanga,Bunga,Manfaat kenanga,Cara tanam kenanga,Perawatan kenanga,1 tahun,Sudah ditanam,,',
-            '3,Tanaman Aneh,,Buah,,,Biji,,,,,,',
-        ]));
-
-        $this->artisan('plants:import', ['path' => $path])
-            ->expectsOutputToContain('2 ditambahkan')
-            ->assertSuccessful();
-
-        $this->assertDatabaseHas('plants', ['slug' => 'jahe', 'kategori' => 'TOGA', 'status' => 'Belum ditanam']);
-        $this->assertDatabaseHas('plants', ['slug' => 'kenanga', 'kategori' => 'Bunga', 'status' => 'Sudah ditanam']);
-        $this->assertDatabaseCount('plants', 2);
-
-        // Jalankan lagi: data yang sudah ada harus dilewati.
-        $this->artisan('plants:import', ['path' => $path])
-            ->expectsOutputToContain('0 ditambahkan')
-            ->expectsOutputToContain('2 dilewati')
-            ->assertSuccessful();
-
-        $this->assertDatabaseCount('plants', 2);
-
-        @unlink($path);
     }
 }

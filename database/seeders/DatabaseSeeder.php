@@ -9,13 +9,12 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the application's database.
      *
-     * Data dummy hanya diisi di environment local. Di produksi cukup data
-     * contoh asli (PlantSeeder) atau gunakan ProductionSeeder.
+     * Data dummy (CSV contoh dari acara) HANYA diisi di environment local.
+     * Di produksi jangan jalankan db:seed; data asli diisi lewat panel admin
+     * (/admin) atau `php artisan plants:import`.
      */
     public function run(): void
     {
-        $this->call(PlantSeeder::class);
-
         if (app()->environment('local')) {
             $this->call(DummyPlantSeeder::class);
         }

@@ -7,3 +7,13 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/* Sembunyikan scrollbar carousel hero (tetap bisa digeser). */
+.hero-track {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.hero-track::-webkit-scrollbar {
+    display: none;
+}

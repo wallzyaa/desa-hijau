@@ -12,19 +12,26 @@ class PlantStatsWidget extends StatsOverviewWidget
 
     protected function getStats(): array
     {
-        return [
+        $warna = [
+            'Sayuran' => 'success',
+            'Buah' => 'warning',
+            'Bunga' => 'pink',
+            'Tanaman Obat' => 'info',
+            'Lainnya' => 'gray',
+        ];
+
+        $stats = [
             Stat::make('Total tanaman', Plant::count())
                 ->description('Semua data tanaman')
                 ->color('success'),
-            Stat::make('Sayuran', Plant::where('kategori', 'Sayuran')->count())
-                ->description('Kategori sayuran')
-                ->color('success'),
-            Stat::make('Bunga', Plant::where('kategori', 'Bunga')->count())
-                ->description('Kategori bunga')
-                ->color('pink'),
-            Stat::make('TOGA', Plant::where('kategori', 'TOGA')->count())
-                ->description('Tanaman obat keluarga')
-                ->color('info'),
         ];
+
+        foreach (Plant::KATEGORI as $kategori) {
+            $stats[] = Stat::make($kategori, Plant::where('kategori', $kategori)->count())
+                ->description('Kategori '.mb_strtolower($kategori))
+                ->color($warna[$kategori] ?? 'gray');
+        }
+
+        return $stats;
     }
 }

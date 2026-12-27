@@ -11,7 +11,7 @@ class Plant extends Model
 {
     use HasFactory;
 
-    public const KATEGORI = ['Sayuran', 'Bunga', 'TOGA'];
+    public const KATEGORI = ['Sayuran', 'Buah', 'Bunga', 'Tanaman Obat', 'Lainnya'];
 
     public const STATUS = ['Belum ditanam', 'Sudah ditanam'];
 
@@ -113,7 +113,23 @@ class Plant extends Model
     public function getStatusBadgeClassAttribute(): string
     {
         return $this->status === self::STATUS_SUDAH
-            ? 'bg-green-100 text-green-800'
-            : 'bg-amber-100 text-amber-800';
+            ? 'border border-green-700/40 bg-white text-green-800'
+            : 'border border-gray-300 bg-white text-gray-600';
+    }
+
+    public function getStatusDotClassAttribute(): string
+    {
+        return $this->status === self::STATUS_SUDAH ? 'bg-green-700' : 'bg-gray-400';
+    }
+
+    public function getKategoriBadgeClassAttribute(): string
+    {
+        return match ($this->kategori) {
+            'Sayuran' => 'bg-green-100 text-green-800',
+            'Buah' => 'bg-orange-100 text-orange-800',
+            'Bunga' => 'bg-pink-100 text-pink-800',
+            'Tanaman Obat' => 'bg-sky-100 text-sky-800',
+            default => 'bg-gray-100 text-gray-700',
+        };
     }
 }

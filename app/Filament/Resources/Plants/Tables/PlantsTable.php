@@ -3,10 +3,12 @@
 namespace App\Filament\Resources\Plants\Tables;
 
 use App\Models\Plant;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -36,15 +38,17 @@ class PlantsTable
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'Sayuran' => 'success',
+                        'Buah' => 'warning',
                         'Bunga' => 'pink',
-                        'TOGA' => 'info',
+                        'Tanaman Obat' => 'info',
+                        'Lainnya' => 'gray',
                         default => 'gray',
                     })
                     ->sortable(),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->color(fn (string $state): string => $state === Plant::STATUS_SUDAH ? 'success' : 'warning')
+                    ->color(fn (string $state): string => $state === Plant::STATUS_SUDAH ? 'success' : 'gray')
                     ->sortable(),
                 TextColumn::make('estimasi_panen')
                     ->label('Estimasi panen')
@@ -63,6 +67,11 @@ class PlantsTable
             ])
             ->defaultSort('nama_tanaman')
             ->recordActions([
+                Action::make('qr')
+                    ->label('QR')
+                    ->icon(Heroicon::OutlinedQrCode)
+                    ->url(fn (Plant $record): string => route('admin.qr.show', $record))
+                    ->openUrlInNewTab(),
                 EditAction::make(),
                 DeleteAction::make(),
             ])

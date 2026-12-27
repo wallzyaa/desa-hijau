@@ -15,8 +15,8 @@ Admin mengelola data lewat panel Filament (`/admin`).
 
 - [x] Fase 1 — migration & model `Plant`, seeder (contoh Jahe + 2 data `[DUMMY]`), perintah `plants:import`, halaman daftar `/tanaman` dan detail `/tanaman/{slug}`, test route
 - [x] Fase 2 — admin Filament: login, CRUD tanaman, upload foto, ubah status, dashboard jumlah tanaman per kategori, seeder lokal vs produksi, template CSV
-- [ ] Fase 3 — filter kategori, pencarian, beranda final (menunggu wireframe), halaman tentang & kontak
-- [ ] Fase 4 — QR code per tanaman + download PNG/SVG + download semua, pengecekan akhir
+- [x] Fase 3 — pencarian nama (`?q=`), filter kategori (`?kategori=`), muat lebih banyak (`?batas=`), beranda final (carousel slide hero dari admin, 4 tanaman unggulan), navbar pil mengambang, badge kategori pastel & status bergaris, footer dengan rentang tahun & kredit dari env, kontak dari config, halaman tentang & kontak `/tentang`, kategori Sayuran/Buah/Bunga/Tanaman Obat/Lainnya, importer CSV format divisi acara, data dummy lokal dari CSV acara
+- [x] Fase 4 — QR code per tanaman (isi = `APP_URL` + `/tanaman/{slug}`), unduh PNG/SVG per tanaman, halaman cetak semua QR, unduh semua QR (ZIP berisi PNG + SVG + daftar URL), akses khusus admin
 
 ## Setup lokal
 
@@ -58,32 +58,41 @@ Catatan: di Git Bash pada Windows, perintah `composer` bawaan Laragon bisa gagal
 
 ## Data tanaman
 
-Data 27 tanaman asli belum dimasukkan. Seeder bawaan hanya berisi 1 contoh dari divisi acara (Jahe). Data dummy (`[DUMMY] Bayam Hijau`, `[DUMMY] Mawar Merah`) hanya untuk uji tampilan di lokal.
+Kategori yang dipakai: **Sayuran, Buah, Bunga, Tanaman Obat, Lainnya** (konstanta `Plant::KATEGORI`).
 
-Template CSV siap isi ada di `docs/template-tanaman.csv` (header + 1 baris contoh Jahe).
+Data tanaman di lokal diambil dari **CSV contoh divisi acara** (`database/seeders/data/dummy-plants.csv`, 27 tanaman, hasil AI dan **belum diverifikasi** — hanya untuk pengembangan lokal, bukan data resmi). `DummyPlantSeeder` mengimpor CSV itu lewat service `PlantImporter`, menambah 2 baris `[DUMMY]` (kategori Buah dan Lainnya) agar semua kategori bisa diuji, dan menandai 4 tanaman (Cabai Rawit, Bayam Hijau, Bunga Matahari, Jahe) sebagai "Sudah ditanam". Total 29 tanaman di lokal; seeder idempotent (aman dijalankan berulang).
+
+Template CSV siap isi ada di `docs/template-tanaman.csv` (header format divisi acara + 1 baris contoh Jahe).
 
 ### Seeder: lokal vs produksi
 
-- `DatabaseSeeder` (`php artisan migrate --seed`): menjalankan `PlantSeeder` (Jahe) dan **hanya di environment `local`** menambahkan `DummyPlantSeeder`. Di produksi/`testing`, data dummy tidak ikut.
-- `ProductionSeeder` (`php artisan db:seed --class=ProductionSeeder --force`): sengaja kosong, tidak menambah tanaman apa pun (termasuk Jahe). Data produksi diisi lewat panel admin `/admin` atau `plants:import`.
+- `DatabaseSeeder` (`php artisan migrate --seed`): **hanya di environment `local`** menjalankan `DummyPlantSeeder`. Di production/`testing` tidak menambah tanaman apa pun.
+- `ProductionSeeder`: kosong.
+- **Jangan jalankan `php artisan db:seed` di server produksi.** Data asli diisi lewat panel admin `/admin` atau `php artisan plants:import`. Seeder hanya untuk pengembangan lokal.
 
-### Impor CSV
-
-Setelah CSV 27 tanaman tersedia (isi `docs/template-tanaman.csv` lalu impor, atau pakai file lain):
+### Impor CSV (`plants:import`)
 
 ```bash
-php artisan plants:import docs/template-tanaman.csv
+php artisan plants:import path/ke/data.csv
 ```
 
-Kolom CSV yang dibaca (urutan bebas, nama kolom huruf kecil):
+- Mendukung UTF-8 dengan BOM, pemisah koma, dan teks multi-baris di dalam tanda kutip.
+- Nama kolom mengikuti format divisi acara dan diterjemahkan otomatis:
 
-`id, nama_tanaman, nama_ilmiah, kategori, deskripsi, ciri_ciri, bagian_dimanfaatkan, manfaat, cara_tanam, perawatan, estimasi_panen, status, foto_url, link_bibit`
+  | Kolom CSV | Kolom tabel `plants` |
+  |---|---|
+  | `manfaat_kegunaan` | `manfaat` |
+  | `estimasi_panen_atau_berbunga` | `estimasi_panen` |
+  | `status_penanaman` | `status` |
+  | `link_pencarian_bibit` | `link_bibit` |
+  | `url_foto` | `foto_url` |
 
-- `kategori`: `Sayuran`, `Bunga`, atau `TOGA`.
+  Kolom lain yang tidak dikenal (mis. `bentuk_bibit_disarankan`, `kata_kunci_foto`) diabaikan tanpa error dan tidak pernah disimpan/ditampilkan.
+- `kategori`: `Sayuran`, `Buah`, `Bunga`, `Tanaman Obat` (ejaan `TOGA`/`toga`/`tanaman obat` diterima), `Lainnya`. Kategori tidak dikenal dilaporkan sebagai baris tidak valid dan tidak diimpor.
 - `status`: `Belum ditanam` atau `Sudah ditanam` (kosong/tidak dikenal → `Belum ditanam`).
+- `url_foto` kosong → memakai gambar placeholder.
 - Slug dibuat otomatis dari `nama_tanaman` dan dipakai di URL `/tanaman/{slug}`.
-- Data yang namanya/slug-nya sudah ada akan dilewati, jadi perintah aman dijalankan berulang.
-- Baris dengan kategori tidak dikenal dilaporkan sebagai tidak valid dan tidak diimpor.
+- Data yang namanya/slug-nya sudah ada dilewati, jadi perintah aman dijalankan berulang.
 
 ## Akun admin
 
@@ -107,9 +116,20 @@ Di produksi:
 
 Di panel admin tersedia:
 - **Tanaman**: daftar, cari, tambah, edit, hapus, ubah status tanam, dan unggah foto (disimpan di `storage/app/public/plants`, tampil di halaman publik lewat `/storage/...`). Foto maksimal 8 MB dan otomatis diperkecil saat upload: lebar maksimal 1200 px, JPEG kualitas 80.
-- **Dashboard**: jumlah total tanaman dan jumlah per kategori (Sayuran, Bunga, TOGA).
+- **Dashboard**: jumlah total tanaman dan jumlah per kategori (Sayuran, Buah, Bunga, Tanaman Obat, Lainnya).
 
 Pastikan `php artisan storage:link` sudah dijalankan agar foto hasil upload tampil di halaman publik.
+
+## QR code tanaman (admin)
+
+Di `/admin/plants`:
+- Tombol **QR** di setiap baris membuka halaman QR tanaman itu: pratinjau QR, alamat URL, tombol **Unduh PNG** dan **Unduh SVG**.
+- Tombol **Halaman cetak QR** membuka satu halaman berisi QR semua tanaman (siap dicetak, ada tombol "Cetak halaman ini").
+- Tombol **Unduh semua QR (ZIP)** mengunduh satu file ZIP berisi `qr-{slug}.png`, `qr-{slug}.svg`, dan `daftar-url.txt` untuk semua tanaman.
+
+Alamat di dalam QR dibentuk dari `APP_URL` di `.env` (`APP_URL` + `/tanaman/{slug}`). Halaman QR hanya bisa dibuka admin (`is_admin = true`); tamu diarahkan ke `/admin/login`, non-admin 403. Halaman publik tidak menampilkan QR.
+
+> **Penting sebelum mencetak QR:** kunci alamat/domain final dulu dan pastikan `APP_URL` di server sudah memakai alamat itu. QR yang sudah tercetak dan ditempel **tidak bisa diubah** — kalau domain berubah, semua QR harus dicetak ulang.
 
 ## Pengujian
 
@@ -118,6 +138,47 @@ php artisan test
 ```
 
 Test mencakup beranda, daftar tanaman, detail tanaman, 404 untuk slug yang tidak ada, pembuatan slug unik, dan perintah impor CSV (termasuk melewati duplikat).
+
+## Tampilan & halaman publik
+
+- `/` — beranda: carousel slide hero (dari admin), chip kategori, 4 tanaman unggulan (status "Sudah ditanam" didahulukan, lalu terbaru).
+- `/tanaman` — katalog dengan pencarian `?q=`, filter `?kategori=Sayuran|Buah|Bunga|Tanaman Obat|Lainnya`, dan muat lebih banyak `?batas=12` (kelipatan 12, maks 96). Semua parameter bisa digabung. Chip filter selalu menampilkan semua kategori.
+- `/tanaman/{slug}` — detail tanaman; blok info yang kosong disembunyikan. Untuk kategori Tanaman Obat ada catatan kecil bahwa informasi bersifat umum.
+- `/tentang` — halaman tentang program dan kontak.
+- Navbar berbentuk pil putih mengambang (fixed) di semua halaman publik; di beranda navbar mengambang di atas hero.
+- Badge kategori: pil pastel satu warna per kategori. Badge status: pil bergaris putih dengan titik warna (hijau tua = Sudah ditanam, abu-abu = Belum ditanam).
+
+## Slide hero (carousel beranda)
+
+Kelola di `/admin/hero-slides` (menu **Slide Hero**):
+- Unggah gambar (maks 8 MB, otomatis diperkecil ke lebar maks 1600 px, JPEG kualitas 80, rotasi EXIF), isi teks alternatif, atur urutan dengan drag, saklar aktif, hapus.
+- Maksimal **5 slide aktif**; slide nonaktif tetap tersimpan tapi tidak tampil di beranda dan tidak dihitung dalam batas 5.
+- Beranda menampilkan slide aktif berurutan sebagai carousel geser (CSS scroll-snap) dengan titik indikator dan autoplay 5 detik (berhenti saat disentuh/digeser atau kursor di atasnya). Kalau hanya 1 slide: tanpa titik dan tanpa autoplay. Kalau tidak ada slide aktif: hero memakai gradasi hijau.
+- `public/images/hero.jpg` tidak dipakai lagi.
+
+## Footer
+
+```env
+DESA_HIJAU_TAHUN_MULAI=2026
+DESA_HIJAU_KREDIT=
+```
+
+Footer menampilkan `© {tahunMulai}-{tahunSekarang} Desa Hijau Sukajaya. {kredit}`. Kalau tahun mulai sama dengan tahun sekarang hanya satu angka yang tampil; kalau `DESA_HIJAU_KREDIT` kosong hanya bagian hak cipta yang tampil.
+
+## Kontak & media sosial
+
+Diisi lewat `.env` (opsional). Bagian yang kosong tidak ditampilkan di footer maupun halaman `/tentang`:
+
+```env
+DESA_HIJAU_ALAMAT=
+DESA_HIJAU_EMAIL=
+DESA_HIJAU_TELEPON=
+DESA_HIJAU_INSTAGRAM=
+DESA_HIJAU_FACEBOOK=
+DESA_HIJAU_YOUTUBE=
+```
+
+Nilai dibaca lewat `config/desa_hijau.php`. Isi `INSTAGRAM`/`FACEBOOK`/`YOUTUBE` cukup nama pengguna tanpa `@`.
 
 ## Catatan foto
 
@@ -142,5 +203,6 @@ Test mencakup beranda, daftar tanaman, detail tanaman, 404 untuk slug yang tidak
    ```
 4. Build aset: `npm ci && npm run build`.
 5. Pastikan folder `storage/` dan `bootstrap/cache/` bisa ditulis.
+6. Ekstensi PHP untuk QR: `gd` (untuk PNG) dan `zip` (untuk unduh semua QR dalam ZIP).
 
 **Penting untuk QR:** QR code dibentuk dari `APP_URL`. Jangan mencetak QR sebelum alamat web final dikunci dan dikonfigurasi di `APP_URL`.

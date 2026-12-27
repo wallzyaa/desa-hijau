@@ -1,7 +1,7 @@
 @props([])
 
-<header class="sticky top-0 z-20 border-b border-green-100 bg-white/90 backdrop-blur">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+<header class="fixed inset-x-0 top-3 z-30 px-4">
+    <div class="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 rounded-full border border-green-100 bg-white/95 px-4 shadow-lg shadow-green-900/5 backdrop-blur">
         <a href="{{ route('home') }}" class="flex items-center gap-2">
             <span class="flex h-9 w-9 items-center justify-center rounded-full bg-green-800 text-white">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true">
@@ -16,15 +16,28 @@
             </span>
         </a>
 
-        <nav class="flex items-center gap-1 text-sm font-medium sm:gap-2" aria-label="Navigasi utama">
+        <div class="flex items-center gap-1 sm:gap-2">
             <a href="{{ route('home') }}"
-               class="rounded-full px-3 py-2 {{ request()->routeIs('home') ? 'bg-green-50 text-green-900' : 'text-gray-600 hover:bg-green-50 hover:text-green-900' }}">
+               @class([
+                   'inline-flex h-11 items-center rounded-full px-3 text-sm font-semibold transition',
+                   'text-green-900 underline underline-offset-4' => request()->routeIs('home'),
+                   'text-gray-600 hover:text-green-900' => ! request()->routeIs('home'),
+               ])
+               @if (request()->routeIs('home')) aria-current="page" @endif>
                 Beranda
             </a>
-            <a href="{{ route('plants.index') }}"
-               class="rounded-full px-3 py-2 {{ request()->routeIs('plants.*') ? 'bg-green-50 text-green-900' : 'text-gray-600 hover:bg-green-50 hover:text-green-900' }}">
-                Tanaman
+            <a href="{{ route('plants.index', ['fokus' => 1]) }}"
+               aria-label="Cari tanaman"
+               class="hidden h-11 w-11 items-center justify-center rounded-full text-green-900 transition hover:bg-green-50 sm:flex">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+                </svg>
             </a>
-        </nav>
+            <a href="{{ route('plants.index') }}"
+               class="inline-flex h-11 items-center rounded-full bg-green-800 px-4 text-sm font-semibold text-white transition hover:bg-green-900 sm:px-5">
+                Katalog
+            </a>
+        </div>
     </div>
 </header>

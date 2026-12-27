@@ -22,26 +22,26 @@ class PlantPhoto
      *
      * Kalau file tidak bisa diproses GD, file asli disimpan apa adanya.
      */
-    public function store(UploadedFile $file): ?string
+    public function store(UploadedFile $file, int $maxWidth = self::MAX_WIDTH, string $directory = self::DIRECTORY): ?string
     {
-        $jpeg = $this->resizeToJpeg($file->getRealPath());
+        $jpeg = $this->resizeToJpeg($file->getRealPath(), $maxWidth);
 
         if ($jpeg === null) {
             $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
-            $path = self::DIRECTORY.'/'.Str::lower(Str::random(32)).'.'.$ext;
+            $path = $directory.'/'.Str::lower(Str::random(32)).'.'.$ext;
 
             Storage::disk('public')->put($path, file_get_contents($file->getRealPath()));
 
             return $path;
         }
 
-        $path = self::DIRECTORY.'/'.Str::lower(Str::random(32)).'.jpg';
+        $path = $directory.'/'.Str::lower(Str::random(32)).'.jpg';
         Storage::disk('public')->put($path, $jpeg);
 
         return $path;
     }
 
-    private function resizeToJpeg(string $path): ?string
+    private function resizeToJpeg(string $path, int $maxWidth = self::MAX_WIDTH): ?string
     {
         if (@getimagesize($path) === false) {
             return null;
@@ -61,7 +61,7 @@ class PlantPhoto
         $width = imagesx($source);
         $height = imagesy($source);
 
-        $newWidth = min($width, self::MAX_WIDTH);
+        $newWidth = min($width, $maxWidth);
         $newHeight = max(1, (int) round($height * $newWidth / $width));
 
         $canvas = imagecreatetruecolor($newWidth, $newHeight);
