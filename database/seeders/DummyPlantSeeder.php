@@ -3,53 +3,54 @@
 namespace Database\Seeders;
 
 use App\Models\Plant;
+use App\Support\PlantImporter;
 use Illuminate\Database\Seeder;
 
 class DummyPlantSeeder extends Seeder
 {
     /**
-     * Data dummy untuk uji tampilan di lingkungan lokal. TIDAK boleh ikut
-     * ke produksi: DatabaseSeeder hanya memanggil seeder ini di environment local.
+     * Data CONTOH dari divisi acara — hasil AI, BELUM diverifikasi, HANYA
+     * untuk pengembangan lokal (bukan data resmi). Sumber:
+     * database/seeders/data/dummy-plants.csv (27 tanaman), ditambah 2 baris
+     * "[DUMMY]" untuk kategori Buah dan Lainnya agar semua kategori bisa diuji.
+     *
+     * Idempotent: kunci slug/nama, aman dijalankan berulang.
      */
     public function run(): void
     {
-        $plants = [
+        $importer = app(PlantImporter::class);
+
+        // Hapus dummy lama dari versi sebelumnya kalau masih ada.
+        Plant::whereIn('slug', ['dummy-bayam-hijau', 'dummy-mawar-merah'])->delete();
+
+        $importer->import(database_path('seeders/data/dummy-plants.csv'));
+
+        $tambahan = [
             [
-                'nama_tanaman' => '[DUMMY] Bayam Hijau',
-                'slug' => 'dummy-bayam-hijau',
-                'nama_ilmiah' => '[DUMMY] Amaranthus spp.',
-                'kategori' => 'Sayuran',
-                'deskripsi' => 'Data dummy untuk uji tampilan. Bukan data tanaman asli.',
-                'ciri_ciri' => 'Data dummy: daun lebar, batang lunak.',
-                'bagian_dimanfaatkan' => 'Daun',
-                'manfaat' => 'Data dummy: bahan sayur.',
-                'cara_tanam' => 'Data dummy: sebar benih di bedengan.',
-                'perawatan' => 'Data dummy: siram rutin.',
-                'estimasi_panen' => 'Data dummy: 25-30 hari',
-                'status' => 'Belum ditanam',
-                'foto_url' => null,
-                'link_bibit' => null,
+                'nama_tanaman' => '[DUMMY] Buah Contoh',
+                'slug' => 'dummy-buah-contoh',
+                'nama_ilmiah' => '[DUMMY] Buah contoh',
+                'kategori' => 'Buah',
+                'deskripsi' => 'Data dummy untuk uji tampilan kategori Buah. Bukan data tanaman asli.',
+                'status' => Plant::STATUS_BELUM,
             ],
             [
-                'nama_tanaman' => '[DUMMY] Mawar Merah',
-                'slug' => 'dummy-mawar-merah',
-                'nama_ilmiah' => '[DUMMY] Rosa spp.',
-                'kategori' => 'Bunga',
-                'deskripsi' => 'Data dummy untuk uji tampilan. Bukan data tanaman asli.',
-                'ciri_ciri' => 'Data dummy: bunga berduri, kelopak bertingkat.',
-                'bagian_dimanfaatkan' => 'Bunga',
-                'manfaat' => 'Data dummy: tanaman hias.',
-                'cara_tanam' => 'Data dummy: stek batang.',
-                'perawatan' => 'Data dummy: sinar matahari cukup.',
-                'estimasi_panen' => 'Data dummy: 2-3 bulan',
-                'status' => 'Sudah ditanam',
-                'foto_url' => null,
-                'link_bibit' => null,
+                'nama_tanaman' => '[DUMMY] Tanaman Lainnya',
+                'slug' => 'dummy-tanaman-lainnya',
+                'nama_ilmiah' => '[DUMMY] Tanaman lainnya',
+                'kategori' => 'Lainnya',
+                'deskripsi' => 'Data dummy untuk uji tampilan kategori Lainnya. Bukan data tanaman asli.',
+                'status' => Plant::STATUS_BELUM,
             ],
         ];
 
-        foreach ($plants as $plant) {
-            Plant::updateOrCreate(['slug' => $plant['slug']], $plant);
+        foreach ($tambahan as $data) {
+            Plant::updateOrCreate(['slug' => $data['slug']], $data);
         }
+
+        // Tandai 4 tanaman sebagai sudah ditanam supaya beranda & filter teruji
+        // dengan data yang realistis.
+        Plant::whereIn('nama_tanaman', ['Cabai Rawit', 'Bayam Hijau', 'Bunga Matahari', 'Jahe'])
+            ->update(['status' => Plant::STATUS_SUDAH]);
     }
 }
