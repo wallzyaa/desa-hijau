@@ -7,8 +7,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     $unggulan = Plant::query()
         ->orderByRaw('status = ? desc', [Plant::STATUS_SUDAH])
+        ->orderByDesc('created_at')
         ->orderBy('nama_tanaman')
-        ->take(3)
+        ->take(4)
         ->get();
 
     return view('home', compact('unggulan'));
