@@ -61,7 +61,7 @@ class PlantBrowseTest extends TestCase
             ->assertSee('Bunga')
             ->assertSee('Tanaman Obat')
             ->assertSee('Lainnya')
-            ->assertSee('Tanaman Obat (TOGA) = tanaman obat keluarga yang ditanam di pekarangan');
+            ->assertDontSee('Tanaman Obat (TOGA) = tanaman obat keluarga');
 
         $this->get('/')
             ->assertOk()
