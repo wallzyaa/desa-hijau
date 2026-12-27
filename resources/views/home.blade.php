@@ -26,7 +26,7 @@
 
         <h2 class="mt-8 text-xl font-bold text-green-900">Tanaman unggulan</h2>
         <p class="text-sm text-gray-600">
-            {{ $unggulan->every(fn ($p) => $p->status === \App\Models\Plant::STATUS_SUDAH)
+            {{ $unggulan->isNotEmpty() && $unggulan->every(fn ($p) => $p->status === \App\Models\Plant::STATUS_SUDAH)
                 ? 'Pilihan tanaman yang sudah ditanam warga.'
                 : 'Pilihan tanaman di Desa Hijau.' }}
         </p>
