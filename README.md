@@ -16,7 +16,7 @@ Admin mengelola data lewat panel Filament (`/admin`).
 - [x] Fase 1 — migration & model `Plant`, seeder (contoh Jahe + 2 data `[DUMMY]`), perintah `plants:import`, halaman daftar `/tanaman` dan detail `/tanaman/{slug}`, test route
 - [x] Fase 2 — admin Filament: login, CRUD tanaman, upload foto, ubah status, dashboard jumlah tanaman per kategori, seeder lokal vs produksi, template CSV
 - [x] Fase 3 — pencarian nama (`?q=`), filter kategori (`?kategori=`), muat lebih banyak (`?batas=`), beranda final (hero aman tanpa `hero.jpg`, 4 tanaman unggulan), footer dengan rentang tahun & kredit dari env, kontak dari config, halaman tentang & kontak `/tentang`, kategori Sayuran/Buah/Bunga/Tanaman Obat/Lainnya, importer CSV format divisi acara, data dummy lokal dari CSV acara
-- [ ] Fase 4 — QR code per tanaman + download PNG/SVG + download semua, pengecekan akhir
+- [x] Fase 4 — QR code per tanaman (isi = `APP_URL` + `/tanaman/{slug}`), unduh PNG/SVG per tanaman, halaman cetak semua QR, unduh semua QR (ZIP berisi PNG + SVG + daftar URL), akses khusus admin
 
 ## Setup lokal
 
@@ -120,6 +120,17 @@ Di panel admin tersedia:
 
 Pastikan `php artisan storage:link` sudah dijalankan agar foto hasil upload tampil di halaman publik.
 
+## QR code tanaman (admin)
+
+Di `/admin/plants`:
+- Tombol **QR** di setiap baris membuka halaman QR tanaman itu: pratinjau QR, alamat URL, tombol **Unduh PNG** dan **Unduh SVG**.
+- Tombol **Halaman cetak QR** membuka satu halaman berisi QR semua tanaman (siap dicetak, ada tombol "Cetak halaman ini").
+- Tombol **Unduh semua QR (ZIP)** mengunduh satu file ZIP berisi `qr-{slug}.png`, `qr-{slug}.svg`, dan `daftar-url.txt` untuk semua tanaman.
+
+Alamat di dalam QR dibentuk dari `APP_URL` di `.env` (`APP_URL` + `/tanaman/{slug}`). Halaman QR hanya bisa dibuka admin (`is_admin = true`); tamu diarahkan ke `/admin/login`, non-admin 403. Halaman publik tidak menampilkan QR.
+
+> **Penting sebelum mencetak QR:** kunci alamat/domain final dulu dan pastikan `APP_URL` di server sudah memakai alamat itu. QR yang sudah tercetak dan ditempel **tidak bisa diubah** — kalau domain berubah, semua QR harus dicetak ulang.
+
 ## Pengujian
 
 ```bash
@@ -183,5 +194,6 @@ Nilai dibaca lewat `config/desa_hijau.php`. Isi `INSTAGRAM`/`FACEBOOK`/`YOUTUBE`
    ```
 4. Build aset: `npm ci && npm run build`.
 5. Pastikan folder `storage/` dan `bootstrap/cache/` bisa ditulis.
+6. Ekstensi PHP untuk QR: `gd` (untuk PNG) dan `zip` (untuk unduh semua QR dalam ZIP).
 
 **Penting untuk QR:** QR code dibentuk dari `APP_URL`. Jangan mencetak QR sebelum alamat web final dikunci dan dikonfigurasi di `APP_URL`.
