@@ -9,7 +9,6 @@ use App\Models\Plant;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DummyPlantSeeder;
-use Database\Seeders\PlantSeeder;
 use Database\Seeders\ProductionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -27,6 +26,19 @@ class AdminPanelTest extends TestCase
         return User::factory()->create(['is_admin' => true]);
     }
 
+    private function buatJahe(array $override = []): Plant
+    {
+        return Plant::create(array_merge([
+            'nama_tanaman' => 'Jahe',
+            'nama_ilmiah' => 'Zingiber officinale Roscoe',
+            'kategori' => 'Tanaman Obat',
+            'deskripsi' => 'Tanaman rimpang aromatik.',
+            'status' => 'Belum ditanam',
+            'foto_url' => 'url-foto-jahe.jpg',
+            'link_bibit' => 'https://shopee.co.id/search?keyword=bibit%20jahe',
+        ], $override));
+    }
+
     public function test_tamu_yang_membuka_admin_diarahkan_ke_halaman_login(): void
     {
         $this->get('/admin')->assertRedirect('/admin/login');
@@ -35,7 +47,7 @@ class AdminPanelTest extends TestCase
 
     public function test_admin_bisa_membuka_daftar_tanaman(): void
     {
-        $this->seed(PlantSeeder::class);
+        $this->buatJahe();
 
         $this->actingAs($this->admin())
             ->get('/admin/plants')
@@ -101,8 +113,7 @@ class AdminPanelTest extends TestCase
 
     public function test_admin_bisa_mengubah_status_tanaman(): void
     {
-        $this->seed(PlantSeeder::class);
-        $plant = Plant::where('slug', 'jahe')->firstOrFail();
+        $plant = $this->buatJahe();
 
         Livewire::test(EditPlant::class, ['record' => $plant->getRouteKey()])
             ->fillForm(['status' => 'Sudah ditanam'])
@@ -114,8 +125,7 @@ class AdminPanelTest extends TestCase
 
     public function test_admin_bisa_menghapus_tanaman(): void
     {
-        $this->seed(PlantSeeder::class);
-        $plant = Plant::where('slug', 'jahe')->firstOrFail();
+        $plant = $this->buatJahe();
 
         Livewire::test(EditPlant::class, ['record' => $plant->getRouteKey()])
             ->callAction('delete');
@@ -126,8 +136,7 @@ class AdminPanelTest extends TestCase
     public function test_foto_hasil_upload_admin_tampil_di_halaman_publik(): void
     {
         Storage::fake('public');
-        $this->seed(PlantSeeder::class);
-        $plant = Plant::where('slug', 'jahe')->firstOrFail();
+        $plant = $this->buatJahe();
 
         Livewire::test(EditPlant::class, ['record' => $plant->getRouteKey()])
             ->fillForm([
@@ -155,8 +164,11 @@ class AdminPanelTest extends TestCase
 
     public function test_dashboard_menampilkan_jumlah_tanaman_dan_per_kategori(): void
     {
-        $this->seed(PlantSeeder::class);
-        $this->seed(DummyPlantSeeder::class);
+        $this->buatJahe();
+        Plant::create(['nama_tanaman' => 'Bayam', 'kategori' => 'Sayuran']);
+        Plant::create(['nama_tanaman' => 'Mangga', 'kategori' => 'Buah']);
+        Plant::create(['nama_tanaman' => 'Mawar', 'kategori' => 'Bunga']);
+        Plant::create(['nama_tanaman' => 'Bambu', 'kategori' => 'Lainnya']);
 
         $this->actingAs($this->admin())
             ->get('/admin')
@@ -165,42 +177,17 @@ class AdminPanelTest extends TestCase
         Livewire::test(PlantStatsWidget::class)
             ->assertSee('Total tanaman')
             ->assertSee('Sayuran')
+            ->assertSee('Buah')
             ->assertSee('Bunga')
-            ->assertSee('TOGA')
-            ->assertSee('3');
-    }
-
-    public function test_seeder_database_tidak_menyertakan_dummy_di_luar_local(): void
-    {
-        // Environment test bukan local -> dummy tidak boleh ikut.
-        $this->seed(DatabaseSeeder::class);
-
-        $this->assertDatabaseCount('plants', 1);
-        $this->assertDatabaseMissing('plants', ['nama_tanaman' => '[DUMMY] Bayam Hijau']);
-    }
-
-    public function test_seeder_database_menyertakan_dummy_di_local(): void
-    {
-        $this->app->detectEnvironment(fn () => 'local');
-
-        $this->seed(DatabaseSeeder::class);
-
-        $this->assertDatabaseCount('plants', 3);
-        $this->assertDatabaseHas('plants', ['nama_tanaman' => '[DUMMY] Bayam Hijau']);
-    }
-
-    public function test_seeder_produksi_kosong_tanpa_data_tanaman(): void
-    {
-        $this->seed(ProductionSeeder::class);
-
-        $this->assertDatabaseCount('plants', 0);
+            ->assertSee('Tanaman Obat')
+            ->assertSee('Lainnya')
+            ->assertSee('5');
     }
 
     public function test_foto_besar_diperkecil_jadi_jpeg_1200px(): void
     {
         Storage::fake('public');
-        $this->seed(PlantSeeder::class);
-        $plant = Plant::where('slug', 'jahe')->firstOrFail();
+        $plant = $this->buatJahe();
 
         $besar = UploadedFile::fake()->image('besar.jpg', 2400, 1800);
 
@@ -224,8 +211,7 @@ class AdminPanelTest extends TestCase
     public function test_foto_kecil_tidak_diperbesar(): void
     {
         Storage::fake('public');
-        $this->seed(PlantSeeder::class);
-        $plant = Plant::where('slug', 'jahe')->firstOrFail();
+        $plant = $this->buatJahe();
 
         $kecil = UploadedFile::fake()->image('kecil.png', 600, 400);
 
@@ -244,8 +230,7 @@ class AdminPanelTest extends TestCase
     public function test_foto_lebih_dari_8mb_ditolak(): void
     {
         Storage::fake('public');
-        $this->seed(PlantSeeder::class);
-        $plant = Plant::where('slug', 'jahe')->firstOrFail();
+        $plant = $this->buatJahe();
 
         $terlaluBesar = UploadedFile::fake()->image('besar.jpg', 3000, 3000)->size(9000);
 
@@ -257,6 +242,45 @@ class AdminPanelTest extends TestCase
         $this->assertSame('url-foto-jahe.jpg', $plant->fresh()->foto_url);
     }
 
+    public function test_db_seed_di_production_tidak_menambah_tanaman_apa_pun(): void
+    {
+        $this->app->detectEnvironment(fn () => 'production');
+
+        $this->artisan('db:seed', ['--force' => true])->assertSuccessful();
+
+        $this->assertDatabaseCount('plants', 0);
+    }
+
+    public function test_db_seed_di_local_menghasilkan_29_tanaman(): void
+    {
+        $this->app->detectEnvironment(fn () => 'local');
+
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertDatabaseCount('plants', 29);
+
+        foreach (['Cabai Rawit', 'Bayam Hijau', 'Bunga Matahari', 'Jahe'] as $nama) {
+            $this->assertDatabaseHas('plants', ['nama_tanaman' => $nama, 'status' => 'Sudah ditanam']);
+        }
+
+        $this->assertDatabaseHas('plants', ['nama_tanaman' => '[DUMMY] Buah Contoh', 'kategori' => 'Buah']);
+        $this->assertDatabaseHas('plants', ['nama_tanaman' => '[DUMMY] Tanaman Lainnya', 'kategori' => 'Lainnya']);
+
+        $this->assertDatabaseMissing('plants', ['nama_tanaman' => '[DUMMY] Bayam Hijau']);
+        $this->assertDatabaseMissing('plants', ['nama_tanaman' => '[DUMMY] Mawar Merah']);
+
+        // Idempotent: dijalankan lagi tetap 29.
+        $this->seed(DummyPlantSeeder::class);
+        $this->assertDatabaseCount('plants', 29);
+    }
+
+    public function test_seeder_produksi_kosong_tanpa_data_tanaman(): void
+    {
+        $this->seed(ProductionSeeder::class);
+
+        $this->assertDatabaseCount('plants', 0);
+    }
+
     public function test_template_csv_bisa_dibaca_perintah_import(): void
     {
         $this->artisan('plants:import', ['path' => base_path('docs/template-tanaman.csv')])
@@ -266,7 +290,7 @@ class AdminPanelTest extends TestCase
         $this->assertDatabaseHas('plants', [
             'slug' => 'jahe',
             'nama_tanaman' => 'Jahe',
-            'kategori' => 'TOGA',
+            'kategori' => 'Tanaman Obat',
         ]);
     }
 }

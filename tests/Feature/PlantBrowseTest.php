@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Plant;
 use Database\Seeders\DummyPlantSeeder;
-use Database\Seeders\PlantSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -16,41 +15,74 @@ class PlantBrowseTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(PlantSeeder::class);
+        // 29 tanaman lokal: 27 dari CSV acara + 2 [DUMMY] (Buah & Lainnya).
         $this->seed(DummyPlantSeeder::class);
     }
 
     public function test_pencarian_nama_tanaman(): void
     {
-        $this->get('/tanaman?q=mawar')
+        $this->get('/tanaman?q=jahe')
             ->assertOk()
-            ->assertSee('[DUMMY] Mawar Merah')
-            ->assertDontSee('Zingiber officinale Roscoe')
+            ->assertSee('Jahe')
+            ->assertDontSee('Bayam Hijau')
             ->assertSee('1 tanaman ditemukan');
     }
 
-    public function test_filter_kategori(): void
+    public function test_filter_kategori_tanaman_obat(): void
     {
-        $this->get('/tanaman?kategori=TOGA')
+        $this->get('/tanaman?kategori=Tanaman%20Obat')
             ->assertOk()
             ->assertSee('Jahe')
-            ->assertDontSee('[DUMMY] Bayam Hijau')
-            ->assertDontSee('[DUMMY] Mawar Merah')
-            ->assertSee('1 tanaman ditemukan');
+            ->assertDontSee('Bayam Hijau')
+            ->assertSee('10 tanaman ditemukan');
     }
 
     public function test_pencarian_dan_filter_kategori_digabung(): void
     {
-        $this->get('/tanaman?q=dummy&kategori=Bunga')
+        $this->get('/tanaman?q=cabai&kategori=Sayuran')
             ->assertOk()
-            ->assertSee('[DUMMY] Mawar Merah')
-            ->assertDontSee('[DUMMY] Bayam Hijau')
-            ->assertDontSee('Jahe')
-            ->assertSee('1 tanaman ditemukan');
+            ->assertSee('Cabai Keriting')
+            ->assertSee('Cabai Rawit')
+            ->assertDontSee('Bunga Matahari')
+            ->assertSee('2 tanaman ditemukan');
 
-        $this->get('/tanaman?q=dummy&kategori=TOGA')
+        $this->get('/tanaman?q=cabai&kategori=Bunga')
             ->assertOk()
             ->assertSee('Tanaman tidak ditemukan');
+    }
+
+    public function test_chip_filter_selalu_menampilkan_semua_kategori(): void
+    {
+        $this->get('/tanaman')
+            ->assertOk()
+            ->assertSee('Semua')
+            ->assertSee('Sayuran')
+            ->assertSee('Buah')
+            ->assertSee('Bunga')
+            ->assertSee('Tanaman Obat')
+            ->assertSee('Lainnya')
+            ->assertSee('Tanaman Obat (TOGA) = tanaman obat keluarga yang ditanam di pekarangan');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Sayuran')
+            ->assertSee('Buah')
+            ->assertSee('Bunga')
+            ->assertSee('Tanaman Obat')
+            ->assertSee('Lainnya');
+    }
+
+    public function test_filter_kategori_buah_dan_lainnya_menampilkan_baris_dummy(): void
+    {
+        $this->get('/tanaman?kategori=Buah')
+            ->assertOk()
+            ->assertSee('[DUMMY] Buah Contoh')
+            ->assertSee('1 tanaman ditemukan');
+
+        $this->get('/tanaman?kategori=Lainnya')
+            ->assertOk()
+            ->assertSee('[DUMMY] Tanaman Lainnya')
+            ->assertSee('1 tanaman ditemukan');
     }
 
     public function test_tombol_muat_lebih_banyak_menambah_jumlah_tampil(): void
@@ -62,16 +94,22 @@ class PlantBrowseTest extends TestCase
             ]);
         }
 
-        // 16 tanaman: tampil 12, sisanya lewat "Muat lebih banyak".
+        // 29 + 13 = 42 tanaman.
         $this->get('/tanaman')
             ->assertOk()
-            ->assertSee('16 tanaman ditemukan')
-            ->assertSee('Tanaman Uji 01')
-            ->assertDontSee('Tanaman Uji 13')
+            ->assertSee('42 tanaman ditemukan')
+            ->assertDontSee('Tanaman Uji 01')
             ->assertSee('Muat lebih banyak')
             ->assertSee('batas=24', false);
 
         $this->get('/tanaman?batas=24')
+            ->assertOk()
+            ->assertSee('Tanaman Uji 01')
+            ->assertDontSee('Tanaman Uji 13')
+            ->assertSee('Muat lebih banyak')
+            ->assertSee('batas=36', false);
+
+        $this->get('/tanaman?batas=48')
             ->assertOk()
             ->assertSee('Tanaman Uji 13')
             ->assertDontSee('Muat lebih banyak');
@@ -79,9 +117,9 @@ class PlantBrowseTest extends TestCase
 
     public function test_muat_lebih_banyak_tidak_muncul_kalau_semua_sudah_tampil(): void
     {
-        $this->get('/tanaman')
+        $this->get('/tanaman?kategori=Buah')
             ->assertOk()
-            ->assertSee('3 tanaman ditemukan')
+            ->assertSee('1 tanaman ditemukan')
             ->assertDontSee('Muat lebih banyak');
     }
 
@@ -98,7 +136,7 @@ class PlantBrowseTest extends TestCase
     {
         $plant = Plant::create([
             'nama_tanaman' => 'Tanaman Minimal',
-            'kategori' => 'TOGA',
+            'kategori' => 'Tanaman Obat',
             'deskripsi' => 'Hanya deskripsi.',
         ]);
 
@@ -120,7 +158,7 @@ class PlantBrowseTest extends TestCase
         $this->get('/tanaman/jahe')
             ->assertOk()
             ->assertSee('Beli bibit')
-            ->assertSee('https://shopee.co.id/search?keyword=bibit%20jahe', false)
+            ->assertSee('https://shopee.co.id/search?keyword=bibit%20jahe%20rimpang', false)
             ->assertSeeInOrder([
                 'Deskripsi',
                 'Manfaat',
@@ -129,32 +167,32 @@ class PlantBrowseTest extends TestCase
                 'Ciri-ciri',
                 'Bagian yang dimanfaatkan',
                 'Estimasi panen',
+                'Informasi ini bersifat umum dan bukan pengganti saran tenaga kesehatan.',
                 'Lihat semua tanaman',
             ]);
     }
 
+    public function test_catatan_tanaman_obat_hanya_muncul_untuk_kategori_tanaman_obat(): void
+    {
+        $this->get('/tanaman/jahe')
+            ->assertOk()
+            ->assertSee('Informasi ini bersifat umum dan bukan pengganti saran tenaga kesehatan.');
+
+        $this->get('/tanaman/bayam-hijau')
+            ->assertOk()
+            ->assertDontSee('Informasi ini bersifat umum dan bukan pengganti saran tenaga kesehatan.');
+    }
+
     public function test_beranda_menampilkan_empat_unggulan_dengan_yang_sudah_ditanam_didahulukan(): void
     {
-        Plant::query()->delete();
-
-        $lama = Plant::create(['nama_tanaman' => 'A Lama', 'kategori' => 'Sayuran']);
-        $lama->forceFill(['created_at' => now()->subDays(5)])->save();
-
-        foreach (['B Baru', 'C Baru', 'D Baru'] as $i => $nama) {
-            $p = Plant::create(['nama_tanaman' => $nama, 'kategori' => 'Sayuran']);
-            $p->forceFill(['created_at' => now()->subDays(2)->addMinutes($i)])->save();
-        }
-
-        $tanam = Plant::create(['nama_tanaman' => 'E Sudah Tanam', 'kategori' => 'TOGA', 'status' => 'Sudah ditanam']);
-        $tanam->forceFill(['created_at' => now()->subDays(10)])->save();
-
         $this->get('/')
             ->assertOk()
-            ->assertSee('E Sudah Tanam')
-            ->assertSee('B Baru')
-            ->assertSee('C Baru')
-            ->assertSee('D Baru')
-            ->assertDontSee('A Lama');
+            ->assertSee('Bayam Hijau')
+            ->assertSee('Bunga Matahari')
+            ->assertSee('Cabai Rawit')
+            ->assertSee('Jahe')
+            ->assertDontSee('Tomat')
+            ->assertSee('Pilihan tanaman yang sudah ditanam warga.');
     }
 
     public function test_beranda_tidak_merujuk_hero_jpg_kalau_file_tidak_ada(): void
@@ -164,18 +202,39 @@ class PlantBrowseTest extends TestCase
             ->assertDontSee('images/hero.jpg');
     }
 
-    public function test_beranda_punya_ikon_cari_ke_katalog_dan_chip_kategori(): void
+    public function test_navbar_punya_tautan_beranda_dan_ikon_cari(): void
     {
         $this->get('/')
             ->assertOk()
+            ->assertSee('Beranda')
             ->assertSee('fokus=1', false)
-            ->assertSee('kategori=TOGA', false)
+            ->assertSee('Katalog')
             ->assertSee('Lihat semua tanaman');
+    }
+
+    public function test_footer_menampilkan_hak_cipta_dan_kredit_dari_config(): void
+    {
+        $tahun = date('Y');
+
+        // Default: tahun mulai = tahun sekarang -> satu angka, tanpa kredit.
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('© '.$tahun.' Desa Hijau Sukajaya.', false)
+            ->assertDontSee('Program KKN')
+            ->assertDontSee('All rights reserved');
+
+        config([
+            'desa_hijau.tahun_mulai' => 2020,
+            'desa_hijau.kredit' => 'Dibuat oleh KKN UNSIKA, Kelompok 2',
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('© 2020-'.$tahun.' Desa Hijau Sukajaya. Dibuat oleh KKN UNSIKA, Kelompok 2', false);
     }
 
     public function test_footer_menampilkan_kontak_dari_config_hanya_kalau_diisi(): void
     {
-        // Kosong: tidak ada kontak yang ditampilkan.
         $this->get('/')
             ->assertOk()
             ->assertDontSee('mailto:')
