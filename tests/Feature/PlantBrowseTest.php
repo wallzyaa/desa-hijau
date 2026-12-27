@@ -212,6 +212,36 @@ class PlantBrowseTest extends TestCase
             ->assertSee('Lihat semua tanaman');
     }
 
+    public function test_navbar_mengambang_berbentuk_pil_dan_konten_lain_diberi_padding_atas(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('fixed inset-x-0 top-3', false)
+            ->assertSee('rounded-full', false);
+
+        $this->get('/tanaman')
+            ->assertOk()
+            ->assertSee('pt-20', false);
+    }
+
+    public function test_badge_kategori_pastel_dan_badge_status_bergaris_dengan_titik(): void
+    {
+        $this->get('/tanaman?batas=48')
+            ->assertOk()
+            // Kategori: pil pastel per kategori + fallback netral
+            ->assertSee('bg-green-100 text-green-800', false)
+            ->assertSee('bg-orange-100 text-orange-800', false)
+            ->assertSee('bg-pink-100 text-pink-800', false)
+            ->assertSee('bg-sky-100 text-sky-800', false)
+            ->assertSee('bg-gray-100 text-gray-700', false)
+            // Status: pil bergaris putih + titik warna, bukan latar kuning/hijau penuh
+            ->assertSee('border border-green-700/40 bg-white text-green-800', false)
+            ->assertSee('border border-gray-300 bg-white text-gray-600', false)
+            ->assertSee('bg-green-700', false)
+            ->assertSee('bg-gray-400', false)
+            ->assertDontSee('bg-amber-100', false);
+    }
+
     public function test_footer_menampilkan_hak_cipta_dan_kredit_dari_config(): void
     {
         $tahun = date('Y');
