@@ -19,3 +19,17 @@ Route::get('/tanaman', [PlantController::class, 'index'])->name('plants.index');
 Route::get('/tanaman/{plant:slug}', [PlantController::class, 'show'])->name('plants.show');
 
 Route::get('/tentang', fn () => view('about'))->name('about');
+
+/*
+|--------------------------------------------------------------------------
+| QR code tanaman (admin)
+|--------------------------------------------------------------------------
+| Isi QR = APP_URL + /tanaman/{slug}. Dilindungi middleware "admin".
+*/
+Route::middleware('admin')->prefix('admin/qr')->name('admin.qr.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Admin\QrCodeController::class, 'print'])->name('print');
+    Route::get('/zip', [\App\Http\Controllers\Admin\QrCodeController::class, 'zip'])->name('zip');
+    Route::get('/{plant:slug}', [\App\Http\Controllers\Admin\QrCodeController::class, 'show'])->name('show');
+    Route::get('/{plant:slug}/png', [\App\Http\Controllers\Admin\QrCodeController::class, 'png'])->name('png');
+    Route::get('/{plant:slug}/svg', [\App\Http\Controllers\Admin\QrCodeController::class, 'svg'])->name('svg');
+});
