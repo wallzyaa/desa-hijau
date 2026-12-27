@@ -11,7 +11,7 @@ class Plant extends Model
 {
     use HasFactory;
 
-    public const KATEGORI = ['Sayuran', 'Bunga', 'TOGA'];
+    public const KATEGORI = ['Sayuran', 'Buah', 'Bunga', 'Tanaman Obat', 'Lainnya'];
 
     public const STATUS = ['Belum ditanam', 'Sudah ditanam'];
 
@@ -121,8 +121,9 @@ class Plant extends Model
     {
         return match ($this->kategori) {
             'Sayuran' => 'bg-green-100 text-green-800',
+            'Buah' => 'bg-orange-100 text-orange-800',
             'Bunga' => 'bg-pink-100 text-pink-800',
-            'TOGA' => 'bg-sky-100 text-sky-800',
+            'Tanaman Obat' => 'bg-sky-100 text-sky-800',
             default => 'bg-gray-100 text-gray-700',
         };
     }

@@ -49,6 +49,12 @@
             @endif
         </div>
 
+        @if ($plant->kategori === 'Tanaman Obat')
+            <p class="mt-4 rounded-xl bg-sky-50 px-4 py-3 text-xs leading-relaxed text-sky-900">
+                Informasi ini bersifat umum dan bukan pengganti saran tenaga kesehatan.
+            </p>
+        @endif
+
         <div class="mt-8 flex justify-center">
             <x-button :href="route('plants.index')" variant="outline">Lihat semua tanaman</x-button>
         </div>

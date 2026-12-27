@@ -28,6 +28,7 @@
         </div>
 
         <p class="mt-4 text-sm text-gray-600">{{ $total }} tanaman ditemukan</p>
+        <p class="mt-1 text-xs text-gray-500">Tanaman Obat (TOGA) = tanaman obat keluarga yang ditanam di pekarangan</p>
 
         @if ($plants->isEmpty())
             <div class="mt-4 flex flex-col items-center gap-2 rounded-2xl border border-dashed border-green-200 bg-green-50/40 px-4 py-12 text-center">

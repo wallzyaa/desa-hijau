@@ -36,8 +36,10 @@ class PlantsTable
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'Sayuran' => 'success',
+                        'Buah' => 'warning',
                         'Bunga' => 'pink',
-                        'TOGA' => 'info',
+                        'Tanaman Obat' => 'info',
+                        'Lainnya' => 'gray',
                         default => 'gray',
                     })
                     ->sortable(),

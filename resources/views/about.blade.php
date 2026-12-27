@@ -10,7 +10,7 @@
 
         <p class="mt-4 text-base leading-relaxed text-gray-700">
             Desa Hijau Sukajaya adalah program KKN yang mengajak warga mengenal dan merawat tanaman di sekitar Desa Sukajaya:
-            sayuran, bunga, dan tanaman obat keluarga (TOGA).
+            sayuran, buah, bunga, dan tanaman obat keluarga (TOGA).
         </p>
         <p class="mt-3 text-base leading-relaxed text-gray-700">
             Katalog digital ini memudahkan pengunjung melihat informasi setiap tanaman cukup dengan memindai QR code yang
