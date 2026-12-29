@@ -162,14 +162,16 @@ class PagePolishTest extends TestCase
             ->assertSee('lg:max-w-[38rem]', false);
     }
 
-    public function test_tanaman_terkait_menampilkan_maksimal_empat_dari_kategori_sama(): void
+    public function test_tanaman_sekeluarga_untuk_jahe_menampilkan_kerabat_satu_famili(): void
     {
         $this->seed(DummyPlantSeeder::class);
 
         $this->get('/tanaman/jahe')
             ->assertOk()
-            ->assertSee('Tanaman lain')
-            ->assertSeeInOrder(['Daun Sirih', 'Kencur', 'Kumis Kucing', 'Kunyit'])
+            ->assertSee('Tanaman sekeluarga')
+            ->assertSee('Famili Zingiberaceae — kerabat Kencur &amp; Kunyit', false)
+            ->assertSee('Famili = kelompok tanaman yang berkerabat dekat')
+            ->assertSeeInOrder(['Kencur', 'Kunyit', 'Lengkuas'])
             ->assertDontSee('Sambiloto');
     }
 
