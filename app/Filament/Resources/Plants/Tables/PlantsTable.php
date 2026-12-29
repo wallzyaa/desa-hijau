@@ -48,6 +48,10 @@ class PlantsTable
                         default => 'gray',
                     })
                     ->sortable(),
+                TextColumn::make('famili')
+                    ->label('Famili')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()

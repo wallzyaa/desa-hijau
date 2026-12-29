@@ -60,9 +60,9 @@ Catatan: di Git Bash pada Windows, perintah `composer` bawaan Laragon bisa gagal
 
 Kategori yang dipakai: **Sayuran, Buah, Bunga, Tanaman Obat, Lainnya** (konstanta `Plant::KATEGORI`).
 
-Data tanaman di lokal diambil dari **CSV contoh divisi acara** (`database/seeders/data/dummy-plants.csv`, 27 tanaman, hasil AI dan **belum diverifikasi** — hanya untuk pengembangan lokal, bukan data resmi). `DummyPlantSeeder` mengimpor CSV itu lewat service `PlantImporter`, menambah 2 baris `[DUMMY]` (kategori Buah dan Lainnya) agar semua kategori bisa diuji, dan menandai 4 tanaman (Cabai Rawit, Bayam Hijau, Bunga Matahari, Jahe) sebagai "Sudah ditanam". Total 29 tanaman di lokal; seeder idempotent (aman dijalankan berulang).
+Data tanaman di lokal diambil dari **CSV contoh divisi acara** (`database/seeders/data/dummy-plants.csv`, 27 tanaman, hasil AI dan **belum diverifikasi** — hanya untuk pengembangan lokal, bukan data resmi). Kolom `famili` yang ditambahkan di CSV contoh juga bagian dari data contoh yang belum diverifikasi; **data asli wajib diverifikasi (nama ilmiah & famili) sebelum tayang.** `DummyPlantSeeder` mengimpor CSV itu lewat service `PlantImporter`, menambah 2 baris `[DUMMY]` (kategori Buah dan Lainnya) agar semua kategori bisa diuji, dan menandai 4 tanaman (Cabai Rawit, Bayam Hijau, Bunga Matahari, Jahe) sebagai "Sudah ditanam". Total 29 tanaman di lokal; seeder idempoten.
 
-Template CSV siap isi ada di `docs/template-tanaman.csv` (header format divisi acara + 1 baris contoh Jahe).
+Template CSV siap isi ada di `docs/template-tanaman.csv` (header format divisi acara + 1 baris contoh Jahe), termasuk kolom `famili` (alias yang diterima importer: `family`, `famili_botani`).
 
 ### Seeder: lokal vs produksi
 
@@ -158,9 +158,9 @@ Kelola di `/admin/hero-slides` (menu **Slide Hero**):
 
 ## Polesan tampilan
 
-- **Kontainer bersama**: lebar konten publik diatur di satu tempat — `resources/views/components/container.blade.php` (`x-container`: `mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8`) — dipakai navbar, teks hero, konten beranda/katalog, footer. Halaman detail & tentang memakai lebar baca `max-w-3xl` di tengah. Grid kartu: 2 kolom (HP), 3 (`sm`), 4 (`lg`). Footer 2 kolom di desktop.
+- **Kontainer bersama**: lebar konten publik diatur di satu tempat — `resources/views/components/container.blade.php` (`x-container`: `mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8`) — dipakai navbar, teks hero, konten beranda/katalog, halaman detail, footer. Halaman tentang memakai lebar baca `max-w-3xl` di tengah. Grid kartu: 2 kolom (HP), 3 (`sm`), 4 (`lg`). Footer 2 kolom di desktop.
 - **Hero desktop (≥1024 px)**: tinggi 72vh (min 560 px), judul `text-6xl`, kalimat penjelas `text-lg`, blok teks sejajar kiri navbar (maks ±38rem), lapisan gelap berupa gradien dari kiri. Tampilan HP tidak berubah.
-- **Detail tanaman**: blok info memakai komponen `x-info-block` (kartu hijau muda + ikon per bagian) dan `x-info-fact` untuk Bagian yang dimanfaatkan & Estimasi panen (berdampingan, turun satu kolom di bawah 380 px). Bagian **Tanaman lain** (maks 4 kartu kategori sama, sudah ditanam didahulukan) tampil di atas tombol "Lihat semua tanaman" bila ada.
+- **Detail tanaman**: pita atas `x-plant-hero` — di ≥1024 px pita `bg-green-100` dengan garis bawah `border-b border-green-300` berisi dua kolom **50/50** di dalam `x-container` (jarak 40 px): teks di kiri (sejajar tepi navbar), foto sebagai kartu terpisah di kanan (`lg:h-[420px]`, sudut membulat, `bg-white`, `ring-1 ring-green-300`, `shadow-lg shadow-green-900/10`). Pita mulai dari atas halaman (navbar mengambang di atasnya; halaman detail tidak memakai `pt-20` layout). Isi teks: "← Kembali" (`x-back-link`), breadcrumb `{Famili} › {Genus}` (italic, kalau famili terisi), badge kategori & status, judul `lg:text-5xl`, nama ilmiah, ringkasan deskripsi ≤180 karakter (potong di akhir kalimat/batas kata), klasifikasi ringkas (`x-classification`: Famili/Genus/Spesies tanpa kartu — dipindah dari bawah blok info), tombol "Beli bibit". Di <lg: foto 4:3 selebar layar di atas, lalu teks satu kolom. Di bawah pita: `x-container` berisi blok info 2 kolom (`lg`, Ciri-ciri `lg:col-span-2`), kartu fakta, catatan Tanaman Obat, `x-related-plants`, tombol "Lihat semua tanaman". Blok info memakai komponen `x-info-block` (kartu hijau muda + ikon per bagian) dan `x-info-fact` untuk Bagian yang dimanfaatkan & Estimasi panen (berdampingan, turun satu kolom di bawah 380 px). Lalu bagian terkait lewat `x-related-plants` (`Plant::relatedPlants()`): **"Tanaman sekeluarga"** (famili botani sama, maks 4, judul saja tanpa baris keterangan tambahan), atau fallback **"Tanaman lain"** (kategori sama) kalau famili kosong/tidak ada kerabat; disembunyikan kalau tidak ada tanaman lain sama sekali. Kolom `famili` dinormalisasi saat disimpan (trim, huruf pertama kapital).
 - **Judul halaman**: `{Halaman} | {APP_NAME}` (nama aplikasi dari config). Favicon daun `public/favicon.svg`.
 - **Open Graph / Twitter card**: `og:title`, `og:description`, `og:type`, `og:url`, `og:image` + `twitter:card`. `og:image` di detail = foto tanaman (URL absolut); kalau tidak ada → `public/images/og-default.png` bila tersedia → slide hero aktif pertama; kalau tidak ada keduanya tag `og:image` tidak dirender. (`public/images/og-default.png` belum disediakan; tambahkan bila mau gambar default khusus.)
 - **Halaman 404** memakai layout publik dengan tombol ke katalog dan beranda.
@@ -189,6 +189,16 @@ DESA_HIJAU_YOUTUBE=
 ```
 
 Nilai dibaca lewat `config/desa_hijau.php`. Isi `INSTAGRAM`/`FACEBOOK`/`YOUTUBE` cukup nama pengguna tanpa `@`.
+
+## Program Desa Hijau (beranda)
+
+Teks bagian **"Program Desa Hijau"** di beranda diatur di `config/desa_hijau.php` pada kunci `program`:
+
+- `program.judul` — judul bagian.
+- `program.pengantar` — kalimat pengantar di bawah judul.
+- `program.kegiatan` — daftar kegiatan; tiap item berisi `ikon` (`tunas`, `tetesan`, `daur_ulang`), `judul`, `deskripsi`, dan opsional `tautan` (`['teks' => ..., 'rute' => 'plants.index']`).
+
+Kosongkan `program.kegiatan` (`[]`) untuk menyembunyikan seluruh bagian dari beranda. Tidak perlu mengubah view (`resources/views/home.blade.php`); tampilan kartunya ada di `resources/views/components/program-card.blade.php`.
 
 ## Catatan foto
 

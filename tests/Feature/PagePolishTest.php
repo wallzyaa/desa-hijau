@@ -162,15 +162,20 @@ class PagePolishTest extends TestCase
             ->assertSee('lg:max-w-[38rem]', false);
     }
 
-    public function test_tanaman_terkait_menampilkan_maksimal_empat_dari_kategori_sama(): void
+    public function test_tanaman_sekeluarga_untuk_jahe_menampilkan_tiga_kerabat_tanpa_baris_tambahan(): void
     {
         $this->seed(DummyPlantSeeder::class);
 
+        // Samakan created_at agar urutan hanya ditentukan nama (tidak tergantung waktu impor).
+        \Illuminate\Support\Facades\DB::table('plants')->update(['created_at' => now()->subMinute()]);
+
         $this->get('/tanaman/jahe')
             ->assertOk()
-            ->assertSee('Tanaman lain')
-            ->assertSeeInOrder(['Daun Sirih', 'Kencur', 'Kumis Kucing', 'Kunyit'])
-            ->assertDontSee('Sambiloto');
+            ->assertSee('Tanaman sekeluarga')
+            ->assertSeeInOrder(['Kencur', 'Kunyit', 'Lengkuas'])
+            ->assertDontSee('Sambiloto')
+            ->assertDontSee('kerabat')
+            ->assertDontSee('Famili = kelompok tanaman yang berkerabat dekat');
     }
 
     public function test_tanaman_terkait_mendahulukan_yang_sudah_ditanam(): void
@@ -205,8 +210,8 @@ class PagePolishTest extends TestCase
                 ->assertDontSee('max-w-5xl', false);
         }
 
-        // Detail & tentang memakai lebar baca max-w-3xl.
-        $this->get('/tanaman/jahe')->assertOk()->assertSee('max-w-3xl', false);
+        // Detail memakai kontainer bersama; tentang memakai lebar baca max-w-3xl.
+        $this->get('/tanaman/jahe')->assertOk()->assertSee('max-w-7xl', false);
         $this->get('/tentang')->assertOk()->assertSee('mx-auto max-w-3xl', false);
     }
 

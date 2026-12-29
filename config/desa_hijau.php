@@ -38,4 +38,39 @@ return [
 
     'kredit' => env('DESA_HIJAU_KREDIT'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Program Desa Hijau (beranda)
+    |--------------------------------------------------------------------------
+    |
+    | Bagian "Program Desa Hijau" di beranda: judul, pengantar, dan daftar
+    | kegiatan. Kosongkan 'kegiatan' ([]) untuk menyembunyikan seluruh bagian.
+    | Ikon yang tersedia: tunas, tetesan, daur_ulang.
+    | Item boleh punya 'tautan' => ['teks' => ..., 'rute' => 'plants.index'].
+    |
+    */
+
+    'program' => [
+        'judul' => 'Program Desa Hijau',
+        'pengantar' => 'Penghijauan dan pengelolaan lingkungan melalui penanaman tanaman, pemanfaatan sampah organik, dan pengolahan sampah anorganik.',
+        'kegiatan' => [
+            [
+                'ikon' => 'tunas',
+                'judul' => 'Penanaman tanaman',
+                'deskripsi' => 'Menanam sayuran, bunga, dan tanaman obat keluarga (TOGA) di lingkungan desa. Informasi tiap tanaman bisa dibaca di katalog ini.',
+                'tautan' => ['teks' => 'Lihat katalog tanaman', 'rute' => 'plants.index'],
+            ],
+            [
+                'ikon' => 'tetesan',
+                'judul' => 'Biopori',
+                'deskripsi' => 'Lubang resapan di tanah yang diisi sampah organik, membantu air meresap dan sampah menjadi kompos.',
+            ],
+            [
+                'ikon' => 'daur_ulang',
+                'judul' => 'Pemilahan sampah',
+                'deskripsi' => 'Tempat pemilahan sampah organik dan anorganik agar sampah bisa dimanfaatkan kembali.',
+            ],
+        ],
+    ],
+
 ];

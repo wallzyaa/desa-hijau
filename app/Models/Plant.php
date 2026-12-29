@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
@@ -24,6 +25,7 @@ class Plant extends Model
         'slug',
         'nama_ilmiah',
         'kategori',
+        'famili',
         'deskripsi',
         'ciri_ciri',
         'bagian_dimanfaatkan',
@@ -76,6 +78,74 @@ class Plant extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    /**
+     * Normalisasi famili botani saat disimpan: trim, huruf pertama kapital, sisanya huruf kecil.
+     * Contoh: "  solanaceae " -> "Solanaceae". String kosong disimpan sebagai null.
+     */
+    protected function famili(): Attribute
+    {
+        return Attribute::make(
+            set: function (?string $value): ?string {
+                $bersih = trim((string) $value);
+
+                return $bersih === '' ? null : ucfirst(mb_strtolower($bersih));
+            },
+        );
+    }
+
+    /**
+     * Tanaman terkait untuk halaman detail.
+     *
+     * Urutan: (1) famili botani sama -> mode "sekeluarga"; (2) kalau famili kosong atau
+     * tidak ada kerabat -> kategori sama -> mode "sekategori"; (3) tidak ada -> hasil kosong.
+     * Tanaman itu sendiri tidak ikut. Maksimal 4, "Sudah ditanam" didahulukan lalu terbaru.
+     *
+     * @return array{mode: 'sekeluarga'|'sekategori'|null, plants: \Illuminate\Database\Eloquent\Collection<int, Plant>}
+     */
+    public function relatedPlants(): array
+    {
+        $ambil = fn ($query) => $query
+            ->whereKeyNot($this->getKey())
+            ->orderByRaw('status = ? desc', [self::STATUS_SUDAH])
+            ->orderByDesc('created_at')
+            ->orderBy('nama_tanaman')
+            ->take(4)
+            ->get();
+
+        $famili = trim((string) $this->famili);
+
+        if ($famili !== '') {
+            $kunci = str_replace(' ', '', mb_strtolower($famili));
+
+            $sekeluarga = $ambil(
+                static::query()->whereRaw("REPLACE(LOWER(TRIM(COALESCE(famili, ''))), ' ', '') = ?", [$kunci])
+            );
+
+            if ($sekeluarga->isNotEmpty()) {
+                return ['mode' => 'sekeluarga', 'plants' => $sekeluarga];
+            }
+        }
+
+        $sekategori = $ambil(static::query()->where('kategori', $this->kategori));
+
+        if ($sekategori->isNotEmpty()) {
+            return ['mode' => 'sekategori', 'plants' => $sekategori];
+        }
+
+        return ['mode' => null, 'plants' => new \Illuminate\Database\Eloquent\Collection()];
+    }
+
+    /**
+     * Genus botani diturunkan dari kata pertama nama ilmiah (huruf pertama kapital).
+     * Contoh: "Zingiber officinale Roscoe" -> "Zingiber".
+     */
+    public function getGenusAttribute(): ?string
+    {
+        $kata = Str::of((string) $this->nama_ilmiah)->trim()->explode(' ')->first();
+
+        return blank($kata) ? null : ucfirst(mb_strtolower($kata));
     }
 
     /**

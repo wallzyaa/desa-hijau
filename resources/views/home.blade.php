@@ -48,6 +48,28 @@
         </section>
     @endif
 
+    @php($program = config('desa_hijau.program', []))
+
+    @if (! empty($program['kegiatan']))
+        <x-container class="pt-8">
+            <h2 class="text-xl font-bold text-green-900">{{ $program['judul'] ?? 'Program Desa Hijau' }}</h2>
+
+            @if (filled($program['pengantar'] ?? null))
+                <p class="mt-1 text-sm text-gray-600">{{ $program['pengantar'] }}</p>
+            @endif
+
+            <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+                @foreach ($program['kegiatan'] as $kegiatan)
+                    <x-program-card
+                        :ikon="$kegiatan['ikon'] ?? null"
+                        :judul="$kegiatan['judul'] ?? ''"
+                        :deskripsi="$kegiatan['deskripsi'] ?? null"
+                        :tautan="isset($kegiatan['tautan']) ? ['teks' => $kegiatan['tautan']['teks'] ?? '', 'url' => route($kegiatan['tautan']['rute'])] : null" />
+                @endforeach
+            </div>
+        </x-container>
+    @endif
+
     <x-container class="py-6">
         <h2 class="text-xl font-bold text-green-900">Jelajahi kategori</h2>
         <x-category-chips :tampilkan-semua="false" class="mt-3" />

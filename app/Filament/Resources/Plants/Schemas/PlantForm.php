@@ -29,6 +29,10 @@ class PlantForm
                     ->label('Kategori')
                     ->options(array_combine(Plant::KATEGORI, Plant::KATEGORI))
                     ->required(),
+                TextInput::make('famili')
+                    ->label('Famili')
+                    ->maxLength(100)
+                    ->helperText('Nama famili botani, misal Solanaceae. Dipakai untuk menampilkan tanaman sekeluarga dan klasifikasi.'),
                 TextInput::make('bagian_dimanfaatkan')
                     ->label('Bagian yang dimanfaatkan')
                     ->maxLength(255),

@@ -21,6 +21,8 @@ class PlantImporter
         'status_penanaman' => 'status',
         'link_pencarian_bibit' => 'link_bibit',
         'url_foto' => 'foto_url',
+        'family' => 'famili',
+        'famili_botani' => 'famili',
     ];
 
     /**
@@ -28,7 +30,7 @@ class PlantImporter
      * kata_kunci_foto) diabaikan tanpa error.
      */
     private const KOLOM = [
-        'nama_tanaman', 'nama_ilmiah', 'kategori', 'deskripsi', 'ciri_ciri',
+        'nama_tanaman', 'nama_ilmiah', 'kategori', 'famili', 'deskripsi', 'ciri_ciri',
         'bagian_dimanfaatkan', 'manfaat', 'cara_tanam', 'perawatan',
         'estimasi_panen', 'status', 'foto_url', 'link_bibit',
     ];
