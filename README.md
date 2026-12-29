@@ -190,6 +190,16 @@ DESA_HIJAU_YOUTUBE=
 
 Nilai dibaca lewat `config/desa_hijau.php`. Isi `INSTAGRAM`/`FACEBOOK`/`YOUTUBE` cukup nama pengguna tanpa `@`.
 
+## Program Desa Hijau (beranda)
+
+Teks bagian **"Program Desa Hijau"** di beranda diatur di `config/desa_hijau.php` pada kunci `program`:
+
+- `program.judul` — judul bagian.
+- `program.pengantar` — kalimat pengantar di bawah judul.
+- `program.kegiatan` — daftar kegiatan; tiap item berisi `ikon` (`tunas`, `tetesan`, `daur_ulang`), `judul`, `deskripsi`, dan opsional `tautan` (`['teks' => ..., 'rute' => 'plants.index']`).
+
+Kosongkan `program.kegiatan` (`[]`) untuk menyembunyikan seluruh bagian dari beranda. Tidak perlu mengubah view (`resources/views/home.blade.php`); tampilan kartunya ada di `resources/views/components/program-card.blade.php`.
+
 ## Catatan foto
 
 - Selama foto asli belum tersedia, tampilan memakai gambar placeholder `public/images/placeholder-tanaman.svg`.
