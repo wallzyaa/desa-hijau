@@ -147,7 +147,7 @@ class FamilyRelatedTest extends TestCase
         $this->assertSame('Zingiberaceae', Plant::where('nama_tanaman', 'Jahe')->first()->famili);
     }
 
-    public function test_judul_dan_label_bagian_terkait_mengikuti_mode(): void
+    public function test_judul_bagian_terkait_mengikuti_mode(): void
     {
         $utama = $this->buat('Tomat', ['famili' => 'Solanaceae']);
         $this->buat('Terong Ungu', ['famili' => 'Solanaceae']);
@@ -157,9 +157,10 @@ class FamilyRelatedTest extends TestCase
         $this->get('/tanaman/'.$utama->slug)
             ->assertOk()
             ->assertSee('Tanaman sekeluarga')
-            ->assertSee('Famili Solanaceae — kerabat Cabai Merah &amp; Terong Ungu', false)
-            ->assertSee('Famili = kelompok tanaman yang berkerabat dekat')
-            ->assertDontSee('>Tanaman lain<', false);
+            ->assertSeeInOrder(['Cabai Merah', 'Terong Ungu'])
+            ->assertDontSee('>Tanaman lain<', false)
+            ->assertDontSee('kerabat')
+            ->assertDontSee('Famili = kelompok tanaman yang berkerabat dekat');
 
         // Tanaman tanpa kerabat: mode "Tanaman lain" tanpa label famili.
         $sendiri = $this->buat('Kangkung', ['kategori' => 'Sayuran', 'famili' => 'Convolvulaceae']);
@@ -168,8 +169,7 @@ class FamilyRelatedTest extends TestCase
             ->assertOk()
             ->assertSee('Tanaman lain')
             ->assertDontSee('Tanaman sekeluarga')
-            ->assertDontSee('kerabat')
-            ->assertDontSee('Famili = kelompok tanaman yang berkerabat dekat');
+            ->assertDontSee('kerabat');
     }
 
     public function test_bagian_terkait_disembunyikan_kalau_tidak_ada_tanaman_lain(): void
