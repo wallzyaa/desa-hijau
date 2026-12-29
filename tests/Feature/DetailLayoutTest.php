@@ -38,12 +38,13 @@ class DetailLayoutTest extends TestCase
             ->assertOk()
             ->assertSee('max-w-7xl', false)
             ->assertDontSee('max-w-3xl', false)
-            // Bagian atas: foto 5/12, info 7/12 mulai lg.
-            ->assertSee('lg:grid lg:grid-cols-12 lg:items-start lg:gap-8', false)
-            ->assertSee('lg:col-span-5', false)
+            // Bagian atas: foto 7/12, info 5/12 mulai lg, sejajar tengah vertikal.
+            ->assertSee('lg:grid lg:grid-cols-12 lg:items-center lg:gap-8', false)
             ->assertSee('lg:col-span-7', false)
-            // Blok info: 1 kolom di HP, 2 kolom mulai lg.
+            ->assertSee('lg:col-span-5', false)
+            // Blok info: 1 kolom di HP, 2 kolom mulai lg; Ciri-ciri mengisi penuh agar tidak bolong.
             ->assertSee('mt-6 grid grid-cols-1 gap-3 lg:grid-cols-2', false)
+            ->assertSee('lg:col-span-2', false)
             // Bagian terkait: 2/3/4 kolom selebar kontainer.
             ->assertSee('mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4', false);
     }

@@ -11,15 +11,15 @@
             <x-back-link />
         </div>
 
-        <div class="lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
-            <div class="overflow-hidden rounded-2xl bg-green-50 lg:col-span-5">
+        <div class="lg:grid lg:grid-cols-12 lg:items-center lg:gap-8">
+            <div class="overflow-hidden rounded-2xl bg-green-50 lg:col-span-7">
                 <img src="{{ $plant->foto_src }}"
                      alt="Foto {{ $plant->nama_tanaman }}"
                      class="aspect-[4/3] w-full object-cover"
                      onerror="this.onerror=null;this.src='{{ asset('images/placeholder-tanaman.svg') }}';">
             </div>
 
-            <div class="lg:col-span-7">
+            <div class="lg:col-span-5">
                 <div class="mt-4 flex flex-wrap items-center gap-2 lg:mt-0">
                     <x-badge :class="$plant->kategori_badge_class">{{ $plant->kategori }}</x-badge>
                     <x-badge :class="$plant->status_badge_class">
@@ -51,7 +51,7 @@
             <x-info-block jenis="manfaat" judul="Manfaat" :isi="$plant->manfaat" />
             <x-info-block jenis="cara_tanam" judul="Cara tanam" :isi="$plant->cara_tanam" />
             <x-info-block jenis="perawatan" judul="Perawatan" :isi="$plant->perawatan" />
-            <x-info-block jenis="ciri_ciri" judul="Ciri-ciri" :isi="$plant->ciri_ciri" />
+            <x-info-block jenis="ciri_ciri" judul="Ciri-ciri" :isi="$plant->ciri_ciri" class="lg:col-span-2" />
         </div>
 
         @if (filled($plant->bagian_dimanfaatkan) || filled($plant->estimasi_panen))
