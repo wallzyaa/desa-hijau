@@ -38,9 +38,10 @@ class DetailLayoutTest extends TestCase
             ->assertOk()
             ->assertSee('max-w-7xl', false)
             ->assertDontSee('max-w-3xl', false)
-            // Pita atas: 2 kolom (45% kiri, 55% kanan), tinggi minimal 460 px, teks sejajar x-container.
-            ->assertSee('lg:grid lg:min-h-[460px] lg:grid-cols-[45fr_55fr]', false)
-            ->assertSee('lg:pl-[max(2rem,calc(111.111%-38rem))]', false)
+            // Pita atas: dua kolom 50/50, teks & foto sama-sama di dalam x-container.
+            ->assertSee('lg:grid lg:grid-cols-2 lg:items-center lg:gap-10', false)
+            ->assertSee('lg:h-[420px]', false)
+            ->assertSee('lg:rounded-2xl', false)
             ->assertSee('lg:order-2', false)
             ->assertSee('lg:order-1', false)
             ->assertSee('lg:max-w-[34rem]', false)

@@ -30,17 +30,17 @@
     }
 @endphp
 
-{{-- Pita atas halaman detail: teks kiri sejajar x-container, foto kanan menempel tepi layar (mulai lg). --}}
-<section class="relative bg-green-50" aria-label="Ringkasan tanaman">
-    <div class="lg:grid lg:min-h-[460px] lg:grid-cols-[45fr_55fr]">
-        {{-- Foto: di HP paling atas (lebar penuh), di desktop kolom kanan sampai tepi layar. --}}
-        <div class="relative aspect-[4/3] w-full overflow-hidden bg-green-50 lg:order-2 lg:aspect-auto lg:min-h-[460px]">
+{{-- Pita atas halaman detail: teks kiri dan foto kanan berdampingan 50/50 mulai lg, keduanya di dalam x-container. --}}
+<section class="bg-green-50" aria-label="Ringkasan tanaman">
+    <x-container class="lg:grid lg:grid-cols-2 lg:items-center lg:gap-10 lg:pb-10 lg:pt-24">
+        {{-- Foto: di HP selebar layar di atas teks; di desktop kartu terpisah di kolom kanan. --}}
+        <div class="relative -mx-4 aspect-[4/3] overflow-hidden bg-green-50 sm:-mx-6 lg:order-2 lg:mx-0 lg:h-[420px] lg:aspect-auto lg:rounded-2xl lg:border lg:border-green-200 lg:bg-green-100">
             @if ($tanpaFoto)
                 <img src="{{ $plant->foto_src }}"
                      alt="Foto {{ $plant->nama_tanaman }} belum tersedia"
                      loading="eager"
                      fetchpriority="high"
-                     class="absolute inset-0 h-full w-full object-contain p-6 sm:p-10">
+                     class="absolute inset-0 h-full w-full object-contain p-4 sm:p-6">
             @else
                 <img src="{{ $plant->foto_src }}"
                      alt="Foto {{ $plant->nama_tanaman }}"
@@ -51,9 +51,9 @@
             @endif
         </div>
 
-        {{-- Teks: padding kiri dihitung agar tepi teks sejajar x-container (max-w-7xl, px-8) di semua lebar. --}}
-        <div class="lg:order-1 lg:flex lg:min-h-[460px] lg:flex-col lg:justify-center lg:pb-12 lg:pl-[max(2rem,calc(111.111%-38rem))] lg:pr-8 lg:pt-24">
-            <div class="px-4 pb-6 pt-4 sm:px-6 lg:max-w-[34rem] lg:px-0 lg:pb-0 lg:pt-0">
+        {{-- Teks: tepi kiri mengikuti padding x-container sehingga sejajar navbar. --}}
+        <div class="py-4 pb-6 sm:py-5 lg:order-1 lg:py-0">
+            <div class="lg:max-w-[34rem]">
                 <div class="mb-3">
                     <x-back-link />
                 </div>
@@ -95,5 +95,5 @@
                 @endif
             </div>
         </div>
-    </div>
+    </x-container>
 </section>

@@ -32,8 +32,8 @@ class PlantHeroTest extends TestCase
             ->assertSee('bg-green-50', false)
             ->assertSee('loading="eager"', false)
             ->assertSee('fetchpriority="high"', false)
-            ->assertSee('lg:min-h-[460px]', false)
-            ->assertSee('lg:grid-cols-[45fr_55fr]', false);
+            ->assertSee('lg:grid lg:grid-cols-2 lg:items-center lg:gap-10', false)
+            ->assertSee('lg:h-[420px]', false);
     }
 
     public function test_breadcrumb_famili_genus_dan_klasifikasi_hanya_tampil_kalau_famili_terisi(): void
