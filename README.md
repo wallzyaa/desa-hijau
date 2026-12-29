@@ -158,6 +158,7 @@ Kelola di `/admin/hero-slides` (menu **Slide Hero**):
 
 ## Polesan tampilan
 
+- **Kontainer bersama**: lebar konten publik diatur di satu tempat — `resources/views/components/container.blade.php` (`x-container`: `mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8`) — dipakai navbar, teks hero, konten beranda/katalog, footer. Halaman detail & tentang memakai lebar baca `max-w-3xl` di tengah. Grid kartu: 2 kolom (HP), 3 (`sm`), 4 (`lg`). Footer 2 kolom di desktop.
 - **Hero desktop (≥1024 px)**: tinggi 72vh (min 560 px), judul `text-6xl`, kalimat penjelas `text-lg`, blok teks sejajar kiri navbar (maks ±38rem), lapisan gelap berupa gradien dari kiri. Tampilan HP tidak berubah.
 - **Detail tanaman**: blok info memakai komponen `x-info-block` (kartu hijau muda + ikon per bagian) dan `x-info-fact` untuk Bagian yang dimanfaatkan & Estimasi panen (berdampingan, turun satu kolom di bawah 380 px). Bagian **Tanaman lain** (maks 4 kartu kategori sama, sudah ditanam didahulukan) tampil di atas tombol "Lihat semua tanaman" bila ada.
 - **Judul halaman**: `{Halaman} | {APP_NAME}` (nama aplikasi dari config). Favicon daun `public/favicon.svg`.
