@@ -156,6 +156,16 @@ Kelola di `/admin/hero-slides` (menu **Slide Hero**):
 - Beranda menampilkan slide aktif berurutan sebagai carousel geser (CSS scroll-snap) dengan titik indikator dan autoplay 5 detik (berhenti saat disentuh/digeser atau kursor di atasnya). Kalau hanya 1 slide: tanpa titik dan tanpa autoplay. Kalau tidak ada slide aktif: hero memakai gradasi hijau.
 - `public/images/hero.jpg` tidak dipakai lagi.
 
+## Polesan tampilan
+
+- **Kontainer bersama**: lebar konten publik diatur di satu tempat — `resources/views/components/container.blade.php` (`x-container`: `mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8`) — dipakai navbar, teks hero, konten beranda/katalog, footer. Halaman detail & tentang memakai lebar baca `max-w-3xl` di tengah. Grid kartu: 2 kolom (HP), 3 (`sm`), 4 (`lg`). Footer 2 kolom di desktop.
+- **Hero desktop (≥1024 px)**: tinggi 72vh (min 560 px), judul `text-6xl`, kalimat penjelas `text-lg`, blok teks sejajar kiri navbar (maks ±38rem), lapisan gelap berupa gradien dari kiri. Tampilan HP tidak berubah.
+- **Detail tanaman**: blok info memakai komponen `x-info-block` (kartu hijau muda + ikon per bagian) dan `x-info-fact` untuk Bagian yang dimanfaatkan & Estimasi panen (berdampingan, turun satu kolom di bawah 380 px). Bagian **Tanaman lain** (maks 4 kartu kategori sama, sudah ditanam didahulukan) tampil di atas tombol "Lihat semua tanaman" bila ada.
+- **Judul halaman**: `{Halaman} | {APP_NAME}` (nama aplikasi dari config). Favicon daun `public/favicon.svg`.
+- **Open Graph / Twitter card**: `og:title`, `og:description`, `og:type`, `og:url`, `og:image` + `twitter:card`. `og:image` di detail = foto tanaman (URL absolut); kalau tidak ada → `public/images/og-default.png` bila tersedia → slide hero aktif pertama; kalau tidak ada keduanya tag `og:image` tidak dirender. (`public/images/og-default.png` belum disediakan; tambahkan bila mau gambar default khusus.)
+- **Halaman 404** memakai layout publik dengan tombol ke katalog dan beranda.
+- **Admin**: aksi massal "Tandai sudah ditanam" dan "Tandai belum ditanam" (dengan konfirmasi & notifikasi jumlah).
+
 ## Footer
 
 ```env
