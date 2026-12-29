@@ -29,7 +29,7 @@ class DetailLayoutTest extends TestCase
         ], $override));
     }
 
-    public function test_detail_memakai_kontainer_bersama_dan_grid_desktop(): void
+    public function test_detail_memakai_kontainer_bersama_dan_pita_atas_dua_kolom(): void
     {
         $jahe = $this->buatJahe();
         Plant::create(['nama_tanaman' => 'Kunyit', 'kategori' => 'Tanaman Obat', 'famili' => 'Zingiberaceae']);
@@ -38,12 +38,14 @@ class DetailLayoutTest extends TestCase
             ->assertOk()
             ->assertSee('max-w-7xl', false)
             ->assertDontSee('max-w-3xl', false)
-            // Bagian atas: foto 7/12, info 5/12 mulai lg, sejajar tengah vertikal.
-            ->assertSee('lg:grid lg:grid-cols-12 lg:items-center lg:gap-8', false)
-            ->assertSee('lg:col-span-7', false)
-            ->assertSee('lg:col-span-5', false)
-            // Blok info: 1 kolom di HP, 2 kolom mulai lg; Ciri-ciri mengisi penuh agar tidak bolong.
-            ->assertSee('mt-6 grid grid-cols-1 gap-3 lg:grid-cols-2', false)
+            // Pita atas: 2 kolom (45% kiri, 55% kanan), tinggi minimal 460 px, teks sejajar x-container.
+            ->assertSee('lg:grid lg:min-h-[460px] lg:grid-cols-[45fr_55fr]', false)
+            ->assertSee('lg:pl-[max(2rem,calc(111.111%-38rem))]', false)
+            ->assertSee('lg:order-2', false)
+            ->assertSee('lg:order-1', false)
+            ->assertSee('lg:max-w-[34rem]', false)
+            // Blok info: 1 kolom di HP, 2 kolom mulai lg; Ciri-ciri mengisi penuh.
+            ->assertSee('grid grid-cols-1 gap-3 lg:grid-cols-2', false)
             ->assertSee('lg:col-span-2', false)
             // Bagian terkait: 2/3/4 kolom selebar kontainer.
             ->assertSee('mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4', false);
@@ -57,6 +59,7 @@ class DetailLayoutTest extends TestCase
         $this->get('/tanaman/'.$jahe->slug)
             ->assertOk()
             ->assertSeeInOrder([
+                'Klasifikasi ilmiah',
                 'Beli bibit',
                 'Deskripsi',
                 'Manfaat',
@@ -65,7 +68,6 @@ class DetailLayoutTest extends TestCase
                 'Ciri-ciri',
                 'Bagian yang dimanfaatkan',
                 'Estimasi panen',
-                'Klasifikasi ilmiah',
                 'Tanaman sekeluarga',
                 'Lihat semua tanaman',
             ]);
