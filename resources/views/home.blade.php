@@ -5,11 +5,11 @@
 @section('content')
     @if ($slides->isEmpty())
         <section class="bg-gradient-to-b from-green-900 to-green-800">
-            <div class="mx-auto flex min-h-[360px] max-w-5xl flex-col justify-end px-4 py-8 text-white sm:min-h-[420px] lg:h-[72vh] lg:min-h-[560px] lg:py-24">
+            <x-container class="flex min-h-[360px] flex-col justify-end py-8 text-white sm:min-h-[420px] lg:h-[72vh] lg:min-h-[560px] lg:py-24">
                 <h1 class="max-w-md text-3xl font-bold leading-tight sm:text-5xl lg:max-w-[38rem] lg:text-6xl">Kenali tanaman di sekitar desa kita</h1>
                 <p class="mt-3 max-w-md text-sm text-green-50 sm:text-base lg:max-w-[36rem] lg:text-lg">Kenali jenis dan status tanam tanaman di Sukajaya.</p>
                 <x-button :href="route('plants.index')" variant="white" class="mt-5 w-full sm:w-auto sm:self-start lg:mt-6">Lihat katalog tanaman</x-button>
-            </div>
+            </x-container>
         </section>
     @else
         <section class="relative bg-green-900" aria-label="Sorotan tanaman">
@@ -26,11 +26,11 @@
             </div>
 
             <div class="pointer-events-none absolute inset-0">
-                <div class="mx-auto flex h-full max-w-5xl flex-col justify-end px-4 pb-14 text-white sm:pb-16 lg:pb-24">
+                <x-container class="flex h-full flex-col justify-end pb-14 text-white sm:pb-16 lg:pb-24">
                     <h1 class="max-w-md text-3xl font-bold leading-tight sm:text-5xl lg:max-w-[38rem] lg:text-6xl">Kenali tanaman di sekitar desa kita</h1>
                     <p class="mt-3 max-w-md text-sm text-green-50 sm:text-base lg:max-w-[36rem] lg:text-lg">Kenali jenis dan status tanam tanaman di Sukajaya.</p>
                     <x-button :href="route('plants.index')" variant="white" class="pointer-events-auto mt-5 w-full sm:w-auto sm:self-start lg:mt-6">Lihat katalog tanaman</x-button>
-                </div>
+                </x-container>
             </div>
 
             @if ($slides->count() > 1)
@@ -48,7 +48,7 @@
         </section>
     @endif
 
-    <div class="mx-auto max-w-5xl px-4 py-6">
+    <x-container class="py-6">
         <h2 class="text-xl font-bold text-green-900">Jelajahi kategori</h2>
         <x-category-chips :tampilkan-semua="false" class="mt-3" />
 
@@ -65,7 +65,7 @@
                     : 'Pilihan tanaman di Desa Hijau.' }}
             </p>
 
-            <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 @foreach ($unggulan as $plant)
                     <x-plant-card :plant="$plant" />
                 @endforeach
@@ -75,7 +75,7 @@
         <div class="mt-6 flex justify-center">
             <x-button :href="route('plants.index')" variant="outline">Lihat semua tanaman</x-button>
         </div>
-    </div>
+    </x-container>
 
     @if ($slides->count() > 1)
         <script>

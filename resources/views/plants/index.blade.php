@@ -3,7 +3,7 @@
 @section('title', 'Katalog Tanaman')
 
 @section('content')
-    <div class="mx-auto max-w-5xl px-4 py-5 sm:py-8">
+    <x-container class="py-5 sm:py-8">
         <h1 class="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">Katalog Tanaman</h1>
 
         <form method="GET" action="{{ route('plants.index') }}" role="search" class="mt-4">
@@ -52,5 +52,5 @@
                 </div>
             @endif
         @endif
-    </div>
+    </x-container>
 @endsection

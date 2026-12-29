@@ -6,7 +6,7 @@
 @section('og_image', filled($plant->foto_url) && ! str_ends_with($plant->foto_src, 'placeholder-tanaman.svg') ? $plant->foto_src : '')
 
 @section('content')
-    <div class="mx-auto max-w-3xl px-4 py-5 sm:py-8">
+    <div class="mx-auto w-full max-w-3xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
         <div class="overflow-hidden rounded-2xl bg-green-50">
             <img src="{{ $plant->foto_src }}"
                  alt="Foto {{ $plant->nama_tanaman }}"
