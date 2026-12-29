@@ -8,7 +8,7 @@
 @section('content')
     <x-plant-hero :plant="$plant" />
 
-    <x-container class="py-5 sm:py-8">
+    <x-container class="pt-8 pb-5 sm:pb-8">
         <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
             <x-info-block jenis="deskripsi" judul="Deskripsi" :isi="$plant->deskripsi" />
             <x-info-block jenis="manfaat" judul="Manfaat" :isi="$plant->manfaat" />
