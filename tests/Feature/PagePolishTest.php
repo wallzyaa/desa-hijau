@@ -166,6 +166,9 @@ class PagePolishTest extends TestCase
     {
         $this->seed(DummyPlantSeeder::class);
 
+        // Samakan created_at agar urutan hanya ditentukan nama (tidak tergantung waktu impor).
+        \Illuminate\Support\Facades\DB::table('plants')->update(['created_at' => now()->subMinute()]);
+
         $this->get('/tanaman/jahe')
             ->assertOk()
             ->assertSee('Tanaman sekeluarga')
