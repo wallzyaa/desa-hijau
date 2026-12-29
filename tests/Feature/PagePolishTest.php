@@ -192,4 +192,41 @@ class PagePolishTest extends TestCase
             ->assertOk()
             ->assertDontSee('Tanaman lain');
     }
+
+    public function test_kontainer_bersama_max_w_7xl_dipakai_navbar_konten_dan_footer(): void
+    {
+        $this->buatJahe();
+
+        foreach (['/', '/tanaman', '/tentang'] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('max-w-7xl', false)
+                ->assertSee('sm:px-6 lg:px-8', false)
+                ->assertDontSee('max-w-5xl', false);
+        }
+
+        // Detail & tentang memakai lebar baca max-w-3xl.
+        $this->get('/tanaman/jahe')->assertOk()->assertSee('max-w-3xl', false);
+        $this->get('/tentang')->assertOk()->assertSee('mx-auto max-w-3xl', false);
+    }
+
+    public function test_grid_kartu_2_kolom_hp_3_kolom_sm_4_kolom_lg(): void
+    {
+        $this->seed(DummyPlantSeeder::class);
+
+        $this->get('/tanaman')
+            ->assertOk()
+            ->assertSee('grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4', false);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4', false);
+    }
+
+    public function test_footer_dua_kolom_di_desktop(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('grid gap-6 sm:grid-cols-2 sm:gap-8', false);
+    }
 }
