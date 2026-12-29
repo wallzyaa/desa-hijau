@@ -207,8 +207,8 @@ class PagePolishTest extends TestCase
                 ->assertDontSee('max-w-5xl', false);
         }
 
-        // Detail & tentang memakai lebar baca max-w-3xl.
-        $this->get('/tanaman/jahe')->assertOk()->assertSee('max-w-3xl', false);
+        // Detail memakai kontainer bersama; tentang memakai lebar baca max-w-3xl.
+        $this->get('/tanaman/jahe')->assertOk()->assertSee('max-w-7xl', false);
         $this->get('/tentang')->assertOk()->assertSee('mx-auto max-w-3xl', false);
     }
 
