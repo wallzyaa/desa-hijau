@@ -59,6 +59,8 @@
             </p>
         @endif
 
+        <x-classification :plant="$plant" />
+
         <x-related-plants :plant="$plant" />
 
         <div class="mt-8 flex justify-center">
