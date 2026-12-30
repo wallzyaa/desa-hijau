@@ -73,10 +73,11 @@ Template CSV siap isi ada di `docs/template-tanaman.csv` (header format divisi a
 ### Impor CSV (`plants:import`)
 
 ```bash
-php artisan plants:import path/ke/data.csv
+php artisan plants:import path/ke/data.csv            # tambah baru, lewati yang sudah ada
+php artisan plants:import path/ke/data.csv --update   # perbarui data yang sudah ada (dicocokkan lewat slug/nama)
 ```
 
-- Mendukung UTF-8 dengan BOM, pemisah koma, dan teks multi-baris di dalam tanda kutip.
+- Mendukung UTF-8 dengan BOM, pemisah koma, dan teks multi-baris di dalam tanda kutip (baris baru dipertahankan; baris kosong di ujung dibuang).
 - Nama kolom mengikuti format divisi acara dan diterjemahkan otomatis:
 
   | Kolom CSV | Kolom tabel `plants` |
@@ -86,13 +87,23 @@ php artisan plants:import path/ke/data.csv
   | `status_penanaman` | `status` |
   | `link_pencarian_bibit` | `link_bibit` |
   | `url_foto` | `foto_url` |
+  | `family`, `famili_botani` | `famili` |
 
   Kolom lain yang tidak dikenal (mis. `bentuk_bibit_disarankan`, `kata_kunci_foto`) diabaikan tanpa error dan tidak pernah disimpan/ditampilkan.
+- Kolom profil lengkap yang dikenali (nama kolom persis seperti di CSV): `nama_lokal`, `nama_lain`, `sinonim`, `kerajaan`, `divisi`, `kelas`, `ordo`, `syarat_tumbuh`, `masa_panen`, `hama_penyakit`, `catatan_hama_penyakit`, `tips_budidaya`, `catatan`. Lihat `docs/template-tanaman.csv` untuk daftar lengkap + contoh.
 - `kategori`: `Sayuran`, `Buah`, `Bunga`, `Tanaman Obat` (ejaan `TOGA`/`toga`/`tanaman obat` diterima), `Lainnya`. Kategori tidak dikenal dilaporkan sebagai baris tidak valid dan tidak diimpor.
 - `status`: `Belum ditanam` atau `Sudah ditanam` (kosong/tidak dikenal → `Belum ditanam`).
 - `url_foto` kosong → memakai gambar placeholder.
-- Slug dibuat otomatis dari `nama_tanaman` dan dipakai di URL `/tanaman/{slug}`.
-- Data yang namanya/slug-nya sudah ada dilewati, jadi perintah aman dijalankan berulang.
+- Slug dibuat otomatis dari `nama_tanaman` dan dipakai di URL `/tanaman/{slug}`. Mengubah `nama_tanaman` setelah data dibuat tidak mengubah slug.
+- Tanpa `--update`: data yang namanya/slug-nya sudah ada dilewati (aman dijalankan berulang). Dengan `--update`: kolom dari CSV (yang ada di header) menimpa data lama, slug tetap, dan `foto_url` yang sudah terisi tidak ditimpa nilai kosong. Laporan akhir: `X ditambahkan, Y diperbarui, Z dilewati, N tidak valid`.
+
+**Format teks multi-baris di CSV**
+
+| Kolom | Aturan |
+|---|---|
+| `deskripsi`, `manfaat`, `syarat_tumbuh`, `masa_panen`, `perawatan`, `catatan_hama_penyakit`, `catatan` | Baris berawalan `- ` menjadi butir daftar (`<ul>`); baris lain menjadi paragraf. |
+| `hama_penyakit` | Satu baris satu hama, tiga kolom dipisah ` \| `: `nama \| gejala \| pengendalian`. Baris yang kolomnya bukan tiga ditampilkan sebagai paragraf. |
+| `tips_budidaya` | Satu langkah per baris, tanpa nomor; ditampilkan sebagai daftar bernomor (`<ol>`). |
 
 ## Akun admin
 
