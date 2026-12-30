@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Plant;
+use App\Support\PlantQrCode;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class PlantController extends Controller
@@ -51,6 +53,25 @@ class PlantController extends Controller
     {
         return view('plants.show', [
             'plant' => $plant,
+        ]);
+    }
+
+    /**
+     * Unduh QR code publik untuk halaman detail tanaman (/tanaman/{slug}/qr).
+     * Default PNG; tambahkan ?format=svg untuk SVG.
+     */
+    public function qr(Plant $plant, Request $request, PlantQrCode $qr): Response
+    {
+        if ($request->query('format') === 'svg') {
+            return response($qr->svg($plant), 200, [
+                'Content-Type' => 'image/svg+xml; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="qr-'.$plant->slug.'.svg"',
+            ]);
+        }
+
+        return response($qr->png($plant), 200, [
+            'Content-Type' => 'image/png',
+            'Content-Disposition' => 'attachment; filename="qr-'.$plant->slug.'.png"',
         ]);
     }
 }

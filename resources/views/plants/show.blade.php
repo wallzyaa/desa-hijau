@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $plant->nama_tanaman)
-@section('meta_description', \Illuminate\Support\Str::limit((string) $plant->deskripsi, 150))
+@section('meta_description', \Illuminate\Support\Str::limit(trim((string) preg_replace('/\s+/u', ' ', (string) $plant->deskripsi)), 150))
 @section('og_type', 'article')
 @section('og_image', filled($plant->foto_url) && ! str_ends_with($plant->foto_src, 'placeholder-tanaman.svg') ? $plant->foto_src : '')
 
@@ -73,6 +73,8 @@
                 Informasi ini bersifat umum dan bukan pengganti saran tenaga kesehatan.
             </p>
         @endif
+
+        <x-plant-share :plant="$plant" />
 
         <x-related-plants :plant="$plant" />
 
