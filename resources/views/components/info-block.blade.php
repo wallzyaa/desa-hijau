@@ -20,7 +20,7 @@
 @endphp
 
 @if (filled($isi) || ! $slot->isEmpty())
-    <section {{ $attributes->merge(['class' => 'rounded-2xl border border-[#DCE5DC] bg-white p-4 sm:p-5']) }}>
+    <section {{ $attributes->merge(['class' => 'rounded-2xl border border-[#DCE5DC] border-b-[3px] border-b-[#C25934] bg-white p-4 sm:p-5']) }}>
         <div class="flex items-center gap-2">
             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full {{ $kelasIkon }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">{!! $ikon !!}</svg>
