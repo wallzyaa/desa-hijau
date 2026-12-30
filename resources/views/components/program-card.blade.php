@@ -10,7 +10,7 @@
 @endphp
 
 @if (filled($foto))
-    <article {{ $attributes->merge(['class' => 'flex h-full flex-col overflow-hidden rounded-2xl border border-[#DCE5DC] bg-white']) }}>
+    <article {{ $attributes->merge(['class' => 'flex h-full flex-col overflow-hidden rounded-2xl border border-[#DCE5DC] border-b-[3px] border-b-[#C25934] bg-white']) }}>
         <div class="aspect-[4/3] w-full overflow-hidden bg-green-100">
             <img src="{{ $foto }}" alt="Foto {{ $judul }}" loading="lazy" class="h-full w-full object-cover">
         </div>
@@ -24,7 +24,7 @@
         </div>
     </article>
 @else
-    <article {{ $attributes->merge(['class' => 'flex h-full gap-3 rounded-2xl border border-[#DCE5DC] bg-white p-4 sm:p-5 md:flex-col']) }}>
+    <article {{ $attributes->merge(['class' => 'flex h-full gap-3 rounded-2xl border border-[#DCE5DC] border-b-[3px] border-b-[#C25934] bg-white p-4 sm:p-5 md:flex-col']) }}>
         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-800">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true">{!! $path !!}</svg>
         </span>

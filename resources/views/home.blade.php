@@ -53,24 +53,26 @@
     @if (! empty($program['kegiatan']))
         @php($programFoto = \App\Models\ProgramFoto::untukProgram())
 
-        <x-container class="pt-8">
-            <h2 class="text-xl font-bold text-green-900">{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}</h2>
+        <section class="border-y border-[#0B1C14] bg-[#112A1E] py-8" aria-label="{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}">
+            <x-container>
+                <h2 class="text-xl font-bold text-white">{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}</h2>
 
-            @if (filled($program['pengantar'] ?? null))
-                <p class="mt-1 text-sm text-gray-600">{{ $program['pengantar'] }}</p>
-            @endif
+                @if (filled($program['pengantar'] ?? null))
+                    <p class="mt-1 text-sm text-white/80">{{ $program['pengantar'] }}</p>
+                @endif
 
-            <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
-                @foreach ($program['kegiatan'] as $kegiatan)
-                    @php($barisProgram = $programFoto->get($kegiatan['kunci'] ?? ''))
-                    <x-program-card
-                        :ikon="$kegiatan['ikon'] ?? null"
-                        :judul="$barisProgram?->judul_tampil ?? ($kegiatan['judul'] ?? '')"
-                        :deskripsi="$barisProgram?->deskripsi_tampil ?? ($kegiatan['deskripsi'] ?? null)"
-                        :foto="$barisProgram?->foto_src" />
-                @endforeach
-            </div>
-        </x-container>
+                <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+                    @foreach ($program['kegiatan'] as $kegiatan)
+                        @php($barisProgram = $programFoto->get($kegiatan['kunci'] ?? ''))
+                        <x-program-card
+                            :ikon="$kegiatan['ikon'] ?? null"
+                            :judul="$barisProgram?->judul_tampil ?? ($kegiatan['judul'] ?? '')"
+                            :deskripsi="$barisProgram?->deskripsi_tampil ?? ($kegiatan['deskripsi'] ?? null)"
+                            :foto="$barisProgram?->foto_src" />
+                    @endforeach
+                </div>
+            </x-container>
+        </section>
     @endif
 
     <x-container class="py-6">
