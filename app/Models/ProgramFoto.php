@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
- * Foto untuk kartu kegiatan "Program Desa Hijau" di beranda.
- * Teks kegiatan tetap di config/desa_hijau.php (kunci 'program'); tabel ini
- * hanya menyimpan foto per kunci kegiatan.
+ * Kartu kegiatan "Program Desa Hijau" di beranda: foto, judul, dan deskripsi
+ * per kunci kegiatan. Teks yang kosong di database memakai fallback dari
+ * config/desa_hijau.php (kunci 'program.kegiatan').
  */
 class ProgramFoto extends Model
 {
@@ -19,6 +19,8 @@ class ProgramFoto extends Model
     protected $fillable = [
         'kunci',
         'foto',
+        'judul',
+        'deskripsi',
     ];
 
     /**
@@ -41,6 +43,36 @@ class ProgramFoto extends Model
         }
 
         return null;
+    }
+
+    /**
+     * Judul kartu yang ditampilkan: judul dari database, atau judul config bila kosong.
+     */
+    public function getJudulTampilAttribute(): string
+    {
+        $judul = trim((string) $this->judul);
+
+        if ($judul !== '') {
+            return $judul;
+        }
+
+        return static::judulUntuk((string) $this->kunci);
+    }
+
+    /**
+     * Deskripsi kartu yang ditampilkan: deskripsi dari database, atau deskripsi config bila kosong.
+     */
+    public function getDeskripsiTampilAttribute(): ?string
+    {
+        $deskripsi = trim((string) $this->deskripsi);
+
+        if ($deskripsi !== '') {
+            return $deskripsi;
+        }
+
+        $dariConfig = static::kegiatanUntuk((string) $this->kunci)['deskripsi'] ?? null;
+
+        return filled($dariConfig) ? (string) $dariConfig : null;
     }
 
     /**
@@ -79,12 +111,34 @@ class ProgramFoto extends Model
     }
 
     /**
+     * Item kegiatan di config untuk satu kunci (array kosong kalau tidak ada).
+     *
+     * @return array<string, mixed>
+     */
+    public static function kegiatanUntuk(string $kunci): array
+    {
+        $kegiatan = collect(config('desa_hijau.program.kegiatan', []))->firstWhere('kunci', $kunci);
+
+        return is_array($kegiatan) ? $kegiatan : [];
+    }
+
+    /**
      * Judul kegiatan dari config berdasarkan kunci (fallback ke kunci itu sendiri).
      */
     public static function judulUntuk(string $kunci): string
     {
-        $kegiatan = collect(config('desa_hijau.program.kegiatan', []))->firstWhere('kunci', $kunci);
+        $kegiatan = static::kegiatanUntuk($kunci);
 
         return (string) ($kegiatan['judul'] ?? $kunci);
+    }
+
+    /**
+     * Deskripsi kegiatan dari config berdasarkan kunci (fallback null).
+     */
+    public static function deskripsiUntuk(string $kunci): ?string
+    {
+        $deskripsi = static::kegiatanUntuk($kunci)['deskripsi'] ?? null;
+
+        return filled($deskripsi) ? (string) $deskripsi : null;
     }
 }

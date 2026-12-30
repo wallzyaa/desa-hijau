@@ -1,7 +1,9 @@
 @props(['plant'])
 
-<article class="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:border-green-200 hover:shadow-md">
-    <a href="{{ route('plants.show', $plant) }}" class="block" aria-label="Lihat detail {{ $plant->nama_tanaman }}">
+<article class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-shadow duration-200 hover:shadow-[0_12px_28px_rgba(0,0,0,0.25)]">
+    <a href="{{ route('plants.show', $plant) }}"
+       class="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+       aria-label="Lihat detail {{ $plant->nama_tanaman }}">
         <div class="aspect-[4/3] overflow-hidden bg-green-50">
             <img src="{{ $plant->foto_src }}"
                  alt="Foto {{ $plant->nama_tanaman }}"
@@ -11,9 +13,10 @@
         </div>
     </a>
 
-    <div class="p-3 transition-colors duration-200 group-hover:bg-green-50 sm:p-4">
+    <div class="p-3 sm:p-4">
         <h3 class="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-gray-900 sm:text-base">
-            <a href="{{ route('plants.show', $plant) }}" class="hover:text-green-800">{{ $plant->nama_tanaman }}</a>
+            <a href="{{ route('plants.show', $plant) }}"
+               class="hover:text-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700">{{ $plant->nama_tanaman }}</a>
         </h3>
 
         <p class="mt-0.5 truncate text-xs italic text-gray-500 sm:text-sm">{{ $plant->nama_ilmiah ?: ' ' }}</p>

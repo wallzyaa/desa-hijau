@@ -115,4 +115,72 @@ class ProgramFotoTest extends TestCase
             ->assertOk()
             ->assertDontSee('program/biopori.jpg', false);
     }
+
+    public function test_admin_bisa_mengubah_judul_dan_deskripsi_kartu_program(): void
+    {
+        ProgramFoto::pastikanBaris();
+        $foto = ProgramFoto::where('kunci', 'penanaman')->firstOrFail();
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(EditProgramFoto::class, ['record' => $foto->getRouteKey()])
+            ->fillForm([
+                'judul' => 'Menanam bersama warga',
+                'deskripsi' => 'Kegiatan menanam di pekarangan warga setiap Minggu pagi.',
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $foto->refresh();
+
+        $this->assertSame('Menanam bersama warga', $foto->judul);
+        $this->assertSame('Kegiatan menanam di pekarangan warga setiap Minggu pagi.', $foto->deskripsi);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Menanam bersama warga')
+            ->assertSee('Kegiatan menanam di pekarangan warga setiap Minggu pagi.')
+            ->assertDontSee('Menanam sayuran, bunga, dan tanaman obat keluarga (TOGA) di lingkungan desa.')
+            // Kegiatan lain yang teksnya tidak diubah tetap memakai config.
+            ->assertSee('Biopori')
+            ->assertSee('Lubang resapan di tanah yang diisi sampah organik, membantu air meresap dan sampah menjadi kompos.');
+    }
+
+    public function test_judul_dan_deskripsi_kosong_memakai_teks_config(): void
+    {
+        $foto = ProgramFoto::create([
+            'kunci' => 'biopori',
+            'judul' => 'Judul Lama',
+            'deskripsi' => 'Deskripsi lama',
+        ]);
+
+        $this->assertSame('Judul Lama', $foto->judul_tampil);
+        $this->assertSame('Deskripsi lama', $foto->deskripsi_tampil);
+
+        $foto->update(['judul' => '   ', 'deskripsi' => null]);
+        $foto->refresh();
+
+        $this->assertSame('Biopori', $foto->judul_tampil);
+        $this->assertSame(
+            'Lubang resapan di tanah yang diisi sampah organik, membantu air meresap dan sampah menjadi kompos.',
+            $foto->deskripsi_tampil,
+        );
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Biopori')
+            ->assertDontSee('Judul Lama')
+            ->assertDontSee('Deskripsi lama');
+    }
+
+    public function test_judul_kartu_program_tampil_di_tabel_admin(): void
+    {
+        ProgramFoto::create(['kunci' => 'penanaman', 'judul' => 'Judul Kustom Penanaman']);
+
+        $this->actingAs($this->admin())
+            ->get('/admin/program-fotos')
+            ->assertOk()
+            ->assertSee('Judul kartu')
+            ->assertSee('Judul Kustom Penanaman');
+    }
 }
