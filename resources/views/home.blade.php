@@ -48,6 +48,23 @@
         </section>
     @endif
 
+    @if (($kwtLokasis ?? collect())->isNotEmpty())
+        <section class="py-10 sm:py-12" aria-label="Lahan KWT">
+            <x-container>
+                <div class="mb-6 sm:mb-8">
+                    <h2 class="text-xl font-bold text-[#14532D] sm:text-2xl">Lahan KWT</h2>
+                    <p class="mt-1 text-sm text-[#526358]">Kenali lokasi lahan Kelompok Wanita Tani di Desa Sukajaya.</p>
+                </div>
+
+                <div class="space-y-6 md:space-y-10">
+                    @foreach ($kwtLokasis as $i => $lokasi)
+                        <x-kwt-card :lokasi="$lokasi" :index="$i" />
+                    @endforeach
+                </div>
+            </x-container>
+        </section>
+    @endif
+
     @php($program = config('desa_hijau.program', []))
 
     @if (! empty($program['kegiatan']))
