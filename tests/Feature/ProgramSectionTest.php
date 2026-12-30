@@ -55,12 +55,8 @@ class ProgramSectionTest extends TestCase
 
     public function test_tautan_kartu_pertama_mengarah_ke_katalog(): void
     {
-        $html = $this->get('/')->assertOk()->assertSee('Lihat katalog tanaman')->getContent();
-
-        $this->assertMatchesRegularExpression(
-            '/<a href="'.preg_quote(route('plants.index'), '/').'"[^>]*>\s*Lihat katalog tanaman/',
-            $html
-        );
+        // Tautan di kartu program sudah dihapus; pastikan config tidak lagi memuat 'tautan'.
+        $this->assertArrayNotHasKey('tautan', config('desa_hijau.program.kegiatan.0'));
     }
 
     public function test_bagian_program_tersembunyi_kalau_kegiatan_kosong(): void

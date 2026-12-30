@@ -1,6 +1,6 @@
 @props(['plant'])
 
-<article class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:shadow-md">
+<article class="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:border-green-200 hover:shadow-md">
     <a href="{{ route('plants.show', $plant) }}" class="block" aria-label="Lihat detail {{ $plant->nama_tanaman }}">
         <div class="aspect-[4/3] overflow-hidden bg-green-50">
             <img src="{{ $plant->foto_src }}"
@@ -11,7 +11,7 @@
         </div>
     </a>
 
-    <div class="p-3 sm:p-4">
+    <div class="p-3 transition-colors duration-200 group-hover:bg-green-50 sm:p-4">
         <h3 class="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-gray-900 sm:text-base">
             <a href="{{ route('plants.show', $plant) }}" class="hover:text-green-800">{{ $plant->nama_tanaman }}</a>
         </h3>

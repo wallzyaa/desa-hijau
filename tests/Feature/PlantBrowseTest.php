@@ -132,6 +132,17 @@ class PlantBrowseTest extends TestCase
             ->assertDontSee('Jahe');
     }
 
+    public function test_kartu_tanaman_menggelap_di_area_teks_saat_hover_tanpa_mengubah_foto(): void
+    {
+        $this->get('/tanaman')
+            ->assertOk()
+            ->assertSee('group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:border-green-200 hover:shadow-md', false)
+            ->assertSee('transition-colors duration-200 group-hover:bg-green-50', false)
+            // Foto tidak diberi efek hover.
+            ->assertDontSee('group-hover:brightness', false)
+            ->assertDontSee('group-hover:opacity', false);
+    }
+
     public function test_detail_menyembunyikan_blok_yang_kosong(): void
     {
         $plant = Plant::create([

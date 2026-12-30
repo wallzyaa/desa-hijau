@@ -86,6 +86,20 @@ class HeroSlideTest extends TestCase
             ->assertSee('loading="lazy"', false);
     }
 
+    public function test_autoplay_tidak_berhenti_saat_kursor_di_atas_tetapi_berhenti_saat_ditekan(): void
+    {
+        $this->buatSlide(['urutan' => 1]);
+        $this->buatSlide(['urutan' => 2, 'gambar' => 'https://contoh.test/dua.jpg']);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('JEDA_SETELAH_DITEKAN = 3000', false)
+            ->assertSee('track.addEventListener(ev, tahan', false)
+            ->assertSee('document.addEventListener(ev, lepas', false)
+            ->assertDontSee('mouseenter', false)
+            ->assertDontSee('mouseleave', false);
+    }
+
     public function test_batas_lima_slide_aktif_dan_slide_nonaktif_tidak_dihitung(): void
     {
         Storage::fake('public');

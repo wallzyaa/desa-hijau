@@ -51,6 +51,8 @@
     @php($program = config('desa_hijau.program', []))
 
     @if (! empty($program['kegiatan']))
+        @php($programFoto = \App\Models\ProgramFoto::untukProgram())
+
         <x-container class="pt-8">
             <h2 class="text-xl font-bold text-green-900">{{ $program['judul'] ?? 'Program Desa Hijau' }}</h2>
 
@@ -64,7 +66,7 @@
                         :ikon="$kegiatan['ikon'] ?? null"
                         :judul="$kegiatan['judul'] ?? ''"
                         :deskripsi="$kegiatan['deskripsi'] ?? null"
-                        :tautan="isset($kegiatan['tautan']) ? ['teks' => $kegiatan['tautan']['teks'] ?? '', 'url' => route($kegiatan['tautan']['rute'])] : null" />
+                        :foto="$programFoto->get($kegiatan['kunci'] ?? '')?->foto_src" />
                 @endforeach
             </div>
         </x-container>
@@ -106,9 +108,11 @@
                 const dots = Array.from(document.querySelectorAll('.hero-dot'));
                 if (!track || dots.length < 2) return;
 
+                const JEDA_SETELAH_DITEKAN = 3000;
+
                 let index = 0;
                 let timer = null;
-                let berhenti = false;
+                let jeda = null;
 
                 const tandai = (i) => {
                     index = i;
@@ -126,7 +130,7 @@
                 };
 
                 const mulai = () => {
-                    if (berhenti || timer) return;
+                    if (timer) return;
                     timer = setInterval(() => ke((index + 1) % dots.length), 5000);
                 };
 
@@ -137,28 +141,43 @@
                     }
                 };
 
+                // Autoplay terus jalan saat kursor di atas carousel; berhenti hanya saat ditekan/digeser,
+                // lalu lanjut lagi 3 detik setelah dilepas.
+                const tahan = () => {
+                    stop();
+                    if (jeda) {
+                        clearTimeout(jeda);
+                        jeda = null;
+                    }
+                };
+
+                const lepas = () => {
+                    if (timer) return;
+                    if (jeda) clearTimeout(jeda);
+                    jeda = setTimeout(() => {
+                        jeda = null;
+                        mulai();
+                    }, JEDA_SETELAH_DITEKAN);
+                };
+
                 track.addEventListener('scroll', () => {
                     const i = Math.round(track.scrollLeft / track.clientWidth);
                     if (i !== index) tandai(i);
                 }, { passive: true });
 
                 ['touchstart', 'pointerdown'].forEach((ev) => {
-                    track.addEventListener(ev, () => {
-                        berhenti = true;
-                        stop();
-                    }, { passive: true });
+                    track.addEventListener(ev, tahan, { passive: true });
                 });
 
-                track.addEventListener('mouseenter', stop);
-                track.addEventListener('mouseleave', () => {
-                    if (!berhenti) mulai();
+                ['touchend', 'touchcancel', 'pointerup', 'pointercancel'].forEach((ev) => {
+                    document.addEventListener(ev, lepas, { passive: true });
                 });
 
                 dots.forEach((dot) => {
                     dot.addEventListener('click', () => {
-                        berhenti = true;
-                        stop();
+                        tahan();
                         ke(Number(dot.dataset.slide));
+                        lepas();
                     });
                 });
 

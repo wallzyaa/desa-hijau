@@ -1,0 +1,118 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Filament\Resources\ProgramFotos\Pages\EditProgramFoto;
+use App\Models\ProgramFoto;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class ProgramFotoTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function admin(): User
+    {
+        return User::factory()->create(['is_admin' => true]);
+    }
+
+    public function test_kartu_program_memakai_ikon_kalau_foto_belum_ada(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Penanaman tanaman')
+            ->assertSee('rounded-full bg-green-100 text-green-800', false)
+            ->assertDontSee('aspect-[4/3] w-full overflow-hidden bg-green-100', false);
+    }
+
+    public function test_kartu_program_menampilkan_foto_kalau_tersedia(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('program/penanaman.jpg', 'x');
+        ProgramFoto::create(['kunci' => 'penanaman', 'foto' => 'program/penanaman.jpg']);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee(Storage::disk('public')->url('program/penanaman.jpg'), false)
+            ->assertSee('aspect-[4/3] w-full overflow-hidden bg-green-100', false)
+            ->assertSee('alt="Foto Penanaman tanaman"', false)
+            // Kegiatan lain yang belum punya foto tetap memakai ikon.
+            ->assertSee('Biopori')
+            ->assertSee('rounded-full bg-green-100 text-green-800', false);
+    }
+
+    public function test_tautan_lihat_katalog_dihapus_dari_kartu_program(): void
+    {
+        // Tersisa satu saja: tombol di hero.
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertSame(1, substr_count($html, 'Lihat katalog tanaman'));
+    }
+
+    public function test_halaman_admin_foto_program_hanya_untuk_admin_dan_membuat_baris_kegiatan(): void
+    {
+        $this->get('/admin/program-fotos')->assertRedirect('/admin/login');
+
+        $bukanAdmin = User::factory()->create(['is_admin' => false]);
+        $this->actingAs($bukanAdmin)->get('/admin/program-fotos')->assertForbidden();
+
+        $this->actingAs($this->admin())
+            ->get('/admin/program-fotos')
+            ->assertOk()
+            ->assertSee('Foto Program');
+
+        $this->assertSame(['biopori', 'pemilahan', 'penanaman'], ProgramFoto::orderBy('kunci')->pluck('kunci')->all());
+    }
+
+    public function test_admin_mengunggah_foto_program_diperkecil_dan_tampil_di_beranda(): void
+    {
+        Storage::fake('public');
+        ProgramFoto::pastikanBaris();
+        $foto = ProgramFoto::where('kunci', 'biopori')->firstOrFail();
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(EditProgramFoto::class, ['record' => $foto->getRouteKey()])
+            ->fillForm(['foto' => UploadedFile::fake()->image('biopori.jpg', 2400, 1600)])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $foto->refresh();
+
+        $this->assertStringStartsWith('program/', $foto->foto);
+        $this->assertStringEndsWith('.jpg', $foto->foto);
+        Storage::disk('public')->assertExists($foto->foto);
+
+        $info = getimagesize(Storage::disk('public')->path($foto->foto));
+        $this->assertSame(1200, $info[0]);
+        $this->assertSame(800, $info[1]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee(Storage::disk('public')->url($foto->foto), false);
+    }
+
+    public function test_mengosongkan_foto_program_membuat_kartu_kembali_memakai_ikon(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('program/biopori.jpg', 'x');
+        $foto = ProgramFoto::create(['kunci' => 'biopori', 'foto' => 'program/biopori.jpg']);
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(EditProgramFoto::class, ['record' => $foto->getRouteKey()])
+            ->fillForm(['foto' => null])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertNull($foto->fresh()->foto);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('program/biopori.jpg', false);
+    }
+}
