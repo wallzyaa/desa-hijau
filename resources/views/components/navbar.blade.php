@@ -2,9 +2,9 @@
 
 <header class="fixed inset-x-0 top-3 z-30">
     <x-container>
-        <div class="flex h-14 items-center justify-between gap-3 rounded-full border border-green-100 bg-white/95 px-4 shadow-lg shadow-green-900/5 backdrop-blur">
-            <a href="{{ route('home') }}" class="flex items-center gap-2">
-                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-green-800 text-white">
+        <div class="flex h-14 items-center justify-between gap-2 rounded-full border border-green-100 bg-white/95 px-3 shadow-lg shadow-green-900/5 backdrop-blur sm:gap-3 sm:px-4">
+            <a href="{{ route('home') }}" class="flex items-center gap-1.5 sm:gap-2">
+                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-green-800 text-white sm:h-9 sm:w-9">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true">
                         <path d="M12 21c0-6 3-11 9-13-1 7-4 11-9 13Z" stroke-linecap="round" stroke-linejoin="round" />
                         <path d="M12 21c0-4-2-8-7-10 0 6 3 9 7 10Z" stroke-linecap="round" stroke-linejoin="round" />
@@ -12,15 +12,15 @@
                     </svg>
                 </span>
                 <span class="leading-tight">
-                    <span class="block text-sm font-bold tracking-tight text-gray-900">Desa Hijau</span>
-                    <span class="block text-[11px] font-medium uppercase tracking-widest text-green-700">Sukajaya</span>
+                    <span class="block text-[13px] font-bold tracking-tight text-gray-900 sm:text-sm">Desa Hijau</span>
+                    <span class="block text-[10px] font-medium uppercase tracking-widest text-green-700 sm:text-[11px]">Sukajaya</span>
                 </span>
             </a>
 
-            <div class="flex items-center gap-1 sm:gap-2">
+            <div class="flex items-center gap-0.5 sm:gap-2">
                 <a href="{{ route('home') }}"
                    @class([
-                       'inline-flex h-11 items-center rounded-full px-3 text-sm font-semibold transition',
+                       'inline-flex h-11 items-center rounded-full px-2 text-[13px] font-semibold transition sm:px-3 sm:text-sm',
                        'text-green-900 underline underline-offset-4' => request()->routeIs('home'),
                        'text-gray-600 hover:text-green-900' => ! request()->routeIs('home'),
                    ])
@@ -36,8 +36,18 @@
                     </svg>
                 </a>
                 <a href="{{ route('plants.index') }}"
-                   class="inline-flex h-11 items-center rounded-full bg-green-800 px-4 text-sm font-semibold text-white transition hover:bg-green-900 sm:px-5">
+                   class="inline-flex h-11 items-center rounded-full bg-green-800 px-3 text-[13px] font-semibold text-white transition hover:bg-green-900 sm:px-5 sm:text-sm">
                     Katalog
+                </a>
+                <a href="{{ url('/admin') }}"
+                   aria-label="Masuk admin"
+                   title="Masuk admin"
+                   class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-green-900 transition hover:bg-green-50 focus-visible:bg-green-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 sm:h-11 sm:w-11">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                        <polyline points="10 17 15 12 10 7" />
+                        <line x1="15" x2="3" y1="12" y2="12" />
+                    </svg>
                 </a>
             </div>
         </div>
