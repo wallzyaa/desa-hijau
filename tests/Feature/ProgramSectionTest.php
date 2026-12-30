@@ -75,9 +75,10 @@ class ProgramSectionTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('grid grid-cols-1 gap-3 md:grid-cols-3', false)
+            ->assertSee('border-y border-[#0B1C14] bg-[#112A1E] py-16 md:py-24', false)
+            ->assertSee('mx-auto max-w-2xl text-center', false)
+            ->assertSee('grid-cols-1 gap-4 md:mt-10 md:grid-cols-3', false)
             ->assertSee('md:flex-col', false)
-            ->assertSee('border-y border-[#0B1C14] bg-[#112A1E] py-8', false)
             ->assertSee('rounded-2xl border border-[#DCE5DC] border-b-[3px] border-b-[#C25934] bg-white', false);
     }
 }

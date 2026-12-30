@@ -70,15 +70,17 @@
     @if (! empty($program['kegiatan']))
         @php($programFoto = \App\Models\ProgramFoto::untukProgram())
 
-        <section class="border-y border-[#0B1C14] bg-[#112A1E] py-8" aria-label="{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}">
+        <section class="border-y border-[#0B1C14] bg-[#112A1E] py-16 md:py-24" aria-label="{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}">
             <x-container>
-                <h2 class="text-xl font-bold text-white">{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}</h2>
+                <div class="mx-auto max-w-2xl text-center">
+                    <h2 class="text-xl font-bold text-white sm:text-2xl">{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}</h2>
 
-                @if (filled($program['pengantar'] ?? null))
-                    <p class="mt-1 text-sm text-white/80">{{ $program['pengantar'] }}</p>
-                @endif
+                    @if (filled($program['pengantar'] ?? null))
+                        <p class="mt-2 text-sm leading-relaxed text-white/80 sm:text-base">{{ $program['pengantar'] }}</p>
+                    @endif
+                </div>
 
-                <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+                <div class="mt-8 grid grid-cols-1 gap-4 md:mt-10 md:grid-cols-3 md:gap-5">
                     @foreach ($program['kegiatan'] as $kegiatan)
                         @php($barisProgram = $programFoto->get($kegiatan['kunci'] ?? ''))
                         <x-program-card
