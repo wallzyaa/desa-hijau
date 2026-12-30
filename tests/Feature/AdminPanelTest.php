@@ -251,27 +251,40 @@ class AdminPanelTest extends TestCase
         $this->assertDatabaseCount('plants', 0);
     }
 
-    public function test_db_seed_di_local_menghasilkan_29_tanaman(): void
+    public function test_db_seed_di_local_menghasilkan_11_tanaman(): void
     {
         $this->app->detectEnvironment(fn () => 'local');
 
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertDatabaseCount('plants', 29);
+        $this->assertDatabaseCount('plants', 11);
 
-        foreach (['Cabai Rawit', 'Bayam Hijau', 'Bunga Matahari', 'Jahe'] as $nama) {
+        // Hanya data uji lokal: 4 tanaman ditandai sudah ditanam oleh seeder.
+        foreach (['Terong Ungu', 'Tomat', 'Cabai Rawit', 'Jahe Emprit'] as $nama) {
             $this->assertDatabaseHas('plants', ['nama_tanaman' => $nama, 'status' => 'Sudah ditanam']);
         }
 
-        $this->assertDatabaseHas('plants', ['nama_tanaman' => '[DUMMY] Buah Contoh', 'kategori' => 'Buah']);
-        $this->assertDatabaseHas('plants', ['nama_tanaman' => '[DUMMY] Tanaman Lainnya', 'kategori' => 'Lainnya']);
+        $this->assertDatabaseHas('plants', [
+            'nama_tanaman' => 'Terong Ungu',
+            'kategori' => 'Sayuran',
+            'famili' => 'Solanaceae',
+            'kerajaan' => 'Plantae',
+            'divisi' => 'Tracheophyta',
+            'kelas' => 'Magnoliopsida',
+            'ordo' => 'Solanales',
+        ]);
+        $this->assertDatabaseHas('plants', ['nama_tanaman' => 'Bugenvil', 'kategori' => 'Bunga']);
+        $this->assertDatabaseHas('plants', ['nama_tanaman' => 'Salam', 'kategori' => 'Tanaman Obat']);
+        $this->assertDatabaseHas('plants', ['nama_tanaman' => 'Kencur', 'kategori' => 'Tanaman Obat']);
 
+        $this->assertDatabaseMissing('plants', ['nama_tanaman' => '[DUMMY] Buah Contoh']);
+        $this->assertDatabaseMissing('plants', ['nama_tanaman' => '[DUMMY] Tanaman Lainnya']);
         $this->assertDatabaseMissing('plants', ['nama_tanaman' => '[DUMMY] Bayam Hijau']);
-        $this->assertDatabaseMissing('plants', ['nama_tanaman' => '[DUMMY] Mawar Merah']);
+        $this->assertDatabaseMissing('plants', ['nama_tanaman' => 'Bayam Hijau']);
 
-        // Idempotent: dijalankan lagi tetap 29.
+        // Idempotent: dijalankan lagi tetap 11.
         $this->seed(DummyPlantSeeder::class);
-        $this->assertDatabaseCount('plants', 29);
+        $this->assertDatabaseCount('plants', 11);
     }
 
     public function test_seeder_produksi_kosong_tanpa_data_tanaman(): void

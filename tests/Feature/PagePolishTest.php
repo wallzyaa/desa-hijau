@@ -162,18 +162,18 @@ class PagePolishTest extends TestCase
             ->assertSee('lg:max-w-[38rem]', false);
     }
 
-    public function test_tanaman_sekeluarga_untuk_jahe_menampilkan_tiga_kerabat_tanpa_baris_tambahan(): void
+    public function test_tanaman_sekeluarga_untuk_jahe_emprit_menampilkan_kencur_tanpa_baris_tambahan(): void
     {
         $this->seed(DummyPlantSeeder::class);
 
         // Samakan created_at agar urutan hanya ditentukan nama (tidak tergantung waktu impor).
         \Illuminate\Support\Facades\DB::table('plants')->update(['created_at' => now()->subMinute()]);
 
-        $this->get('/tanaman/jahe')
+        $this->get('/tanaman/jahe-emprit')
             ->assertOk()
             ->assertSee('Tanaman sekeluarga')
-            ->assertSeeInOrder(['Kencur', 'Kunyit', 'Lengkuas'])
-            ->assertDontSee('Sambiloto')
+            ->assertSee('Kencur')
+            ->assertDontSee('Salam')
             ->assertDontSee('kerabat')
             ->assertDontSee('Famili = kelompok tanaman yang berkerabat dekat');
     }
