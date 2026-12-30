@@ -51,6 +51,8 @@
     @php($program = config('desa_hijau.program', []))
 
     @if (! empty($program['kegiatan']))
+        @php($programFoto = \App\Models\ProgramFoto::untukProgram())
+
         <x-container class="pt-8">
             <h2 class="text-xl font-bold text-green-900">{{ $program['judul'] ?? 'Program Desa Hijau' }}</h2>
 
@@ -64,7 +66,7 @@
                         :ikon="$kegiatan['ikon'] ?? null"
                         :judul="$kegiatan['judul'] ?? ''"
                         :deskripsi="$kegiatan['deskripsi'] ?? null"
-                        :tautan="isset($kegiatan['tautan']) ? ['teks' => $kegiatan['tautan']['teks'] ?? '', 'url' => route($kegiatan['tautan']['rute'])] : null" />
+                        :foto="$programFoto->get($kegiatan['kunci'] ?? '')?->foto_src" />
                 @endforeach
             </div>
         </x-container>
