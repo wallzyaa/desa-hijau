@@ -144,7 +144,7 @@ class PagePolishTest extends TestCase
 
         $this->get('/tanaman/jahe')
             ->assertOk()
-            ->assertSee('rounded-2xl border border-green-200 bg-green-50/70', false)
+            ->assertSee('rounded-2xl border border-[#DCE5DC] border-b-[3px] border-b-[#C25934] bg-white', false)
             ->assertSee('Bagian yang dimanfaatkan')
             ->assertSee('Estimasi panen')
             ->assertSee('8-10 bulan');

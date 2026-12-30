@@ -165,6 +165,24 @@ class PlantBrowseTest extends TestCase
             ->assertSeeInOrder(['Beranda', 'Katalog', 'Masuk admin']);
     }
 
+    public function test_navbar_beranda_dan_katalog_memakai_gaya_tautan_seragam(): void
+    {
+        $plant = Plant::firstOrFail();
+
+        // Di beranda: Beranda aktif, Katalog normal pudar tanpa kapsul hijau pekat.
+        $homeHtml = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('text-[#14532d] underline decoration-[#14532d]/60', $homeHtml);
+        $this->assertStringContainsString('text-[#14532d]/70', $homeHtml);
+        $this->assertStringNotContainsString('bg-green-800 px-3 text-[13px] font-semibold text-white', $homeHtml);
+
+        // Di katalog dan detail: Katalog aktif (aria-current="page"), Beranda pudar.
+        foreach (['/tanaman', '/tanaman/'.$plant->slug] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            $this->assertMatchesRegularExpression('/href="[^"]*\/tanaman"[^>]*aria-current="page"/', $html);
+            $this->assertStringContainsString('text-[#14532d]/70', $html);
+        }
+    }
+
     public function test_detail_menyembunyikan_blok_yang_kosong(): void
     {
         $plant = Plant::create([
@@ -186,7 +204,7 @@ class PlantBrowseTest extends TestCase
             ->assertDontSee('Beli bibit');
     }
 
-    public function test_detail_menampilkan_tombol_beli_bibit_dan_urutan_blok(): void
+    public function test_detail_tidak_menampilkan_tombol_beli_bibit_dan_urutan_blok_benar(): void
     {
         $denganBibit = Plant::create([
             'nama_tanaman' => 'Tanaman Berbibit',
@@ -196,8 +214,13 @@ class PlantBrowseTest extends TestCase
 
         $this->get('/tanaman/'.$denganBibit->slug)
             ->assertOk()
-            ->assertSee('Beli bibit')
-            ->assertSee('https://shopee.co.id/search?keyword=bibit%20jahe%20rimpang', false);
+            ->assertDontSee('Beli bibit')
+            ->assertDontSee('https://shopee.co.id/search?keyword=bibit%20jahe%20rimpang', false);
+
+        $this->get('/tanaman')
+            ->assertOk()
+            ->assertDontSee('Beli bibit')
+            ->assertDontSee('https://shopee.co.id/search?keyword=bibit%20jahe%20rimpang', false);
 
         // Urutan blok info pada data lengkap (Terong Ungu).
         $this->get('/tanaman/terong-ungu')

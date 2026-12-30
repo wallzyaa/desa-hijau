@@ -20,29 +20,34 @@
             <div class="flex items-center gap-0.5 sm:gap-2">
                 <a href="{{ route('home') }}"
                    @class([
-                       'inline-flex h-11 items-center rounded-full px-2 text-[13px] font-semibold transition sm:px-3 sm:text-sm',
-                       'text-green-900 underline underline-offset-4' => request()->routeIs('home'),
-                       'text-gray-600 hover:text-green-900' => ! request()->routeIs('home'),
+                       'inline-flex h-11 items-center rounded-full px-2 text-[13px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14532d] sm:px-3 sm:text-sm',
+                       'text-[#14532d] underline decoration-[#14532d]/60 decoration-[1.5px] underline-offset-4' => request()->routeIs('home'),
+                       'text-[#14532d]/70 hover:text-[#14532d] hover:underline hover:decoration-[#14532d]/60 hover:decoration-[1.5px] hover:underline-offset-4' => ! request()->routeIs('home'),
                    ])
                    @if (request()->routeIs('home')) aria-current="page" @endif>
                     Beranda
                 </a>
+                <a href="{{ route('plants.index') }}"
+                   @class([
+                       'inline-flex h-11 items-center rounded-full px-2 text-[13px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14532d] sm:px-3 sm:text-sm',
+                       'text-[#14532d] underline decoration-[#14532d]/60 decoration-[1.5px] underline-offset-4' => request()->routeIs('plants.*'),
+                       'text-[#14532d]/70 hover:text-[#14532d] hover:underline hover:decoration-[#14532d]/60 hover:decoration-[1.5px] hover:underline-offset-4' => ! request()->routeIs('plants.*'),
+                   ])
+                   @if (request()->routeIs('plants.*')) aria-current="page" @endif>
+                    Katalog
+                </a>
                 <a href="{{ route('plants.index', ['fokus' => 1]) }}"
                    aria-label="Cari tanaman"
-                   class="hidden h-11 w-11 items-center justify-center rounded-full text-green-900 transition hover:bg-green-50 sm:flex">
+                   class="hidden h-11 w-11 items-center justify-center rounded-full text-[#14532d] transition hover:bg-[#14532d]/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14532d] sm:flex">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5" aria-hidden="true">
                         <circle cx="11" cy="11" r="7" />
                         <path d="m20 20-3.5-3.5" stroke-linecap="round" />
                     </svg>
                 </a>
-                <a href="{{ route('plants.index') }}"
-                   class="inline-flex h-11 items-center rounded-full bg-green-800 px-3 text-[13px] font-semibold text-white transition hover:bg-green-900 sm:px-5 sm:text-sm">
-                    Katalog
-                </a>
                 <a href="{{ url('/admin') }}"
                    aria-label="Masuk admin"
                    title="Masuk admin"
-                   class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-green-900 transition hover:bg-green-50 focus-visible:bg-green-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 sm:h-11 sm:w-11">
+                   class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#14532d] transition hover:bg-[#14532d]/5 focus-visible:bg-[#14532d]/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14532d] sm:h-11 sm:w-11">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
                         <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
                         <polyline points="10 17 15 12 10 7" />

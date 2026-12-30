@@ -63,7 +63,7 @@ class ProgramFotoTest extends TestCase
         $this->actingAs($this->admin())
             ->get('/admin/program-fotos')
             ->assertOk()
-            ->assertSee('Foto Program');
+            ->assertSee('Foto Program Kerja');
 
         $this->assertSame(['biopori', 'pemilahan', 'penanaman'], ProgramFoto::orderBy('kunci')->pluck('kunci')->all());
     }
@@ -171,6 +171,23 @@ class ProgramFotoTest extends TestCase
             ->assertSee('Biopori')
             ->assertDontSee('Judul Lama')
             ->assertDontSee('Deskripsi lama');
+    }
+
+    public function test_form_edit_foto_program_kerja_bersih_tanpa_placeholder_config(): void
+    {
+        ProgramFoto::pastikanBaris();
+        $foto = ProgramFoto::where('kunci', 'penanaman')->firstOrFail();
+
+        $this->actingAs($this->admin())
+            ->get("/admin/program-fotos/{$foto->getRouteKey()}/edit")
+            ->assertOk()
+            ->assertSee('Ubah Foto Program Kerja')
+            ->assertSee('Kartu Program Kerja Desa Hijau')
+            ->assertSee('Judul program kerja')
+            ->assertSee('Deskripsi program kerja')
+            ->assertDontSee('placeholder="Penanaman tanaman"', false)
+            ->assertDontSee('placeholder="Menanam sayuran, bunga, dan tanaman obat keluarga (TOGA)', false)
+            ->assertDontSee('config/desa_hijau.php');
     }
 
     public function test_judul_kartu_program_tampil_di_tabel_admin(): void

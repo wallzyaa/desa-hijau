@@ -52,7 +52,7 @@ return [
     */
 
     'program' => [
-        'judul' => 'Program Desa Hijau',
+        'judul' => 'Program Kerja Desa Hijau',
         'pengantar' => 'Penghijauan dan pengelolaan lingkungan melalui penanaman tanaman, pemanfaatan sampah organik, dan pengolahan sampah anorganik.',
         'kegiatan' => [
             [

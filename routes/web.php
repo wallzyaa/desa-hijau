@@ -19,6 +19,7 @@ Route::get('/', function () {
 })->name('home');
 
 Route::get('/tanaman', [PlantController::class, 'index'])->name('plants.index');
+Route::get('/tanaman/{plant:slug}/qr', [PlantController::class, 'qr'])->name('plants.qr');
 Route::get('/tanaman/{plant:slug}', [PlantController::class, 'show'])->name('plants.show');
 
 Route::get('/tentang', fn () => view('about'))->name('about');

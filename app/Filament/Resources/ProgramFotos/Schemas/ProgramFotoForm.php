@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\ProgramFotos\Schemas;
 
-use App\Models\ProgramFoto;
 use App\Support\PlantPhoto;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
@@ -18,34 +17,27 @@ class ProgramFotoForm
     {
         return $schema
             ->components([
-                Section::make('Kartu Program Desa Hijau')
-                    ->description('Foto, judul, dan deskripsi kartu di beranda. Kosongkan kolom teks untuk memakai teks dari config/desa_hijau.php.')
+                Section::make('Kartu Program Kerja Desa Hijau')
+                    ->description('Atur foto, judul, dan deskripsi yang tampil di beranda.')
                     ->icon(Heroicon::OutlinedPhoto)
                     ->schema([
-                        TextInput::make('kegiatan')
-                            ->label('Kegiatan')
-                            ->formatStateUsing(fn (ProgramFoto $record): string => ProgramFoto::judulUntuk($record->kunci))
-                            ->disabled()
-                            ->dehydrated(false),
                         TextInput::make('judul')
-                            ->label('Judul kegiatan')
+                            ->label('Judul program kerja')
                             ->maxLength(255)
-                            ->placeholder(fn (ProgramFoto $record): string => ProgramFoto::judulUntuk($record->kunci))
-                            ->helperText('Judul kartu di beranda. Kosongkan untuk memakai judul dari config/desa_hijau.php.'),
+                            ->helperText('Tampil sebagai judul kartu. Kosongkan jika ingin memakai teks bawaan.'),
                         Textarea::make('deskripsi')
-                            ->label('Deskripsi kegiatan')
+                            ->label('Deskripsi program kerja')
                             ->rows(3)
-                            ->placeholder(fn (ProgramFoto $record): string => (string) ProgramFoto::deskripsiUntuk($record->kunci))
-                            ->helperText('Deskripsi kartu di beranda. Kosongkan untuk memakai deskripsi dari config/desa_hijau.php.')
+                            ->helperText('Tampil sebagai penjelasan singkat di bawah judul.')
                             ->columnSpanFull(),
                         FileUpload::make('foto')
-                            ->label('Foto kegiatan')
+                            ->label('Foto program kerja')
                             ->image()
                             ->disk('public')
                             ->directory('program')
                             ->visibility('public')
                             ->maxSize(8192)
-                            ->helperText('Disarankan foto landscape. Foto tampil di kartu Program Desa Hijau di beranda (rasio 4:3, bagian tengah paling aman terlihat). Kosongkan untuk memakai ikon bawaan.')
+                            ->helperText('Disarankan foto landscape (rasio 4:3). Kosongkan untuk memakai ikon bawaan.')
                             ->saveUploadedFileUsing(fn (UploadedFile $file): ?string => app(PlantPhoto::class)->store($file, 1200, 'program'))
                             ->columnSpanFull(),
                     ]),

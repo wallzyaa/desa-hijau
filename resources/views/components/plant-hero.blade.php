@@ -31,10 +31,10 @@
 @endphp
 
 {{-- Pita atas halaman detail: teks kiri dan foto kanan berdampingan 50/50 mulai lg, keduanya di dalam x-container. --}}
-<section class="border-b border-green-300 bg-green-100" aria-label="Ringkasan tanaman">
+<section class="border-b border-[#0B1C14] bg-[#112A1E]" aria-label="Ringkasan tanaman">
     <x-container class="lg:grid lg:grid-cols-2 lg:items-center lg:gap-10 lg:pb-10 lg:pt-24">
         {{-- Foto: di HP selebar layar di atas teks; di desktop kartu terpisah di kolom kanan. --}}
-        <div class="relative -mx-4 aspect-[4/3] overflow-hidden bg-white ring-1 ring-green-300 shadow-lg shadow-green-900/10 sm:-mx-6 lg:order-2 lg:mx-0 lg:h-[420px] lg:aspect-auto lg:rounded-2xl">
+        <div class="relative -mx-4 aspect-[4/3] overflow-hidden bg-white ring-1 ring-white/15 shadow-lg shadow-black/25 sm:-mx-6 lg:order-2 lg:mx-0 lg:h-[420px] lg:aspect-auto lg:rounded-2xl">
             @if ($tanpaFoto)
                 <img src="{{ $plant->foto_src }}"
                      alt="Foto {{ $plant->nama_tanaman }} belum tersedia"
@@ -55,11 +55,11 @@
         <div class="py-4 pb-6 sm:py-5 lg:order-1 lg:py-0">
             <div class="lg:max-w-[34rem]">
                 <div class="mb-3">
-                    <x-back-link />
+                    <x-back-link :gelap="true" />
                 </div>
 
                 @if ($famili !== '')
-                    <p class="text-sm italic text-green-800">{{ $famili }}@if ($genus) › {{ $genus }}@endif</p>
+                    <p class="text-sm italic text-[#A7F3D0]">{{ $famili }}@if ($genus) › {{ $genus }}@endif</p>
                 @endif
 
                 <div class="mt-2 flex flex-wrap items-center gap-2">
@@ -69,29 +69,18 @@
                     </x-badge>
                 </div>
 
-                <h1 class="mt-2 text-2xl font-bold leading-tight text-gray-900 sm:text-3xl lg:text-5xl">{{ $plant->nama_tanaman }}</h1>
+                <h1 class="mt-2 text-2xl font-bold leading-tight text-white sm:text-3xl lg:text-5xl">{{ $plant->nama_tanaman }}</h1>
 
                 @if ($plant->nama_ilmiah)
-                    <p class="mt-1 text-base italic text-gray-600 sm:text-lg lg:text-xl">{{ $plant->nama_ilmiah }}</p>
+                    <p class="mt-1 text-base italic text-white/80 sm:text-lg lg:text-xl">{{ $plant->nama_ilmiah }}</p>
                 @endif
 
                 @if ($ringkas !== '')
-                    <p class="mt-3 text-sm leading-relaxed text-gray-700 sm:text-base">{{ $ringkas }}</p>
+                    <p class="mt-3 text-sm leading-relaxed text-white/85 sm:text-base">{{ $ringkas }}</p>
                 @endif
 
                 @if ($famili !== '')
-                    <x-classification :plant="$plant" class="mt-4" />
-                @endif
-
-                @if ($plant->link_bibit)
-                    <div class="mt-5">
-                        <x-button :href="$plant->link_bibit" target="_blank" rel="noopener noreferrer">
-                            Beli bibit
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ml-1.5 h-4 w-4" aria-hidden="true">
-                                <path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
-                        </x-button>
-                    </div>
+                    <x-classification :plant="$plant" :gelap="true" class="mt-4" />
                 @endif
             </div>
         </div>

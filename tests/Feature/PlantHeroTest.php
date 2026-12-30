@@ -29,8 +29,9 @@ class PlantHeroTest extends TestCase
         $this->get('/tanaman/'.$tomat->slug)
             ->assertOk()
             ->assertSee('aria-label="Ringkasan tanaman"', false)
-            ->assertSee('border-b border-green-300 bg-green-100', false)
-            ->assertSee('ring-1 ring-green-300 shadow-lg shadow-green-900/10', false)
+            ->assertSee('border-b border-[#0B1C14] bg-[#112A1E]', false)
+            ->assertSee('ring-1 ring-white/15 shadow-lg shadow-black/25', false)
+            ->assertSee('text-white', false)
             ->assertSee('loading="eager"', false)
             ->assertSee('fetchpriority="high"', false)
             ->assertSee('lg:grid lg:grid-cols-2 lg:items-center lg:gap-10', false)
@@ -59,13 +60,14 @@ class PlantHeroTest extends TestCase
             ->assertDontSee('Genus');
     }
 
-    public function test_klasifikasi_tampil_di_pita_atas_sebelum_tombol_beli_bibit(): void
+    public function test_klasifikasi_tampil_di_pita_atas_tanpa_tombol_beli_bibit(): void
     {
         $tomat = $this->buat();
 
         $this->get('/tanaman/'.$tomat->slug)
             ->assertOk()
-            ->assertSeeInOrder(['Solanaceae › Solanum', 'Klasifikasi ilmiah', 'Beli bibit']);
+            ->assertSeeInOrder(['Solanaceae › Solanum', 'Klasifikasi ilmiah'])
+            ->assertDontSee('Beli bibit');
     }
 
     public function test_ringkasan_deskripsi_dipotong_di_batas_kata_dengan_elipsis(): void
@@ -125,13 +127,14 @@ class PlantHeroTest extends TestCase
             ->assertDontSee('Foto tanaman belum tersedia');
     }
 
-    public function test_tombol_beli_bibit_tidak_tampil_kalau_link_bibit_kosong(): void
+    public function test_tombol_beli_bibit_tidak_tampil_meski_link_bibit_terisi(): void
     {
-        $tanpaLink = $this->buat(['link_bibit' => null]);
+        $denganLink = $this->buat(['link_bibit' => 'https://contoh.test/bibit-tomat']);
 
-        $this->get('/tanaman/'.$tanpaLink->slug)
+        $this->get('/tanaman/'.$denganLink->slug)
             ->assertOk()
-            ->assertDontSee('Beli bibit');
+            ->assertDontSee('Beli bibit')
+            ->assertDontSee('https://contoh.test/bibit-tomat', false);
     }
 
     public function test_halaman_detail_tanpa_padding_atas_layout_karena_pita_mulai_di_atas(): void

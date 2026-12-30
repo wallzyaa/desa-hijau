@@ -13,25 +13,29 @@
         'tips' => '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.1.9 1.8V16h5.2v-.3c0-.7.3-1.3.9-1.8A6 6 0 0 0 12 3Z" stroke-linejoin="round"/>',
         default => '<circle cx="12" cy="12" r="9"/>',
     };
+    $ikonHangat = in_array($jenis, ['syarat_tumbuh', 'masa_panen', 'hama', 'tips'], true);
+    $kelasIkon = $ikonHangat
+        ? 'bg-[#B45309]/10 text-[#B45309]'
+        : 'bg-[#14532D]/10 text-[#14532D]';
 @endphp
 
 @if (filled($isi) || ! $slot->isEmpty())
-    <section {{ $attributes->merge(['class' => 'rounded-2xl border border-green-200 bg-green-50/70 p-4 sm:p-5']) }}>
+    <section {{ $attributes->merge(['class' => 'rounded-2xl border border-[#DCE5DC] border-b-[3px] border-b-[#C25934] bg-white p-4 sm:p-5']) }}>
         <div class="flex items-center gap-2">
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-800">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full {{ $kelasIkon }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">{!! $ikon !!}</svg>
             </span>
-            <h2 class="text-base font-semibold text-green-900">{{ $judul }}</h2>
+            <h2 class="text-base font-semibold text-[#14532D]">{{ $judul }}</h2>
         </div>
 
         @if (! $slot->isEmpty())
-            <div class="mt-2.5 text-base leading-relaxed text-gray-800">{{ $slot }}</div>
+            <div class="mt-2.5 text-base leading-relaxed text-[#163020]">{{ $slot }}</div>
         @elseif ($rich)
-            <div class="mt-2.5 text-base leading-relaxed text-gray-800">
+            <div class="mt-2.5 text-base leading-relaxed text-[#163020]">
                 <x-rich-text :teks="$isi" />
             </div>
         @else
-            <p class="mt-2.5 text-base leading-relaxed text-gray-800">{!! nl2br(e($isi)) !!}</p>
+            <p class="mt-2.5 text-base leading-relaxed text-[#163020]">{!! nl2br(e($isi)) !!}</p>
         @endif
     </section>
 @endif
