@@ -24,15 +24,28 @@ class Plant extends Model
         'nama_tanaman',
         'slug',
         'nama_ilmiah',
+        'nama_lokal',
+        'nama_lain',
+        'sinonim',
         'kategori',
         'famili',
+        'kerajaan',
+        'divisi',
+        'kelas',
+        'ordo',
         'deskripsi',
         'ciri_ciri',
         'bagian_dimanfaatkan',
         'manfaat',
+        'syarat_tumbuh',
         'cara_tanam',
         'perawatan',
         'estimasi_panen',
+        'masa_panen',
+        'hama_penyakit',
+        'catatan_hama_penyakit',
+        'tips_budidaya',
+        'catatan',
         'status',
         'foto_url',
         'link_bibit',
@@ -42,12 +55,19 @@ class Plant extends Model
     {
         static::saving(function (Plant $plant) {
             // Slug selalu diturunkan dari nama_tanaman (kecuali sudah diisi manual saat import).
+            // Nama yang diedit setelah dibuat tidak mengubah slug.
             if (blank($plant->slug)) {
                 $plant->slug = static::uniqueSlug($plant->nama_tanaman, $plant->id);
             }
 
             if (blank($plant->status)) {
                 $plant->status = self::STATUS_BELUM;
+            }
+
+            // Normalisasi peringkat klasifikasi: trim, huruf pertama kapital, sisanya huruf kecil.
+            foreach (['kerajaan', 'divisi', 'kelas', 'ordo'] as $kolom) {
+                $nilai = trim((string) $plant->{$kolom});
+                $plant->{$kolom} = $nilai === '' ? null : ucfirst(mb_strtolower($nilai));
             }
         });
     }
@@ -146,6 +166,127 @@ class Plant extends Model
         $kata = Str::of((string) $this->nama_ilmiah)->trim()->explode(' ')->first();
 
         return blank($kata) ? null : ucfirst(mb_strtolower($kata));
+    }
+
+    /**
+     * Pecah teks multi-baris menjadi blok tampilan: paragraf atau daftar butir.
+     * Baris berawalan "- " menjadi butir; baris lain menjadi paragraf. Baris kosong diabaikan.
+     *
+     * @return list<array{jenis: 'paragraf'|'butir', isi: string|list<string>}>
+     */
+    public static function blokTeks(?string $teks): array
+    {
+        $blok = [];
+        $butir = [];
+
+        $tutupButir = function () use (&$blok, &$butir): void {
+            if ($butir !== []) {
+                $blok[] = ['jenis' => 'butir', 'isi' => $butir];
+                $butir = [];
+            }
+        };
+
+        foreach (preg_split('/\r\n|\r|\n/', (string) $teks) ?: [] as $baris) {
+            $baris = trim($baris);
+
+            if ($baris === '') {
+                continue;
+            }
+
+            if (str_starts_with($baris, '- ')) {
+                $butir[] = trim(substr($baris, 2));
+
+                continue;
+            }
+
+            $tutupButir();
+            $blok[] = ['jenis' => 'paragraf', 'isi' => $baris];
+        }
+
+        $tutupButir();
+
+        return $blok;
+    }
+
+    /**
+     * Daftar langkah (tips budidaya): satu baris satu langkah, nomor/butir di depan dibuang.
+     *
+     * @return list<string>
+     */
+    public static function daftarLangkah(?string $teks): array
+    {
+        $hasil = [];
+
+        foreach (preg_split('/\r\n|\r|\n/', (string) $teks) ?: [] as $baris) {
+            $baris = trim($baris);
+
+            if ($baris === '') {
+                continue;
+            }
+
+            $baris = preg_replace('/^-\s+/', '', $baris);
+            $baris = preg_replace('/^\d+[.)]\s+/', '', $baris);
+            $baris = trim((string) $baris);
+
+            if ($baris !== '') {
+                $hasil[] = $baris;
+            }
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * Data hama & penyakit: baris "nama | gejala | pengendalian" menjadi baris tabel;
+     * baris yang kolomnya bukan tiga menjadi paragraf.
+     *
+     * @return array{tabel: list<array{nama: string, gejala: string, pengendalian: string}>, paragraf: list<string>}
+     */
+    public static function hamaPenyakit(?string $teks): array
+    {
+        $tabel = [];
+        $paragraf = [];
+
+        foreach (preg_split('/\r\n|\r|\n/', (string) $teks) ?: [] as $baris) {
+            $baris = trim($baris);
+
+            if ($baris === '') {
+                continue;
+            }
+
+            $kolom = array_map('trim', explode('|', $baris));
+
+            if (count($kolom) === 3 && $kolom[0] !== '') {
+                $tabel[] = ['nama' => $kolom[0], 'gejala' => $kolom[1], 'pengendalian' => $kolom[2]];
+            } else {
+                $paragraf[] = $baris;
+            }
+        }
+
+        return ['tabel' => $tabel, 'paragraf' => $paragraf];
+    }
+
+    /**
+     * Jalur klasifikasi yang terisi: Kerajaan › Divisi › Kelas › Ordo › Famili › Genus › Spesies.
+     * Kosong kalau peringkat klasifikasi (kerajaan..famili) belum diisi semua/salah satu pun.
+     *
+     * @return list<string>
+     */
+    public function jalurKlasifikasi(): array
+    {
+        $peringkat = array_values(array_filter([
+            $this->kerajaan,
+            $this->divisi,
+            $this->kelas,
+            $this->ordo,
+            $this->famili,
+        ], fn ($nilai) => filled($nilai)));
+
+        if ($peringkat === []) {
+            return [];
+        }
+
+        return array_values(array_filter(array_merge($peringkat, [$this->genus, $this->nama_ilmiah]), fn ($nilai) => filled($nilai)));
     }
 
     /**

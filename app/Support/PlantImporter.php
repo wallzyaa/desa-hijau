@@ -30,21 +30,26 @@ class PlantImporter
      * kata_kunci_foto) diabaikan tanpa error.
      */
     private const KOLOM = [
-        'nama_tanaman', 'nama_ilmiah', 'kategori', 'famili', 'deskripsi', 'ciri_ciri',
-        'bagian_dimanfaatkan', 'manfaat', 'cara_tanam', 'perawatan',
-        'estimasi_panen', 'status', 'foto_url', 'link_bibit',
+        'nama_tanaman', 'nama_ilmiah', 'nama_lokal', 'nama_lain', 'sinonim',
+        'kategori', 'famili', 'kerajaan', 'divisi', 'kelas', 'ordo',
+        'deskripsi', 'ciri_ciri', 'bagian_dimanfaatkan', 'manfaat',
+        'syarat_tumbuh', 'cara_tanam', 'perawatan', 'estimasi_panen', 'masa_panen',
+        'hama_penyakit', 'catatan_hama_penyakit', 'tips_budidaya', 'catatan',
+        'status', 'foto_url', 'link_bibit',
     ];
 
     /**
-     * Impor CSV ke tabel plants. Data dengan nama/slug yang sudah ada dilewati
-     * (idempotent). Baris dengan kategori tidak dikenal dilaporkan sebagai
-     * tidak valid dan tidak diimpor.
+     * Impor CSV ke tabel plants.
      *
-     * @return array{ditambah: int, dilewati: int, tidak_valid: list<string>}
+     * Tanpa $update: data dengan nama/slug yang sudah ada dilewati (idempotent).
+     * Dengan $update: data yang sudah ada diperbarui kolomnya dari CSV (slug tetap).
+     * Baris dengan kategori tidak dikenal dilaporkan sebagai tidak valid dan tidak diimpor.
+     *
+     * @return array{ditambah: int, diperbarui: int, dilewati: int, tidak_valid: list<string>}
      *
      * @throws RuntimeException kalau file tidak ada, kosong, atau tanpa kolom nama_tanaman
      */
-    public function import(string $path): array
+    public function import(string $path, bool $update = false): array
     {
         if (! is_file($path)) {
             throw new RuntimeException("File CSV tidak ditemukan: {$path}");
@@ -74,6 +79,7 @@ class PlantImporter
         }
 
         $ditambah = 0;
+        $diperbarui = 0;
         $dilewati = 0;
         $tidakValid = [];
         $baris = 1;
@@ -88,7 +94,7 @@ class PlantImporter
             $data = [];
 
             foreach ($header as $i => $kolom) {
-                $data[$kolom] = isset($row[$i]) ? trim((string) $row[$i]) : null;
+                $data[$kolom] = isset($row[$i]) ? $this->bersihkanNilai((string) $row[$i]) : null;
             }
 
             $nama = $data['nama_tanaman'] ?? null;
@@ -108,28 +114,33 @@ class PlantImporter
             }
 
             $slugDasar = Str::slug($nama) ?: 'tanaman';
+            $ada = Plant::where('slug', $slugDasar)->orWhere('nama_tanaman', $nama)->first();
 
-            if (Plant::where('slug', $slugDasar)->orWhere('nama_tanaman', $nama)->exists()) {
-                $dilewati++;
+            if ($ada !== null) {
+                if (! $update) {
+                    $dilewati++;
+
+                    continue;
+                }
+
+                $atribut = $this->atributDariBaris($data, $nama, $kategori);
+
+                // Slug tidak diubah; foto yang sudah diunggah admin tidak ditimpa nilai kosong.
+                unset($atribut['slug']);
+
+                if (blank($atribut['foto_url'] ?? null)) {
+                    unset($atribut['foto_url']);
+                }
+
+                $ada->fill($atribut);
+                $ada->save();
+                $diperbarui++;
 
                 continue;
             }
 
-            $atribut = [
-                'nama_tanaman' => $nama,
-                'slug' => Plant::uniqueSlug($nama),
-                'kategori' => $kategori,
-                'status' => $this->normalisasiStatus($data['status'] ?? null),
-            ];
-
-            foreach (self::KOLOM as $kolom) {
-                if (in_array($kolom, ['nama_tanaman', 'kategori', 'status'], true)) {
-                    continue;
-                }
-
-                $nilai = $data[$kolom] ?? null;
-                $atribut[$kolom] = $nilai === null || $nilai === '' ? null : $nilai;
-            }
+            $atribut = $this->atributDariBaris($data, $nama, $kategori);
+            $atribut['slug'] = Plant::uniqueSlug($nama);
 
             Plant::create($atribut);
             $ditambah++;
@@ -139,9 +150,52 @@ class PlantImporter
 
         return [
             'ditambah' => $ditambah,
+            'diperbarui' => $diperbarui,
             'dilewati' => $dilewati,
             'tidak_valid' => $tidakValid,
         ];
+    }
+
+    /**
+     * Susun atribut model dari satu baris CSV.
+     *
+     * @param  array<string, string|null>  $data
+     * @return array<string, string|null>
+     */
+    private function atributDariBaris(array $data, string $nama, string $kategori): array
+    {
+        $atribut = [
+            'nama_tanaman' => $nama,
+            'kategori' => $kategori,
+            'status' => $this->normalisasiStatus($data['status'] ?? null),
+        ];
+
+        foreach (self::KOLOM as $kolom) {
+            if (in_array($kolom, ['nama_tanaman', 'kategori', 'status'], true)) {
+                continue;
+            }
+
+            if (! array_key_exists($kolom, $data)) {
+                continue;
+            }
+
+            $nilai = $data[$kolom];
+            $atribut[$kolom] = $nilai === null || $nilai === '' ? null : $nilai;
+        }
+
+        return $atribut;
+    }
+
+    /**
+     * Normalisasi nilai sel: buang BOM, seragamkan baris baru (LF), buang spasi/baris kosong di ujung.
+     * Baris baru di tengah teks (bidang multi-baris) dipertahankan.
+     */
+    private function bersihkanNilai(string $nilai): string
+    {
+        $nilai = preg_replace('/^\xEF\xBB\xBF/', '', $nilai);
+        $nilai = str_replace(["\r\n", "\r"], "\n", (string) $nilai);
+
+        return trim($nilai);
     }
 
     private function normalisasiKategori(?string $nilai): ?string

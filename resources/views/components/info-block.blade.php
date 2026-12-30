@@ -1,4 +1,4 @@
-@props(['judul', 'isi', 'jenis' => null])
+@props(['judul', 'isi' => null, 'jenis' => null, 'rich' => false])
 
 @php
     $ikon = match ($jenis) {
@@ -7,11 +7,15 @@
         'cara_tanam' => '<path d="M12 21v-8" stroke-linecap="round"/><path d="M12 13c0-4 3-7 8-8-1 5-4 8-8 8Z" stroke-linejoin="round"/><path d="M12 15c0-3-2-6-6-7 0 4 2 7 6 7Z" stroke-linejoin="round"/>',
         'perawatan' => '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z" stroke-linejoin="round"/>',
         'ciri_ciri' => '<path d="M4 7h16M4 12h16M4 17h10" stroke-linecap="round"/>',
+        'syarat_tumbuh' => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"/>',
+        'masa_panen' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18" stroke-linecap="round"/>',
+        'hama' => '<circle cx="12" cy="13" r="5"/><path d="M12 8V5M9 6l1.5 2M15 6l-1.5 2M7 13H4M20 13h-3M7.5 17 5 19M16.5 17 19 19M7.5 9 5 7M16.5 9 19 7" stroke-linecap="round"/>',
+        'tips' => '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.1.9 1.8V16h5.2v-.3c0-.7.3-1.3.9-1.8A6 6 0 0 0 12 3Z" stroke-linejoin="round"/>',
         default => '<circle cx="12" cy="12" r="9"/>',
     };
 @endphp
 
-@if (filled($isi))
+@if (filled($isi) || ! $slot->isEmpty())
     <section {{ $attributes->merge(['class' => 'rounded-2xl border border-green-200 bg-green-50/70 p-4 sm:p-5']) }}>
         <div class="flex items-center gap-2">
             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-800">
@@ -19,6 +23,15 @@
             </span>
             <h2 class="text-base font-semibold text-green-900">{{ $judul }}</h2>
         </div>
-        <p class="mt-2.5 text-base leading-relaxed text-gray-800">{!! nl2br(e($isi)) !!}</p>
+
+        @if (! $slot->isEmpty())
+            <div class="mt-2.5 text-base leading-relaxed text-gray-800">{{ $slot }}</div>
+        @elseif ($rich)
+            <div class="mt-2.5 text-base leading-relaxed text-gray-800">
+                <x-rich-text :teks="$isi" />
+            </div>
+        @else
+            <p class="mt-2.5 text-base leading-relaxed text-gray-800">{!! nl2br(e($isi)) !!}</p>
+        @endif
     </section>
 @endif

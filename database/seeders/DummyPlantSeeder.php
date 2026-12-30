@@ -9,10 +9,11 @@ use Illuminate\Database\Seeder;
 class DummyPlantSeeder extends Seeder
 {
     /**
-     * Data CONTOH dari divisi acara — hasil AI, BELUM diverifikasi, HANYA
-     * untuk pengembangan lokal (bukan data resmi). Sumber:
-     * database/seeders/data/dummy-plants.csv (27 tanaman), ditambah 2 baris
-     * "[DUMMY]" untuk kategori Buah dan Lainnya agar semua kategori bisa diuji.
+     * Data lokal 11 tanaman Desa Hijau Sukajaya (data final tim):
+     * database/seeders/data/tanaman-desa-hijau.csv.
+     *
+     * Seeder ini HANYA untuk pengembangan lokal. Di produksi data diisi lewat
+     * panel admin (/admin) atau `php artisan plants:import`.
      *
      * Idempotent: kunci slug/nama, aman dijalankan berulang.
      */
@@ -20,37 +21,20 @@ class DummyPlantSeeder extends Seeder
     {
         $importer = app(PlantImporter::class);
 
-        // Hapus dummy lama dari versi sebelumnya kalau masih ada.
-        Plant::whereIn('slug', ['dummy-bayam-hijau', 'dummy-mawar-merah'])->delete();
+        // Bersihkan sisa data dummy lama (CSV contoh divisi acara) kalau masih ada di DB lokal.
+        Plant::whereIn('slug', [
+            'cabai-keriting', 'cabai-rawit', 'terong-ungu', 'tomat', 'kangkung', 'bayam-hijau',
+            'sawi-hijau-caisim', 'pakcoy', 'kacang-panjang', 'mentimun', 'bunga-matahari', 'zinnia',
+            'marigold', 'cosmos', 'vinca-tapak-dara', 'celosia-jengger-ayam', 'sutra-bombay-portulaca',
+            'jahe', 'kunyit', 'kencur', 'lidah-buaya', 'serai-dapur', 'lengkuas', 'kumis-kucing',
+            'pandan-wangi', 'daun-sirih', 'sambiloto', 'dummy-buah-contoh', 'dummy-tanaman-lainnya',
+        ])->delete();
 
-        $importer->import(database_path('seeders/data/dummy-plants.csv'));
+        $importer->import(database_path('seeders/data/tanaman-desa-hijau.csv'));
 
-        $tambahan = [
-            [
-                'nama_tanaman' => '[DUMMY] Buah Contoh',
-                'slug' => 'dummy-buah-contoh',
-                'nama_ilmiah' => '[DUMMY] Buah contoh',
-                'kategori' => 'Buah',
-                'deskripsi' => 'Data dummy untuk uji tampilan kategori Buah. Bukan data tanaman asli.',
-                'status' => Plant::STATUS_BELUM,
-            ],
-            [
-                'nama_tanaman' => '[DUMMY] Tanaman Lainnya',
-                'slug' => 'dummy-tanaman-lainnya',
-                'nama_ilmiah' => '[DUMMY] Tanaman lainnya',
-                'kategori' => 'Lainnya',
-                'deskripsi' => 'Data dummy untuk uji tampilan kategori Lainnya. Bukan data tanaman asli.',
-                'status' => Plant::STATUS_BELUM,
-            ],
-        ];
-
-        foreach ($tambahan as $data) {
-            Plant::updateOrCreate(['slug' => $data['slug']], $data);
-        }
-
-        // Tandai 4 tanaman sebagai sudah ditanam supaya beranda & filter teruji
-        // dengan data yang realistis.
-        Plant::whereIn('nama_tanaman', ['Cabai Rawit', 'Bayam Hijau', 'Bunga Matahari', 'Jahe'])
+        // Hanya untuk uji lokal: tandai beberapa tanaman "Sudah ditanam" supaya beranda
+        // (tanaman unggulan) dan filter status bisa diuji. Bukan bagian dari data CSV.
+        Plant::whereIn('nama_tanaman', ['Terong Ungu', 'Tomat', 'Cabai Rawit', 'Jahe Emprit'])
             ->update(['status' => Plant::STATUS_SUDAH]);
     }
 }
