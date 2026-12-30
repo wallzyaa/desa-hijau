@@ -62,11 +62,12 @@
 
             <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
                 @foreach ($program['kegiatan'] as $kegiatan)
+                    @php($barisProgram = $programFoto->get($kegiatan['kunci'] ?? ''))
                     <x-program-card
                         :ikon="$kegiatan['ikon'] ?? null"
-                        :judul="$kegiatan['judul'] ?? ''"
-                        :deskripsi="$kegiatan['deskripsi'] ?? null"
-                        :foto="$programFoto->get($kegiatan['kunci'] ?? '')?->foto_src" />
+                        :judul="$barisProgram?->judul_tampil ?? ($kegiatan['judul'] ?? '')"
+                        :deskripsi="$barisProgram?->deskripsi_tampil ?? ($kegiatan['deskripsi'] ?? null)"
+                        :foto="$barisProgram?->foto_src" />
                 @endforeach
             </div>
         </x-container>

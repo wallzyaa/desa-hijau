@@ -210,9 +210,7 @@ Teks bagian **"Program Desa Hijau"** di beranda diatur di `config/desa_hijau.php
 - `program.pengantar` — kalimat pengantar di bawah judul.
 - `program.kegiatan` — daftar kegiatan; tiap item berisi `kunci` (dipakai untuk mencocokkan foto), `ikon` (`tunas`, `tetesan`, `daur_ulang`), `judul`, dan `deskripsi`.
 
-**Foto tiap kegiatan diatur admin** lewat menu **Foto Program** di panel (`/admin/program-fotos`): pilih kegiatan → unggah/ganti foto (disimpan di `storage/app/public/program`, diperkecil maks 1200 px, JPEG kualitas 80). Baris untuk setiap `kunci` di config dibuat otomatis saat halaman admin dibuka. Kartu menampilkan foto di atas (rasio 4:3) lalu judul + deskripsi; kalau foto kosong/dihapus, kartu kembali memakai ikon. Teks judul & deskripsi tetap di config.
-
-Kosongkan `program.kegiatan` (`[]`) untuk menyembunyikan seluruh bagian dari beranda. Tampilan kartu ada di `resources/views/components/program-card.blade.php`.
+**Foto, judul, dan deskripsi tiap kegiatan diatur admin** lewat menu **Foto Program** di panel (`/admin/program-fotos`): pilih kegiatan → ubah judul/deskripsi (kosongkan untuk memakai teks dari config) dan unggah/ganti foto (disimpan di `storage/app/public/program`, diperkecil maks 1200 px, JPEG kualitas 80). Baris untuk setiap `kunci` di config dibuat otomatis saat halaman admin dibuka. Kartu menampilkan foto di atas (rasio 4:3) lalu judul + deskripsi; kalau foto kosong/dihapus, kartu kembali memakai ikon. Judul/deskripsi yang tersimpan di tabel `program_fotos` dipakai lebih dulu; kalau kosong, tampilan memakai `program.kegiatan` dari config. Aksen warna panel admin memakai hijau situs (`#166534`). Kosongkan `program.kegiatan` (`[]`) untuk menyembunyikan seluruh bagian dari beranda. Tampilan kartu ada di `resources/views/components/program-card.blade.php`.
 
 ## Catatan foto
 

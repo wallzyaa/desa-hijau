@@ -23,6 +23,11 @@ class ProgramFotosTable
                     ->label('Kegiatan')
                     ->formatStateUsing(fn (string $state): string => ProgramFoto::judulUntuk($state))
                     ->searchable(),
+                TextColumn::make('judul')
+                    ->label('Judul kartu')
+                    ->formatStateUsing(fn (?string $state, ProgramFoto $record): string => $record->judul_tampil)
+                    ->limit(40)
+                    ->placeholder('—'),
                 TextColumn::make('updated_at')
                     ->label('Diperbarui')
                     ->dateTime('d M Y H:i')
