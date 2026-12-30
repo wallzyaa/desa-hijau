@@ -82,7 +82,7 @@ class PlantCatalogTest extends TestCase
             ->assertSee('Rimpang')
             ->assertSee('8-10 bulan')
             ->assertSee('Belum ditanam')
-            ->assertSee('Beli bibit');
+            ->assertDontSee('Beli bibit');
     }
 
     public function test_detail_tanaman_mengembalikan_404_untuk_slug_yang_tidak_ada(): void

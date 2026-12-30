@@ -61,7 +61,6 @@ class DetailLayoutTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder([
                 'Klasifikasi ilmiah',
-                'Beli bibit',
                 'Deskripsi',
                 'Manfaat',
                 'Cara tanam',
@@ -71,7 +70,8 @@ class DetailLayoutTest extends TestCase
                 'Estimasi panen',
                 'Tanaman sekeluarga',
                 'Lihat semua tanaman',
-            ]);
+            ])
+            ->assertDontSee('Beli bibit');
     }
 
     public function test_tombol_kembali_ke_halaman_sebelumnya_di_situs(): void

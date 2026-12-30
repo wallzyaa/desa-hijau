@@ -82,17 +82,6 @@
                 @if ($famili !== '')
                     <x-classification :plant="$plant" class="mt-4" />
                 @endif
-
-                @if ($plant->link_bibit)
-                    <div class="mt-5">
-                        <x-button :href="$plant->link_bibit" target="_blank" rel="noopener noreferrer">
-                            Beli bibit
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ml-1.5 h-4 w-4" aria-hidden="true">
-                                <path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
-                        </x-button>
-                    </div>
-                @endif
             </div>
         </div>
     </x-container>

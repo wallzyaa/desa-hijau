@@ -186,7 +186,7 @@ class PlantBrowseTest extends TestCase
             ->assertDontSee('Beli bibit');
     }
 
-    public function test_detail_menampilkan_tombol_beli_bibit_dan_urutan_blok(): void
+    public function test_detail_tidak_menampilkan_tombol_beli_bibit_dan_urutan_blok_benar(): void
     {
         $denganBibit = Plant::create([
             'nama_tanaman' => 'Tanaman Berbibit',
@@ -196,8 +196,13 @@ class PlantBrowseTest extends TestCase
 
         $this->get('/tanaman/'.$denganBibit->slug)
             ->assertOk()
-            ->assertSee('Beli bibit')
-            ->assertSee('https://shopee.co.id/search?keyword=bibit%20jahe%20rimpang', false);
+            ->assertDontSee('Beli bibit')
+            ->assertDontSee('https://shopee.co.id/search?keyword=bibit%20jahe%20rimpang', false);
+
+        $this->get('/tanaman')
+            ->assertOk()
+            ->assertDontSee('Beli bibit')
+            ->assertDontSee('https://shopee.co.id/search?keyword=bibit%20jahe%20rimpang', false);
 
         // Urutan blok info pada data lengkap (Terong Ungu).
         $this->get('/tanaman/terong-ungu')
