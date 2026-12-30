@@ -134,15 +134,35 @@ class PlantBrowseTest extends TestCase
             ->assertDontSee('Jahe');
     }
 
-    public function test_kartu_tanaman_menggelap_di_area_teks_saat_hover_tanpa_mengubah_foto(): void
+    public function test_kartu_tanaman_pakai_bayangan_hitam_saat_hover_tanpa_efek_hijau(): void
     {
         $this->get('/tanaman')
             ->assertOk()
-            ->assertSee('group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:border-green-200 hover:shadow-md', false)
-            ->assertSee('transition-colors duration-200 group-hover:bg-green-50', false)
-            // Foto tidak diberi efek hover.
+            ->assertSee('overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-shadow duration-200 hover:shadow-[0_12px_28px_rgba(0,0,0,0.25)]', false)
+            // Efek hijau saat hover dihapus.
+            ->assertDontSee('hover:border-green-200', false)
+            ->assertDontSee('hover:shadow-md', false)
+            ->assertDontSee('group-hover:bg-green-50', false)
             ->assertDontSee('group-hover:brightness', false)
             ->assertDontSee('group-hover:opacity', false);
+    }
+
+    public function test_navbar_ada_ikon_masuk_admin_di_beranda_katalog_dan_detail(): void
+    {
+        $plant = Plant::firstOrFail();
+
+        foreach (['/', '/tanaman', '/tanaman/'.$plant->slug] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('aria-label="Masuk admin"', false)
+                ->assertSee('title="Masuk admin"', false)
+                ->assertSee('href="'.url('/admin').'"', false);
+        }
+
+        // Ikon masuk berada setelah tombol Katalog di navbar.
+        $this->get('/')
+            ->assertOk()
+            ->assertSeeInOrder(['Beranda', 'Katalog', 'Masuk admin']);
     }
 
     public function test_detail_menyembunyikan_blok_yang_kosong(): void
