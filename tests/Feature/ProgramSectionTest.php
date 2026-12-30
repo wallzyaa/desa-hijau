@@ -13,7 +13,7 @@ class ProgramSectionTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Program Desa Hijau')
+            ->assertSee('Program Kerja Desa Hijau')
             ->assertSee('Penghijauan dan pengelolaan lingkungan melalui penanaman tanaman, pemanfaatan sampah organik, dan pengolahan sampah anorganik.')
             ->assertSeeInOrder(['Penanaman tanaman', 'Biopori', 'Pemilahan sampah'])
             ->assertSee('Menanam sayuran, bunga, dan tanaman obat keluarga (TOGA) di lingkungan desa. Informasi tiap tanaman bisa dibaca di katalog ini.')
@@ -27,7 +27,7 @@ class ProgramSectionTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder([
                 'Kenali tanaman di sekitar desa kita',
-                'Program Desa Hijau',
+                'Program Kerja Desa Hijau',
                 'Jelajahi kategori',
                 'Tanaman unggulan',
             ]);
@@ -50,7 +50,7 @@ class ProgramSectionTest extends TestCase
             ->assertSee('Pengantar uji dari config.')
             ->assertSeeInOrder(['Kegiatan Uji Pertama', 'Kegiatan Uji Kedua'])
             ->assertDontSee('Biopori')
-            ->assertDontSee('Program Desa Hijau');
+            ->assertDontSee('Program Kerja Desa Hijau');
     }
 
     public function test_tautan_kartu_pertama_mengarah_ke_katalog(): void
@@ -65,7 +65,7 @@ class ProgramSectionTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertDontSee('Program Desa Hijau')
+            ->assertDontSee('Program Kerja Desa Hijau')
             ->assertDontSee('Penghijauan dan pengelolaan lingkungan')
             ->assertDontSee('Biopori')
             ->assertSee('Jelajahi kategori');

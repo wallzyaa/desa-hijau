@@ -54,7 +54,7 @@
         @php($programFoto = \App\Models\ProgramFoto::untukProgram())
 
         <x-container class="pt-8">
-            <h2 class="text-xl font-bold text-green-900">{{ $program['judul'] ?? 'Program Desa Hijau' }}</h2>
+            <h2 class="text-xl font-bold text-green-900">{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}</h2>
 
             @if (filled($program['pengantar'] ?? null))
                 <p class="mt-1 text-sm text-gray-600">{{ $program['pengantar'] }}</p>
