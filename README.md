@@ -13,9 +13,9 @@ Admin mengelola data lewat panel Filament (`/admin`).
 
 ## Status fitur
 
-- [x] Fase 1 — migration & model `Plant`, seeder (contoh Jahe + 2 data `[DUMMY]`), perintah `plants:import`, halaman daftar `/tanaman` dan detail `/tanaman/{slug}`, test route
+- [x] Fase 1 — migration & model `Plant`, seeder (data lokal 11 tanaman), perintah `plants:import`, halaman daftar `/tanaman` dan detail `/tanaman/{slug}`, test route
 - [x] Fase 2 — admin Filament: login, CRUD tanaman, upload foto, ubah status, dashboard jumlah tanaman per kategori, seeder lokal vs produksi, template CSV
-- [x] Fase 3 — pencarian nama (`?q=`), filter kategori (`?kategori=`), muat lebih banyak (`?batas=`), beranda final (carousel slide hero dari admin, 4 tanaman unggulan), navbar pil mengambang, badge kategori pastel & status bergaris, footer dengan rentang tahun & kredit dari env, kontak dari config, halaman tentang & kontak `/tentang`, kategori Sayuran/Buah/Bunga/Tanaman Obat/Lainnya, importer CSV format divisi acara, data dummy lokal dari CSV acara
+- [x] Fase 3 — pencarian nama (`?q=`), filter kategori (`?kategori=`), muat lebih banyak (`?batas=`), beranda final (carousel slide hero dari admin, 4 tanaman unggulan), navbar pil mengambang, badge kategori pastel & status bergaris, footer dengan rentang tahun & kredit dari env, kontak dari config, halaman tentang & kontak `/tentang`, kategori Sayuran/Buah/Bunga/Tanaman Obat/Lainnya, importer CSV, data lokal dari data final tim (11 tanaman)
 - [x] Fase 4 — QR code per tanaman (isi = `APP_URL` + `/tanaman/{slug}`), unduh PNG/SVG per tanaman, halaman cetak semua QR, unduh semua QR (ZIP berisi PNG + SVG + daftar URL), akses khusus admin
 
 ## Setup lokal
@@ -60,9 +60,9 @@ Catatan: di Git Bash pada Windows, perintah `composer` bawaan Laragon bisa gagal
 
 Kategori yang dipakai: **Sayuran, Buah, Bunga, Tanaman Obat, Lainnya** (konstanta `Plant::KATEGORI`).
 
-Data tanaman di lokal diambil dari **CSV contoh divisi acara** (`database/seeders/data/dummy-plants.csv`, 27 tanaman, hasil AI dan **belum diverifikasi** — hanya untuk pengembangan lokal, bukan data resmi). Kolom `famili` yang ditambahkan di CSV contoh juga bagian dari data contoh yang belum diverifikasi; **data asli wajib diverifikasi (nama ilmiah & famili) sebelum tayang.** `DummyPlantSeeder` mengimpor CSV itu lewat service `PlantImporter`, menambah 2 baris `[DUMMY]` (kategori Buah dan Lainnya) agar semua kategori bisa diuji, dan menandai 4 tanaman (Cabai Rawit, Bayam Hijau, Bunga Matahari, Jahe) sebagai "Sudah ditanam". Total 29 tanaman di lokal; seeder idempoten.
+Data tanaman di lokal diambil dari **data final tim** `database/seeders/data/tanaman-desa-hijau.csv` (11 tanaman, UTF-8 dengan BOM): 6 Sayuran (Terong Ungu, Tomat, Cabai Merah Keriting, Cabai Rawit, Kubis, Seledri), 4 Tanaman Obat (Kencur, Jahe Emprit, Salam, Kumis Kucing), 1 Bunga (Bugenvil). Kategori **Buah** dan **Lainnya** belum ada datanya di CSV ini. `DummyPlantSeeder` mengimpor CSV itu lewat service `PlantImporter`, membersihkan sisa data dummy lama (CSV contoh divisi acara) bila ada, lalu **khusus data uji lokal** menandai Terong Ungu, Tomat, Cabai Rawit, dan Jahe Emprit sebagai "Sudah ditanam" agar beranda bisa diuji. Seeder idempoten.
 
-Template CSV siap isi ada di `docs/template-tanaman.csv` (header format divisi acara + 1 baris contoh Jahe), termasuk kolom `famili` (alias yang diterima importer: `family`, `famili_botani`).
+Template CSV siap isi ada di `docs/template-tanaman.csv` (semua kolom + 1 baris contoh Jahe).
 
 ### Seeder: lokal vs produksi
 
