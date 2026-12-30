@@ -228,10 +228,14 @@ class PagePolishTest extends TestCase
             ->assertSee('grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4', false);
     }
 
-    public function test_footer_dua_kolom_di_desktop(): void
+    public function test_footer_tiga_kolom_ringkas_di_desktop(): void
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('grid gap-6 sm:grid-cols-2 sm:gap-8', false);
+            ->assertSee('bg-[#112A1E]', false)
+            ->assertSee('grid grid-cols-1 gap-8 md:grid-cols-3', false)
+            ->assertSee('https://sukajaya.id', false)
+            ->assertSee('Website resmi Desa Sukajaya')
+            ->assertSee('Lokasi desa');
     }
 }
