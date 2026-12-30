@@ -9,11 +9,11 @@
 @endphp
 
 @if (filled($nilai))
-    <div {{ $attributes->merge(['class' => 'rounded-2xl border border-green-200 bg-green-50/70 p-4']) }}>
-        <div class="flex items-center gap-1.5 text-green-800">
+    <div {{ $attributes->merge(['class' => 'rounded-2xl border border-[#DCE5DC] bg-white p-4']) }}>
+        <div class="flex items-center gap-1.5 text-[#B45309]">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4 shrink-0" aria-hidden="true">{!! $ikon !!}</svg>
-            <p class="text-xs font-medium leading-tight">{{ $label }}</p>
+            <p class="text-xs font-medium leading-tight text-[#526358]">{{ $label }}</p>
         </div>
-        <p class="mt-2 text-base font-semibold leading-snug text-gray-900">{!! nl2br(e($nilai)) !!}</p>
+        <p class="mt-2 text-base font-semibold leading-snug text-[#163020]">{!! nl2br(e($nilai)) !!}</p>
     </div>
 @endif

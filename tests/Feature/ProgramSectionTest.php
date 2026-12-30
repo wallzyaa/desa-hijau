@@ -77,6 +77,6 @@ class ProgramSectionTest extends TestCase
             ->assertOk()
             ->assertSee('grid grid-cols-1 gap-3 md:grid-cols-3', false)
             ->assertSee('md:flex-col', false)
-            ->assertSee('rounded-2xl border border-green-200 bg-green-50/70', false);
+            ->assertSee('rounded-2xl border border-[#DCE5DC] bg-white', false);
     }
 }

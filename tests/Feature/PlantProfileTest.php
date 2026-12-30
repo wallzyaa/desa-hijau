@@ -202,7 +202,7 @@ class PlantProfileTest extends TestCase
             ->assertSee('Hama atau penyakit')
             ->assertSee('Gejala')
             ->assertSee('Pengendalian')
-            ->assertSee('hidden overflow-hidden rounded-xl border border-green-200 bg-white/60 md:block', false)
+            ->assertSee('hidden overflow-hidden rounded-xl border border-[#DCE5DC] bg-white md:block', false)
             ->assertSee('space-y-2 md:hidden', false)
             ->assertSee('Kutu daun')
             ->assertSee('Daun mengerut')

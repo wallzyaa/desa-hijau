@@ -10,30 +10,30 @@
 @endphp
 
 @if (filled($foto))
-    <article {{ $attributes->merge(['class' => 'flex h-full flex-col overflow-hidden rounded-2xl border border-green-200 bg-green-50/70']) }}>
+    <article {{ $attributes->merge(['class' => 'flex h-full flex-col overflow-hidden rounded-2xl border border-[#DCE5DC] bg-white']) }}>
         <div class="aspect-[4/3] w-full overflow-hidden bg-green-100">
             <img src="{{ $foto }}" alt="Foto {{ $judul }}" loading="lazy" class="h-full w-full object-cover">
         </div>
 
         <div class="flex flex-1 flex-col p-4 sm:p-5">
-            <h3 class="text-base font-bold leading-snug text-green-900">{{ $judul }}</h3>
+            <h3 class="text-base font-bold leading-snug text-[#14532D]">{{ $judul }}</h3>
 
             @if (filled($deskripsi))
-                <p class="mt-1.5 text-sm leading-relaxed text-gray-700">{{ $deskripsi }}</p>
+                <p class="mt-1.5 text-sm leading-relaxed text-[#526358]">{{ $deskripsi }}</p>
             @endif
         </div>
     </article>
 @else
-    <article {{ $attributes->merge(['class' => 'flex h-full gap-3 rounded-2xl border border-green-200 bg-green-50/70 p-4 sm:p-5 md:flex-col']) }}>
+    <article {{ $attributes->merge(['class' => 'flex h-full gap-3 rounded-2xl border border-[#DCE5DC] bg-white p-4 sm:p-5 md:flex-col']) }}>
         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-800">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true">{!! $path !!}</svg>
         </span>
 
         <div class="flex min-w-0 flex-1 flex-col">
-            <h3 class="text-base font-bold leading-snug text-green-900">{{ $judul }}</h3>
+            <h3 class="text-base font-bold leading-snug text-[#14532D]">{{ $judul }}</h3>
 
             @if (filled($deskripsi))
-                <p class="mt-1.5 text-sm leading-relaxed text-gray-700">{{ $deskripsi }}</p>
+                <p class="mt-1.5 text-sm leading-relaxed text-[#526358]">{{ $deskripsi }}</p>
             @endif
         </div>
     </article>
