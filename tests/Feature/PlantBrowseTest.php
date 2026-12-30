@@ -331,7 +331,7 @@ class PlantBrowseTest extends TestCase
     public function test_footer_ringkas_tanpa_tumpukan_kontak_dan_medsos(): void
     {
         config([
-            'desa_hijau.alamat' => 'Desa Sukajaya, Karawang',
+            'desa_hijau.alamat' => 'Kec. Sukatani, Kab. Purwakarta',
             'desa_hijau.email' => 'halo@desahijau.test',
             'desa_hijau.telepon' => '08123456789',
             'desa_hijau.instagram' => 'desahijau',
@@ -340,7 +340,8 @@ class PlantBrowseTest extends TestCase
         // Footer di beranda hanya menampilkan lokasi desa secara ringkas.
         $this->get('/')
             ->assertOk()
-            ->assertSee('Desa Sukajaya, Karawang')
+            ->assertSee('Kec. Sukatani, Kab. Purwakarta')
+            ->assertDontSee('Karawang')
             ->assertDontSee('halo@desahijau.test')
             ->assertDontSee('https://wa.me/628123456789', false)
             ->assertDontSee('https://instagram.com/desahijau', false);

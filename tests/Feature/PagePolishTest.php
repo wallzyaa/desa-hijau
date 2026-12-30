@@ -228,14 +228,16 @@ class PagePolishTest extends TestCase
             ->assertSee('grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4', false);
     }
 
-    public function test_footer_tiga_kolom_ringkas_di_desktop(): void
+    public function test_footer_empat_kolom_sukatani_purwakarta_di_desktop(): void
     {
         $this->get('/')
             ->assertOk()
             ->assertSee('bg-[#112A1E]', false)
-            ->assertSee('grid grid-cols-1 gap-8 md:grid-cols-3', false)
+            ->assertSee('grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4', false)
+            ->assertSee('Kec. Sukatani, Kab. Purwakarta')
+            ->assertDontSee('Karawang')
             ->assertSee('https://sukajaya.id', false)
-            ->assertSee('Website resmi Desa Sukajaya')
-            ->assertSee('Lokasi desa');
+            ->assertSee('Website resmi dan informasi pelayanan Desa Sukajaya.')
+            ->assertSee('border-t border-white/15 pt-6 text-center', false);
     }
 }
