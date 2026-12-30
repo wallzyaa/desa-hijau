@@ -9,7 +9,8 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the application's database.
      *
-     * Data dummy (CSV contoh dari acara) HANYA diisi di environment local.
+     * Data tanaman lokal (11 tanaman, database/seeders/data/tanaman-desa-hijau.csv)
+     * HANYA diisi di environment local.
      * Di produksi jangan jalankan db:seed; data asli diisi lewat panel admin
      * (/admin) atau `php artisan plants:import`.
      */
