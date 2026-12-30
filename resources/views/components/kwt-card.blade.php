@@ -6,11 +6,11 @@
     $mapsHref = $lokasi->maps_href;
 @endphp
 
-<article {{ $attributes->merge(['class' => 'flex flex-col overflow-hidden rounded-2xl border border-[#DCE5DC] bg-white shadow-sm md:grid md:grid-cols-12 md:items-center md:overflow-visible md:rounded-none md:border-0 md:bg-transparent md:shadow-none']) }}>
+<article {{ $attributes->merge(['class' => 'relative flex flex-col overflow-visible md:grid md:grid-cols-12 md:items-center']) }}>
     <div @class([
-        'aspect-[16/10] w-full overflow-hidden bg-[#F7F8F4] md:col-span-7 md:rounded-2xl md:border md:border-[#DCE5DC] md:shadow-md md:shadow-black/10',
-        'md:order-2 md:col-start-6' => $terbalik,
-        'md:order-1 md:col-start-1' => ! $terbalik,
+        'aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#DCE5DC] bg-[#F7F8F4] shadow-md shadow-black/10 md:col-span-7',
+        'md:order-2' => $terbalik,
+        'md:order-1' => ! $terbalik,
     ])>
         <img src="{{ $lokasi->foto_src }}"
              alt="Foto {{ $lokasi->nama }}"
@@ -20,9 +20,9 @@
     </div>
 
     <div @class([
-        'relative z-10 flex flex-col justify-center bg-white p-5 sm:p-6 md:col-span-6 md:rounded-2xl md:border md:border-[#DCE5DC] md:border-b-[3px] md:border-b-[#C25934] md:p-8 md:shadow-lg md:shadow-black/10',
-        'md:order-1 md:col-start-1 md:row-start-1 md:-mr-12' => $terbalik,
-        'md:order-2 md:col-start-7 md:row-start-1 md:-ml-12' => ! $terbalik,
+        'relative z-10 -mt-8 mx-3 flex flex-col justify-center rounded-2xl border border-[#DCE5DC] border-b-[3px] border-b-[#C25934] bg-white p-5 shadow-lg shadow-black/10 sm:p-6 md:col-span-5 md:mx-0 md:mt-0 md:p-8',
+        'md:order-1 md:-mr-10' => $terbalik,
+        'md:order-2 md:-ml-10' => ! $terbalik,
     ])>
         @if (filled($lokasi->lokasi_label))
             <p class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#B45309]">

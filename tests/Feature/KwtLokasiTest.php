@@ -135,6 +135,12 @@ class KwtLokasiTest extends TestCase
             ->assertSee('https://maps.google.com/?q=kwt-melati', false)
             ->assertSee('rel="noopener noreferrer"', false)
             ->assertSee('Lihat di Google Maps')
+            ->assertSee('md:grid-cols-12 md:items-center', false)
+            ->assertSee('md:col-span-7', false)
+            ->assertSee('md:col-span-5', false)
+            ->assertSee('md:-ml-10', false)
+            ->assertSee('md:-mr-10', false)
+            ->assertSee('-mt-8 mx-3', false)
             ->assertDontSee('KWT Nonaktif');
     }
 

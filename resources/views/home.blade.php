@@ -49,7 +49,7 @@
     @endif
 
     @if (($kwtLokasis ?? collect())->isNotEmpty())
-        <section class="py-10 sm:py-12" aria-label="Lahan KWT">
+        <section class="overflow-x-clip py-10 sm:py-12" aria-label="Lahan KWT">
             <x-container>
                 <div class="mb-6 sm:mb-8">
                     <h2 class="text-xl font-bold text-[#14532D] sm:text-2xl">Lahan KWT</h2>
