@@ -7,6 +7,7 @@ use App\Filament\Resources\KwtLokasis\Pages\EditKwtLokasi;
 use App\Models\KwtLokasi;
 use App\Models\User;
 use Database\Seeders\KwtLokasiSeeder;
+use Filament\Auth\Pages\Login;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -47,6 +48,30 @@ class KwtLokasiTest extends TestCase
             ->get('/admin/kwt-lokasis')
             ->assertOk()
             ->assertSee('Lahan KWT');
+    }
+
+    public function test_admin_yang_sudah_login_bisa_pindah_ke_lahan_kwt_tanpa_login_ulang(): void
+    {
+        $this->seed(KwtLokasiSeeder::class);
+        $admin = User::factory()->create([
+            'is_admin' => true,
+            'password' => 'rahasia123',
+        ]);
+
+        Livewire::test(Login::class)
+            ->fillForm([
+                'email' => $admin->email,
+                'password' => 'rahasia123',
+            ])
+            ->call('authenticate')
+            ->assertHasNoFormErrors();
+
+        $kwt = KwtLokasi::firstOrFail();
+
+        $this->get('/admin')->assertOk();
+        $this->get('/admin/kwt-lokasis')->assertOk()->assertSee('Lahan KWT');
+        $this->get('/admin/kwt-lokasis/create')->assertOk();
+        $this->get('/admin/kwt-lokasis/'.$kwt->getRouteKey().'/edit')->assertOk();
     }
 
     public function test_admin_bisa_tambah_ubah_upload_foto_dan_hapus_kwt(): void

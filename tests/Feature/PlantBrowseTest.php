@@ -308,7 +308,9 @@ class PlantBrowseTest extends TestCase
     {
         $tahun = date('Y');
 
-        // Default: tahun mulai = tahun sekarang -> satu angka, tanpa kredit.
+        // Tahun mulai = tahun sekarang -> satu angka, tanpa kredit.
+        config(['desa_hijau.tahun_mulai' => (int) $tahun]);
+
         $this->get('/')
             ->assertOk()
             ->assertSee('© '.$tahun.' Desa Hijau Sukajaya.', false)
