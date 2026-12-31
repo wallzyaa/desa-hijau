@@ -34,7 +34,7 @@ class PlantCatalogTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('Desa Hijau Sukajaya')
-            ->assertSee('Jelajahi kategori')
+            ->assertDontSee('Jelajahi kategori')
             ->assertSee('Tanaman unggulan')
             ->assertSee('Belum ada tanaman untuk ditampilkan.')
             ->assertSee('Lihat katalog tanaman');

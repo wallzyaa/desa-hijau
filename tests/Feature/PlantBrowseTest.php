@@ -68,11 +68,8 @@ class PlantBrowseTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('Sayuran')
-            ->assertSee('Buah')
-            ->assertSee('Bunga')
-            ->assertSee('Tanaman Obat')
-            ->assertSee('Lainnya');
+            ->assertDontSee('Jelajahi kategori')
+            ->assertDontSee('/tanaman?kategori=', false);
     }
 
     public function test_kategori_tanpa_data_menampilkan_pesan_tidak_ditemukan(): void

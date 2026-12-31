@@ -94,11 +94,8 @@
         </section>
     @endif
 
-    <x-container class="py-6">
-        <h2 class="text-xl font-bold text-green-900">Jelajahi kategori</h2>
-        <x-category-chips :tampilkan-semua="false" class="mt-3" />
-
-        <h2 class="mt-8 text-xl font-bold text-green-900">Tanaman unggulan</h2>
+    <x-container class="py-10 sm:py-12">
+        <h2 class="text-xl font-bold text-green-900">Tanaman unggulan</h2>
 
         @if ($unggulan->isEmpty())
             <p class="mt-2 rounded-2xl border border-dashed border-green-200 bg-green-50/50 p-6 text-center text-sm text-gray-600">

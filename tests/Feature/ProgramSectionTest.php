@@ -21,14 +21,13 @@ class ProgramSectionTest extends TestCase
             ->assertSee('Tempat pemilahan sampah organik dan anorganik agar sampah bisa dimanfaatkan kembali.');
     }
 
-    public function test_urutan_bagian_program_setelah_hero_dan_sebelum_jelajahi_kategori(): void
+    public function test_urutan_bagian_program_setelah_hero_dan_sebelum_tanaman_unggulan(): void
     {
         $this->get('/')
             ->assertOk()
             ->assertSeeInOrder([
                 'Kenali tanaman di sekitar desa kita',
                 'Program Kerja Desa Hijau',
-                'Jelajahi kategori',
                 'Tanaman unggulan',
             ]);
     }
@@ -68,7 +67,7 @@ class ProgramSectionTest extends TestCase
             ->assertDontSee('Program Kerja Desa Hijau')
             ->assertDontSee('Penghijauan dan pengelolaan lingkungan')
             ->assertDontSee('Biopori')
-            ->assertSee('Jelajahi kategori');
+            ->assertSee('Tanaman unggulan');
     }
 
     public function test_kartu_program_memakai_komponen_dan_grid_1_lalu_3_kolom(): void
