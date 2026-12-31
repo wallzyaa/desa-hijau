@@ -313,7 +313,7 @@ class PlantBrowseTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('© '.$tahun.' Desa Hijau Sukajaya.', false)
+            ->assertSee('© '.$tahun.' Desa Hijau Sukajaya. Hak Cipta Dilindungi', false)
             ->assertDontSee('Program KKN')
             ->assertDontSee('All rights reserved');
 
@@ -324,7 +324,7 @@ class PlantBrowseTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('© 2020-'.$tahun.' Desa Hijau Sukajaya. Dibuat oleh KKN UNSIKA, Kelompok 2', false);
+            ->assertSee('© 2020-'.$tahun.' Desa Hijau Sukajaya. Hak Cipta Dilindungi — Dibuat oleh KKN UNSIKA, Kelompok 2', false);
     }
 
     public function test_footer_ringkas_tanpa_tumpukan_kontak_dan_medsos(): void

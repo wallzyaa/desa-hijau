@@ -1,7 +1,7 @@
 @props([])
 
 @php
-    $tahunMulai = (int) config('desa_hijau.tahun_mulai', 2026);
+    $tahunMulai = (int) config('desa_hijau.tahun_mulai', 2027);
     $tahunSekarang = (int) date('Y');
     $tahun = $tahunSekarang > $tahunMulai ? $tahunMulai.'-'.$tahunSekarang : (string) $tahunMulai;
     $kredit = trim((string) config('desa_hijau.kredit'));
@@ -46,7 +46,7 @@
 
         <div class="mt-8 border-t border-white/15 pt-6 text-center">
             <p class="text-sm text-white/75">
-                © {{ $tahun }} Desa Hijau Sukajaya.@if ($kredit !== '') {{ $kredit }}@endif
+                © {{ $tahun }} Desa Hijau Sukajaya. Hak Cipta Dilindungi{{ $kredit !== '' ? ' — '.$kredit : '' }}
             </p>
         </div>
     </x-container>

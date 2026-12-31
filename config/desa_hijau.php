@@ -34,7 +34,7 @@ return [
     |
     */
 
-    'tahun_mulai' => (int) env('DESA_HIJAU_TAHUN_MULAI', 2026),
+    'tahun_mulai' => (int) env('DESA_HIJAU_TAHUN_MULAI', 2027),
 
     'kredit' => env('DESA_HIJAU_KREDIT'),
 
