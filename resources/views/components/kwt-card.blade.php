@@ -7,7 +7,7 @@
     $detailHref = route('kwt.show', $lokasi);
 @endphp
 
-<article {{ $attributes->merge(['class' => 'group relative flex flex-col overflow-visible md:grid md:grid-cols-12 md:items-center']) }}>
+<article {{ $attributes->merge(['class' => 'relative flex flex-col overflow-visible md:grid md:grid-cols-12 md:items-center']) }}>
     <div @class([
         'aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#DCE5DC] bg-[#F7F8F4] shadow-md shadow-black/10 md:col-span-7',
         'md:order-2' => $terbalik,
@@ -16,12 +16,12 @@
         <img src="{{ $lokasi->foto_src }}"
              alt="Foto {{ $lokasi->nama }}"
              loading="lazy"
-             class="h-full w-full transition-transform duration-300 group-hover:scale-[1.02] {{ $tanpaFoto ? 'object-contain p-6' : 'object-cover' }}"
+             class="h-full w-full {{ $tanpaFoto ? 'object-contain p-6' : 'object-cover' }}"
              onerror="this.onerror=null;this.src='{{ asset('images/placeholder-tanaman.svg') }}';">
     </div>
 
     <div @class([
-        'relative z-10 -mt-8 mx-3 flex flex-col justify-center rounded-2xl border border-[#DCE5DC] border-b-[3px] border-b-[#C25934] bg-white p-5 shadow-lg shadow-black/10 transition-shadow duration-200 group-hover:shadow-xl sm:p-6 md:col-span-5 md:mx-0 md:mt-0 md:p-8',
+        'group relative z-10 -mt-8 mx-3 flex flex-col justify-center rounded-2xl border border-[#DCE5DC] border-b-[3px] border-b-[#C25934] bg-white p-5 shadow-lg shadow-black/10 transition-colors duration-200 hover:bg-[#ECEFEA] sm:p-6 md:col-span-5 md:mx-0 md:mt-0 md:p-8',
         'md:order-1 md:-mr-10' => $terbalik,
         'md:order-2 md:-ml-10' => ! $terbalik,
     ])>
