@@ -33,8 +33,13 @@ class KwtLokasiForm
                             ->maxLength(255)
                             ->helperText('Nama singkat lokasi atau dusun.'),
                         Textarea::make('deskripsi')
-                            ->label('Deskripsi')
-                            ->rows(3)
+                            ->label('Ringkasan di beranda')
+                            ->rows(2)
+                            ->columnSpanFull(),
+                        Textarea::make('penjelasan')
+                            ->label('Penjelasan lengkap')
+                            ->rows(5)
+                            ->helperText('Tampil di halaman detail KWT saat kartu diklik. Jika dikosongkan, menampilkan ringkasan di beranda.')
                             ->columnSpanFull(),
                         FileUpload::make('foto')
                             ->label('Foto lahan KWT')
@@ -62,6 +67,19 @@ class KwtLokasiForm
                                 }
                             })
                             ->columnSpanFull(),
+                        TextInput::make('narahubung_nama')
+                            ->label('Nama narahubung')
+                            ->maxLength(255)
+                            ->helperText('Nama kontak atau pengurus KWT (opsional).'),
+                        TextInput::make('whatsapp')
+                            ->label('Nomor WhatsApp narahubung')
+                            ->maxLength(255)
+                            ->helperText('Contoh: 081234567890 atau tautan https://wa.me/...')
+                            ->rule(fn () => function (string $attribute, $value, Closure $fail): void {
+                                if (! KwtLokasi::adalahWhatsappValid((string) $value)) {
+                                    $fail('Masukkan nomor WhatsApp yang valid (8-15 digit) atau tautan http/https.');
+                                }
+                            }),
                         TextInput::make('urutan')
                             ->label('Urutan')
                             ->numeric()

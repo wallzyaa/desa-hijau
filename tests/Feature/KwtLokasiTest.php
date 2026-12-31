@@ -176,4 +176,84 @@ class KwtLokasiTest extends TestCase
             ->assertDontSee('aria-label="Lahan KWT"', false)
             ->assertSee('Program Kerja Desa Hijau');
     }
+
+    public function test_halaman_detail_kwt_menampilkan_penjelasan_dan_kontak_whatsapp(): void
+    {
+        $kwt = KwtLokasi::create([
+            'nama' => 'KWT Melati',
+            'deskripsi' => 'Ringkasan singkat KWT Melati.',
+            'penjelasan' => 'Penjelasan lengkap kegiatan budidaya dan jadwal perawatan KWT Melati.',
+            'lokasi_label' => 'Dusun Timur',
+            'maps_url' => 'https://maps.google.com/?q=kwt-melati',
+            'narahubung_nama' => 'Ibu Siti',
+            'whatsapp' => '0812-3456-7890',
+            'urutan' => 1,
+            'aktif' => true,
+        ]);
+
+        // Kartu di beranda punya tautan ke halaman detail.
+        $this->get('/')
+            ->assertOk()
+            ->assertSee(route('kwt.show', $kwt), false)
+            ->assertSee('Baca selengkapnya');
+
+        // Halaman detail menampilkan penjelasan lengkap, narahubung, link WhatsApp, dan Google Maps.
+        $this->get(route('kwt.show', $kwt))
+            ->assertOk()
+            ->assertSee('KWT Melati')
+            ->assertSee('Penjelasan lengkap kegiatan budidaya dan jadwal perawatan KWT Melati.')
+            ->assertSee('Dusun Timur')
+            ->assertSee('Ibu Siti')
+            ->assertSee('https://wa.me/6281234567890?text=', false)
+            ->assertSee('Hubungi via WhatsApp')
+            ->assertSee('https://maps.google.com/?q=kwt-melati', false);
+    }
+
+    public function test_halaman_detail_kwt_nonaktif_mengembalikan_404_dan_fallback_deskripsi(): void
+    {
+        $aktif = KwtLokasi::create([
+            'nama' => 'KWT Dahlia',
+            'deskripsi' => 'Ringkasan dipakai saat penjelasan kosong.',
+            'penjelasan' => null,
+            'aktif' => true,
+        ]);
+
+        $this->get(route('kwt.show', $aktif))
+            ->assertOk()
+            ->assertSee('Ringkasan dipakai saat penjelasan kosong.')
+            ->assertDontSee('Hubungi via WhatsApp');
+
+        $nonaktif = KwtLokasi::create([
+            'nama' => 'KWT Tutup',
+            'aktif' => false,
+        ]);
+
+        $this->get(route('kwt.show', $nonaktif))->assertNotFound();
+    }
+
+    public function test_admin_bisa_ubah_penjelasan_dan_whatsapp_kwt(): void
+    {
+        $kwt = KwtLokasi::create(['nama' => 'KWT Rosella', 'aktif' => true]);
+        $this->actingAs($this->admin());
+
+        Livewire::test(EditKwtLokasi::class, ['record' => $kwt->getRouteKey()])
+            ->fillForm([
+                'penjelasan' => 'Penjelasan terbaru dari panel admin.',
+                'narahubung_nama' => 'Ibu Ani',
+                'whatsapp' => '085612345678',
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $kwt->refresh();
+        $this->assertSame('Penjelasan terbaru dari panel admin.', $kwt->penjelasan);
+        $this->assertSame('Ibu Ani', $kwt->narahubung_nama);
+        $this->assertStringStartsWith('https://wa.me/6285612345678?text=', $kwt->whatsapp_href);
+
+        // Validasi menolak format WhatsApp tidak valid.
+        Livewire::test(EditKwtLokasi::class, ['record' => $kwt->getRouteKey()])
+            ->fillForm(['whatsapp' => 'abc'])
+            ->call('save')
+            ->assertHasFormErrors(['whatsapp']);
+    }
 }
