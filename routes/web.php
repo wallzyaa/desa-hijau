@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\PlantController;
 use App\Models\HeroSlide;
+use App\Models\KwtLokasi;
 use App\Models\Plant;
 use Illuminate\Support\Facades\Route;
 
@@ -14,8 +15,9 @@ Route::get('/', function () {
         ->get();
 
     $slides = HeroSlide::query()->aktif()->urut()->get();
+    $kwtLokasis = KwtLokasi::query()->aktif()->urut()->get();
 
-    return view('home', compact('unggulan', 'slides'));
+    return view('home', compact('unggulan', 'slides', 'kwtLokasis'));
 })->name('home');
 
 Route::get('/tanaman', [PlantController::class, 'index'])->name('plants.index');

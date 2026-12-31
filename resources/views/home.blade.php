@@ -48,36 +48,54 @@
         </section>
     @endif
 
+    @if (($kwtLokasis ?? collect())->isNotEmpty())
+        <section class="overflow-x-clip py-10 sm:py-12" aria-label="Lahan KWT">
+            <x-container>
+                <div class="mb-6 sm:mb-8">
+                    <h2 class="text-xl font-bold text-[#14532D] sm:text-2xl">Lahan KWT</h2>
+                    <p class="mt-1 text-sm text-[#526358]">Kenali lokasi lahan Kelompok Wanita Tani di Desa Sukajaya.</p>
+                </div>
+
+                <div class="space-y-6 md:space-y-10">
+                    @foreach ($kwtLokasis as $i => $lokasi)
+                        <x-kwt-card :lokasi="$lokasi" :index="$i" />
+                    @endforeach
+                </div>
+            </x-container>
+        </section>
+    @endif
+
     @php($program = config('desa_hijau.program', []))
 
     @if (! empty($program['kegiatan']))
         @php($programFoto = \App\Models\ProgramFoto::untukProgram())
 
-        <x-container class="pt-8">
-            <h2 class="text-xl font-bold text-green-900">{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}</h2>
+        <section class="border-y border-[#0B1C14] bg-[#112A1E] py-16 md:py-24" aria-label="{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}">
+            <x-container>
+                <div class="mx-auto max-w-2xl text-center">
+                    <h2 class="text-xl font-bold text-white sm:text-2xl">{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}</h2>
 
-            @if (filled($program['pengantar'] ?? null))
-                <p class="mt-1 text-sm text-gray-600">{{ $program['pengantar'] }}</p>
-            @endif
+                    @if (filled($program['pengantar'] ?? null))
+                        <p class="mt-2 text-sm leading-relaxed text-white/80 sm:text-base">{{ $program['pengantar'] }}</p>
+                    @endif
+                </div>
 
-            <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
-                @foreach ($program['kegiatan'] as $kegiatan)
-                    @php($barisProgram = $programFoto->get($kegiatan['kunci'] ?? ''))
-                    <x-program-card
-                        :ikon="$kegiatan['ikon'] ?? null"
-                        :judul="$barisProgram?->judul_tampil ?? ($kegiatan['judul'] ?? '')"
-                        :deskripsi="$barisProgram?->deskripsi_tampil ?? ($kegiatan['deskripsi'] ?? null)"
-                        :foto="$barisProgram?->foto_src" />
-                @endforeach
-            </div>
-        </x-container>
+                <div class="mt-8 grid grid-cols-1 gap-4 md:mt-10 md:grid-cols-3 md:gap-5">
+                    @foreach ($program['kegiatan'] as $kegiatan)
+                        @php($barisProgram = $programFoto->get($kegiatan['kunci'] ?? ''))
+                        <x-program-card
+                            :ikon="$kegiatan['ikon'] ?? null"
+                            :judul="$barisProgram?->judul_tampil ?? ($kegiatan['judul'] ?? '')"
+                            :deskripsi="$barisProgram?->deskripsi_tampil ?? ($kegiatan['deskripsi'] ?? null)"
+                            :foto="$barisProgram?->foto_src" />
+                    @endforeach
+                </div>
+            </x-container>
+        </section>
     @endif
 
-    <x-container class="py-6">
-        <h2 class="text-xl font-bold text-green-900">Jelajahi kategori</h2>
-        <x-category-chips :tampilkan-semua="false" class="mt-3" />
-
-        <h2 class="mt-8 text-xl font-bold text-green-900">Tanaman unggulan</h2>
+    <x-container class="py-10 sm:py-12">
+        <h2 class="text-xl font-bold text-green-900">Tanaman unggulan</h2>
 
         @if ($unggulan->isEmpty())
             <p class="mt-2 rounded-2xl border border-dashed border-green-200 bg-green-50/50 p-6 text-center text-sm text-gray-600">

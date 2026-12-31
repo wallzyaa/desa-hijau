@@ -21,14 +21,13 @@ class ProgramSectionTest extends TestCase
             ->assertSee('Tempat pemilahan sampah organik dan anorganik agar sampah bisa dimanfaatkan kembali.');
     }
 
-    public function test_urutan_bagian_program_setelah_hero_dan_sebelum_jelajahi_kategori(): void
+    public function test_urutan_bagian_program_setelah_hero_dan_sebelum_tanaman_unggulan(): void
     {
         $this->get('/')
             ->assertOk()
             ->assertSeeInOrder([
                 'Kenali tanaman di sekitar desa kita',
                 'Program Kerja Desa Hijau',
-                'Jelajahi kategori',
                 'Tanaman unggulan',
             ]);
     }
@@ -68,15 +67,17 @@ class ProgramSectionTest extends TestCase
             ->assertDontSee('Program Kerja Desa Hijau')
             ->assertDontSee('Penghijauan dan pengelolaan lingkungan')
             ->assertDontSee('Biopori')
-            ->assertSee('Jelajahi kategori');
+            ->assertSee('Tanaman unggulan');
     }
 
     public function test_kartu_program_memakai_komponen_dan_grid_1_lalu_3_kolom(): void
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('grid grid-cols-1 gap-3 md:grid-cols-3', false)
+            ->assertSee('border-y border-[#0B1C14] bg-[#112A1E] py-16 md:py-24', false)
+            ->assertSee('mx-auto max-w-2xl text-center', false)
+            ->assertSee('grid-cols-1 gap-4 md:mt-10 md:grid-cols-3', false)
             ->assertSee('md:flex-col', false)
-            ->assertSee('rounded-2xl border border-[#DCE5DC] bg-white', false);
+            ->assertSee('rounded-2xl border border-[#DCE5DC] border-b-[3px] border-b-[#C25934] bg-white', false);
     }
 }

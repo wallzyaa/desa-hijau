@@ -68,11 +68,8 @@ class PlantBrowseTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('Sayuran')
-            ->assertSee('Buah')
-            ->assertSee('Bunga')
-            ->assertSee('Tanaman Obat')
-            ->assertSee('Lainnya');
+            ->assertDontSee('Jelajahi kategori')
+            ->assertDontSee('/tanaman?kategori=', false);
     }
 
     public function test_kategori_tanpa_data_menampilkan_pesan_tidak_ditemukan(): void
@@ -311,10 +308,12 @@ class PlantBrowseTest extends TestCase
     {
         $tahun = date('Y');
 
-        // Default: tahun mulai = tahun sekarang -> satu angka, tanpa kredit.
+        // Tahun mulai = tahun sekarang -> satu angka, tanpa kredit.
+        config(['desa_hijau.tahun_mulai' => (int) $tahun]);
+
         $this->get('/')
             ->assertOk()
-            ->assertSee('© '.$tahun.' Desa Hijau Sukajaya.', false)
+            ->assertSee('© '.$tahun.' Desa Hijau Sukajaya. Hak Cipta Dilindungi', false)
             ->assertDontSee('Program KKN')
             ->assertDontSee('All rights reserved');
 
@@ -325,26 +324,30 @@ class PlantBrowseTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('© 2020-'.$tahun.' Desa Hijau Sukajaya. Dibuat oleh KKN UNSIKA, Kelompok 2', false);
+            ->assertSee('© 2020-'.$tahun.' Desa Hijau Sukajaya. Hak Cipta Dilindungi — Dibuat oleh KKN UNSIKA, Kelompok 2', false);
     }
 
-    public function test_footer_menampilkan_kontak_dari_config_hanya_kalau_diisi(): void
+    public function test_footer_ringkas_tanpa_tumpukan_kontak_dan_medsos(): void
     {
-        $this->get('/')
-            ->assertOk()
-            ->assertDontSee('mailto:')
-            ->assertDontSee('wa.me');
-
         config([
-            'desa_hijau.alamat' => 'Desa Sukajaya, Karawang',
+            'desa_hijau.alamat' => 'Kec. Sukatani, Kab. Purwakarta',
             'desa_hijau.email' => 'halo@desahijau.test',
             'desa_hijau.telepon' => '08123456789',
             'desa_hijau.instagram' => 'desahijau',
         ]);
 
+        // Footer di beranda hanya menampilkan lokasi desa secara ringkas.
         $this->get('/')
             ->assertOk()
-            ->assertSee('Desa Sukajaya, Karawang')
+            ->assertSee('Kec. Sukatani, Kab. Purwakarta')
+            ->assertDontSee('Karawang')
+            ->assertDontSee('halo@desahijau.test')
+            ->assertDontSee('https://wa.me/628123456789', false)
+            ->assertDontSee('https://instagram.com/desahijau', false);
+
+        // Kontak & medsos lengkap tetap tampil di halaman Tentang & Kontak.
+        $this->get('/tentang')
+            ->assertOk()
             ->assertSee('halo@desahijau.test')
             ->assertSee('https://wa.me/628123456789', false)
             ->assertSee('https://instagram.com/desahijau', false);

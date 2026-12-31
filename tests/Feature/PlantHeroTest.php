@@ -114,6 +114,10 @@ class PlantHeroTest extends TestCase
             ->assertSee('placeholder-tanaman.svg', false)
             ->assertSee('object-contain', false)
             ->assertDontSee('object-cover', false);
+
+        $svg = file_get_contents(public_path('images/placeholder-tanaman.svg'));
+        $this->assertStringContainsString('Foto belum tersedia', $svg);
+        $this->assertStringNotContainsString('Foto tanaman belum tersedia', $svg);
     }
 
     public function test_dengan_foto_memakai_object_cover_tanpa_placeholder(): void
