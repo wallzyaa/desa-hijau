@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
- * Kartu lokasi Lahan KWT (Kelompok Wanita Tani) di beranda.
+ * Kartu dan halaman detail lokasi Lahan KWT (Kelompok Wanita Tani).
  */
 class KwtLokasi extends Model
 {
@@ -16,13 +16,26 @@ class KwtLokasi extends Model
 
     protected $fillable = [
         'nama',
+        'slug',
         'deskripsi',
+        'penjelasan',
         'foto',
         'lokasi_label',
         'maps_url',
+        'narahubung_nama',
+        'whatsapp',
         'urutan',
         'aktif',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (KwtLokasi $kwt): void {
+            if (blank($kwt->slug)) {
+                $kwt->slug = static::uniqueSlug((string) $kwt->nama, $kwt->id);
+            }
+        });
+    }
 
     /**
      * @return array<string, string>
@@ -35,6 +48,28 @@ class KwtLokasi extends Model
         ];
     }
 
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    public static function uniqueSlug(string $nama, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($nama) ?: 'kwt';
+        $slug = $base;
+        $i = 2;
+
+        while (static::query()
+            ->where('slug', $slug)
+            ->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))
+            ->exists()) {
+            $slug = "{$base}-{$i}";
+            $i++;
+        }
+
+        return $slug;
+    }
+
     public function scopeAktif($query)
     {
         return $query->where('aktif', true);
@@ -43,6 +78,22 @@ class KwtLokasi extends Model
     public function scopeUrut($query)
     {
         return $query->orderBy('urutan')->orderBy('id');
+    }
+
+    /**
+     * Penjelasan lengkap di halaman detail, fallback ke deskripsi singkat jika kosong.
+     */
+    public function getPenjelasanTampilAttribute(): ?string
+    {
+        $penjelasan = trim((string) $this->penjelasan);
+
+        if ($penjelasan !== '') {
+            return $penjelasan;
+        }
+
+        $deskripsi = trim((string) $this->deskripsi);
+
+        return $deskripsi !== '' ? $deskripsi : null;
     }
 
     /**
@@ -90,6 +141,51 @@ class KwtLokasi extends Model
         }
 
         return null;
+    }
+
+    /**
+     * URL WhatsApp narahubung dari nomor telepon atau tautan wa.me.
+     */
+    public function getWhatsappHrefAttribute(): ?string
+    {
+        $nilai = trim((string) $this->whatsapp);
+
+        if ($nilai === '') {
+            return null;
+        }
+
+        if (static::adalahUrlAman($nilai)) {
+            return $nilai;
+        }
+
+        $nomor = preg_replace('/\D+/', '', $nilai);
+
+        if ($nomor === '' || strlen($nomor) < 8) {
+            return null;
+        }
+
+        if (str_starts_with($nomor, '0')) {
+            $nomor = '62'.substr($nomor, 1);
+        }
+
+        return 'https://wa.me/'.$nomor.'?text='.rawurlencode('Halo, saya ingin bertanya mengenai '.$this->nama.'.');
+    }
+
+    public static function adalahWhatsappValid(string $nilai): bool
+    {
+        $teks = trim($nilai);
+
+        if ($teks === '') {
+            return true;
+        }
+
+        if (static::adalahUrlAman($teks)) {
+            return true;
+        }
+
+        $nomor = preg_replace('/\D+/', '', $teks);
+
+        return strlen($nomor) >= 8 && strlen($nomor) <= 15;
     }
 
     public static function adalahUrlAman(string $nilai): bool
