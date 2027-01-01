@@ -230,14 +230,22 @@ class PagePolishTest extends TestCase
 
     public function test_footer_empat_kolom_sukatani_purwakarta_di_desktop(): void
     {
-        $this->get('/')
-            ->assertOk()
-            ->assertSee('bg-[#112A1E]', false)
+        $this->get('/')->assertOk()->assertSee('bg-[#112A1E]', false)
             ->assertSee('grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4', false)
             ->assertSee('Kec. Sukatani, Kab. Purwakarta')
             ->assertDontSee('Karawang')
             ->assertSee('https://sukajaya.id', false)
             ->assertSee('Website resmi dan informasi pelayanan Desa Sukajaya.')
             ->assertSee('border-t border-white/15 pt-6 text-center', false);
+    }
+
+    public function test_tombol_search_navbar_disembunyikan_hanya_di_halaman_katalog(): void
+    {
+        $this->buatJahe();
+
+        $this->get('/')->assertOk()->assertSee('aria-label="Cari tanaman"', false);
+        $this->get('/tanaman/jahe')->assertOk()->assertSee('aria-label="Cari tanaman"', false);
+        $this->get('/tentang')->assertOk()->assertSee('aria-label="Cari tanaman"', false);
+        $this->get('/tanaman')->assertOk()->assertDontSee('aria-label="Cari tanaman"', false);
     }
 }

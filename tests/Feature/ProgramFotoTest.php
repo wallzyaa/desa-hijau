@@ -200,4 +200,62 @@ class ProgramFotoTest extends TestCase
             ->assertSee('Judul kartu')
             ->assertSee('Judul Kustom Penanaman');
     }
+
+    public function test_kartu_program_bisa_dibuka_dan_menampilkan_penjelasan_galeri_serta_penulis(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('program/galeri/foto-1.jpg', 'x');
+        Storage::disk('public')->put('program/galeri/foto-2.jpg', 'x');
+
+        ProgramFoto::create([
+            'kunci' => 'biopori',
+            'penjelasan' => 'Penjelasan lengkap pembuatan lubang biopori bersama warga.',
+            'galeri' => ['program/galeri/foto-1.jpg', 'program/galeri/foto-2.jpg'],
+            'penulis' => 'Divisi Lingkungan KKN',
+        ]);
+
+        // Kartu di beranda punya id="program" dan tautan ke halaman detail program.
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('id="program"', false)
+            ->assertSee(route('program.show', 'biopori'), false);
+
+        // Halaman detail menampilkan penjelasan, semua foto galeri, penulis, dan tombol kembali ke #program.
+        $this->get(route('program.show', 'biopori'))
+            ->assertOk()
+            ->assertSee('Biopori')
+            ->assertSee('Penjelasan lengkap pembuatan lubang biopori bersama warga.')
+            ->assertSee(Storage::disk('public')->url('program/galeri/foto-1.jpg'), false)
+            ->assertSee(Storage::disk('public')->url('program/galeri/foto-2.jpg'), false)
+            ->assertSee('Divisi Lingkungan KKN')
+            ->assertSee('href="'.route('home').'#program"', false);
+
+        // Program yang tidak ada di config mengembalikan 404.
+        $this->get('/program/tidak-ada')->assertNotFound();
+    }
+
+    public function test_admin_bisa_menyimpan_penjelasan_galeri_dan_penulis_program(): void
+    {
+        Storage::fake('public');
+        ProgramFoto::pastikanBaris();
+        $program = ProgramFoto::where('kunci', 'pemilahan')->firstOrFail();
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(EditProgramFoto::class, ['record' => $program->getRouteKey()])
+            ->fillForm([
+                'penjelasan' => 'Sosialisasi pemilahan sampah organik dan anorganik.',
+                'galeri' => [UploadedFile::fake()->image('kegiatan.jpg', 1200, 800)],
+                'penulis' => 'Tim KKN Sukajaya',
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $program->refresh();
+
+        $this->assertSame('Sosialisasi pemilahan sampah organik dan anorganik.', $program->penjelasan);
+        $this->assertSame('Tim KKN Sukajaya', $program->penulis);
+        $this->assertCount(1, $program->galeri);
+        Storage::disk('public')->assertExists($program->galeri[0]);
+    }
 }
