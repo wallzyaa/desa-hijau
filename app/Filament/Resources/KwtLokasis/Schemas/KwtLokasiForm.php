@@ -6,6 +6,7 @@ use App\Models\KwtLokasi;
 use App\Support\PlantPhoto;
 use Closure;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -89,6 +90,60 @@ class KwtLokasiForm
                         Toggle::make('aktif')
                             ->label('Aktif')
                             ->default(true),
+                    ]),
+
+                Section::make('Foto Kegiatan KWT')
+                    ->description('Unggah dokumentasi foto kegiatan yang tampil di halaman detail KWT.')
+                    ->icon(Heroicon::OutlinedPhoto)
+                    ->schema([
+                        Repeater::make('galeri')
+                            ->label('Foto-foto kegiatan')
+                            ->schema([
+                                FileUpload::make('foto')
+                                    ->label('Foto kegiatan')
+                                    ->image()
+                                    ->required()
+                                    ->disk('public')
+                                    ->directory('kwt/galeri')
+                                    ->visibility('public')
+                                    ->maxSize(8192)
+                                    ->helperText('Disarankan foto landscape.')
+                                    ->saveUploadedFileUsing(fn (UploadedFile $file): ?string => app(PlantPhoto::class)->store($file, 1200, 'kwt/galeri')),
+                                TextInput::make('judul')
+                                    ->label('Judul foto')
+                                    ->maxLength(255)
+                                    ->helperText('Opsional. Tampil sebagai judul pada kartu foto kegiatan.'),
+                                Textarea::make('keterangan')
+                                    ->label('Keterangan singkat')
+                                    ->rows(3)
+                                    ->helperText('Opsional. Tampil di bawah foto kegiatan.'),
+                            ])
+                            ->formatStateUsing(function ($state): array {
+                                if (! is_array($state)) {
+                                    return [];
+                                }
+
+                                return collect($state)
+                                    ->map(fn ($item): array => is_array($item)
+                                        ? [
+                                            'foto' => $item['foto'] ?? null,
+                                            'judul' => $item['judul'] ?? null,
+                                            'keterangan' => $item['keterangan'] ?? null,
+                                        ]
+                                        : [
+                                            'foto' => $item,
+                                            'judul' => null,
+                                            'keterangan' => null,
+                                        ])
+                                    ->values()
+                                    ->all();
+                            })
+                            ->itemLabel(fn (array $state): ?string => filled($state['judul'] ?? null) ? $state['judul'] : 'Foto kegiatan')
+                            ->reorderable()
+                            ->collapsible()
+                            ->defaultItems(0)
+                            ->addActionLabel('Tambah foto kegiatan')
+                            ->columnSpanFull(),
                     ]),
             ]);
     }

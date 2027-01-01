@@ -51,11 +51,6 @@
     @if (($kwtLokasis ?? collect())->isNotEmpty())
         <section id="kwt" class="overflow-x-clip py-10 sm:py-12" aria-label="Lahan KWT">
             <x-container>
-                <div class="mb-6 sm:mb-8">
-                    <h2 class="text-xl font-bold text-[#14532D] sm:text-2xl">Lahan KWT</h2>
-                    <p class="mt-1 text-sm text-[#526358]">Kenali lokasi lahan Kelompok Wanita Tani di Desa Sukajaya.</p>
-                </div>
-
                 <div class="space-y-6 md:space-y-10">
                     @foreach ($kwtLokasis as $i => $lokasi)
                         <x-kwt-card :lokasi="$lokasi" :index="$i" />
@@ -73,7 +68,7 @@
         <section id="program" class="border-y border-[#0B1C14] bg-[#112A1E] py-16 md:py-24" aria-label="{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}">
             <x-container>
                 <div class="mx-auto max-w-2xl text-center">
-                    <h2 class="text-xl font-bold text-white sm:text-2xl">{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}</h2>
+                    <h2 class="text-2xl font-bold text-white sm:text-3xl lg:text-4xl">{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}</h2>
 
                     @if (filled($program['pengantar'] ?? null))
                         <p class="mt-2 text-sm leading-relaxed text-white/80 sm:text-base">{{ $program['pengantar'] }}</p>
@@ -95,28 +90,32 @@
         </section>
     @endif
 
-    <x-container class="py-10 sm:py-12">
-        <h2 class="text-xl font-bold text-green-900">Tanaman unggulan</h2>
+    <x-container class="pb-4 pt-10 sm:pb-6 sm:pt-12">
+        <div class="mx-auto max-w-2xl text-center">
+            <h2 class="text-2xl font-bold text-green-900 sm:text-3xl lg:text-4xl">Tanaman unggulan</h2>
+
+            @if ($unggulan->isNotEmpty())
+                <p class="mt-2 text-sm text-gray-600 sm:text-base">
+                    {{ $unggulan->every(fn ($p) => $p->status === \App\Models\Plant::STATUS_SUDAH)
+                        ? 'Pilihan tanaman yang sudah ditanam warga.'
+                        : 'Pilihan tanaman di Desa Hijau.' }}
+                </p>
+            @endif
+        </div>
 
         @if ($unggulan->isEmpty())
-            <p class="mt-2 rounded-2xl border border-dashed border-green-200 bg-green-50/50 p-6 text-center text-sm text-gray-600">
+            <p class="mt-4 rounded-2xl border border-dashed border-green-200 bg-green-50/50 p-6 text-center text-sm text-gray-600">
                 Belum ada tanaman untuk ditampilkan.
             </p>
         @else
-            <p class="mt-1 text-sm text-gray-600">
-                {{ $unggulan->every(fn ($p) => $p->status === \App\Models\Plant::STATUS_SUDAH)
-                    ? 'Pilihan tanaman yang sudah ditanam warga.'
-                    : 'Pilihan tanaman di Desa Hijau.' }}
-            </p>
-
-            <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 @foreach ($unggulan as $plant)
                     <x-plant-card :plant="$plant" />
                 @endforeach
             </div>
         @endif
 
-        <div class="mt-6 flex justify-center">
+        <div class="mt-5 flex justify-center">
             <x-button :href="route('plants.index')" variant="outline">Lihat semua tanaman</x-button>
         </div>
     </x-container>

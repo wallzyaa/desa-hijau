@@ -245,7 +245,13 @@ class ProgramFotoTest extends TestCase
         Livewire::test(EditProgramFoto::class, ['record' => $program->getRouteKey()])
             ->fillForm([
                 'penjelasan' => 'Sosialisasi pemilahan sampah organik dan anorganik.',
-                'galeri' => [UploadedFile::fake()->image('kegiatan.jpg', 1200, 800)],
+                'galeri' => [
+                    'item-1' => [
+                        'foto' => [UploadedFile::fake()->image('kegiatan.jpg', 1200, 800)],
+                        'judul' => 'Edukasi Pilah Sampah',
+                        'keterangan' => 'Warga mengikuti sosialisasi pemilahan sampah di balai desa.',
+                    ],
+                ],
                 'penulis' => 'Tim KKN Sukajaya',
             ])
             ->call('save')
@@ -256,6 +262,13 @@ class ProgramFotoTest extends TestCase
         $this->assertSame('Sosialisasi pemilahan sampah organik dan anorganik.', $program->penjelasan);
         $this->assertSame('Tim KKN Sukajaya', $program->penulis);
         $this->assertCount(1, $program->galeri);
-        Storage::disk('public')->assertExists($program->galeri[0]);
+        $this->assertSame('Edukasi Pilah Sampah', $program->galeri[0]['judul']);
+        $this->assertSame('Warga mengikuti sosialisasi pemilahan sampah di balai desa.', $program->galeri[0]['keterangan']);
+        Storage::disk('public')->assertExists($program->galeri[0]['foto']);
+
+        $this->get(route('program.show', 'pemilahan'))
+            ->assertOk()
+            ->assertSee('Edukasi Pilah Sampah')
+            ->assertSee('Warga mengikuti sosialisasi pemilahan sampah di balai desa.');
     }
 }

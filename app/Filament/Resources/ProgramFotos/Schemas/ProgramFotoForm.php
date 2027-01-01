@@ -4,6 +4,7 @@ namespace App\Filament\Resources\ProgramFotos\Schemas;
 
 use App\Support\PlantPhoto;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -51,17 +52,53 @@ class ProgramFotoForm
                             ->rows(6)
                             ->helperText('Tampil di halaman detail program kerja. Kosongkan jika ingin memakai deskripsi singkat.')
                             ->columnSpanFull(),
-                        FileUpload::make('galeri')
+                        Repeater::make('galeri')
                             ->label('Foto-foto kegiatan')
-                            ->image()
-                            ->multiple()
+                            ->schema([
+                                FileUpload::make('foto')
+                                    ->label('Foto kegiatan')
+                                    ->image()
+                                    ->required()
+                                    ->disk('public')
+                                    ->directory('program/galeri')
+                                    ->visibility('public')
+                                    ->maxSize(8192)
+                                    ->helperText('Disarankan foto landscape.')
+                                    ->saveUploadedFileUsing(fn (UploadedFile $file): ?string => app(PlantPhoto::class)->store($file, 1200, 'program/galeri')),
+                                TextInput::make('judul')
+                                    ->label('Judul foto')
+                                    ->maxLength(255)
+                                    ->helperText('Opsional. Tampil sebagai judul pada kartu foto kegiatan.'),
+                                Textarea::make('keterangan')
+                                    ->label('Keterangan singkat')
+                                    ->rows(3)
+                                    ->helperText('Opsional. Tampil di bawah foto kegiatan.'),
+                            ])
+                            ->formatStateUsing(function ($state): array {
+                                if (! is_array($state)) {
+                                    return [];
+                                }
+
+                                return collect($state)
+                                    ->map(fn ($item): array => is_array($item)
+                                        ? [
+                                            'foto' => $item['foto'] ?? null,
+                                            'judul' => $item['judul'] ?? null,
+                                            'keterangan' => $item['keterangan'] ?? null,
+                                        ]
+                                        : [
+                                            'foto' => $item,
+                                            'judul' => null,
+                                            'keterangan' => null,
+                                        ])
+                                    ->values()
+                                    ->all();
+                            })
+                            ->itemLabel(fn (array $state): ?string => filled($state['judul'] ?? null) ? $state['judul'] : 'Foto kegiatan')
                             ->reorderable()
-                            ->disk('public')
-                            ->directory('program/galeri')
-                            ->visibility('public')
-                            ->maxSize(8192)
-                            ->helperText('Unggah beberapa foto dokumentasi kegiatan. Bisa diurutkan ulang dengan seret dan lepas.')
-                            ->saveUploadedFileUsing(fn (UploadedFile $file): ?string => app(PlantPhoto::class)->store($file, 1200, 'program/galeri'))
+                            ->collapsible()
+                            ->defaultItems(0)
+                            ->addActionLabel('Tambah foto kegiatan')
                             ->columnSpanFull(),
                         TextInput::make('penulis')
                             ->label('Penulis / pelaksana program kerja')

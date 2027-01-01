@@ -20,6 +20,7 @@ class KwtLokasi extends Model
         'deskripsi',
         'penjelasan',
         'foto',
+        'galeri',
         'lokasi_label',
         'maps_url',
         'narahubung_nama',
@@ -43,6 +44,7 @@ class KwtLokasi extends Model
     protected function casts(): array
     {
         return [
+            'galeri' => 'array',
             'urutan' => 'integer',
             'aktif' => 'boolean',
         ];
@@ -117,6 +119,58 @@ class KwtLokasi extends Model
         }
 
         return $placeholder;
+    }
+
+    /**
+     * Daftar URL foto galeri kegiatan yang siap dipakai di <img>.
+     *
+     * @return list<string>
+     */
+    public function getGaleriSrcAttribute(): array
+    {
+        return array_column($this->galeri_items, 'url');
+    }
+
+    /**
+     * Daftar item galeri kegiatan terstruktur (url, judul, keterangan).
+     * Mendukung entri string path biasa maupun array asosiatif.
+     *
+     * @return list<array{url: string, judul: string|null, keterangan: string|null}>
+     */
+    public function getGaleriItemsAttribute(): array
+    {
+        $items = is_array($this->galeri) ? $this->galeri : [];
+        $hasil = [];
+
+        foreach ($items as $item) {
+            if (is_array($item)) {
+                $foto = trim((string) ($item['foto'] ?? $item['url'] ?? ''));
+                $judul = filled($item['judul'] ?? null) ? trim((string) $item['judul']) : null;
+                $keterangan = filled($item['keterangan'] ?? $item['deskripsi'] ?? null)
+                    ? trim((string) ($item['keterangan'] ?? $item['deskripsi']))
+                    : null;
+            } else {
+                $foto = trim((string) $item);
+                $judul = null;
+                $keterangan = null;
+            }
+
+            if ($foto === '') {
+                continue;
+            }
+
+            if (Str::startsWith($foto, ['http://', 'https://', '//', 'data:'])) {
+                $hasil[] = ['url' => $foto, 'judul' => $judul, 'keterangan' => $keterangan];
+
+                continue;
+            }
+
+            if (Storage::disk('public')->exists($foto)) {
+                $hasil[] = ['url' => Storage::disk('public')->url($foto), 'judul' => $judul, 'keterangan' => $keterangan];
+            }
+        }
+
+        return $hasil;
     }
 
     /**

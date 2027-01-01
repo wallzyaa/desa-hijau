@@ -8,7 +8,7 @@
     $lokasi = trim((string) config('desa_hijau.alamat')) ?: 'Kec. Sukatani, Kab. Purwakarta';
 @endphp
 
-<footer class="mt-14 border-t border-[#0B1C14] bg-[#112A1E] text-white">
+<footer class="mt-6 border-t border-[#0B1C14] bg-[#112A1E] text-white">
     <x-container class="py-10">
         <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div>

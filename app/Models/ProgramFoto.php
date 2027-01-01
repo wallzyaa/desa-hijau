@@ -107,7 +107,9 @@ class ProgramFoto extends Model
         $urls = [];
 
         foreach ($items as $item) {
-            $foto = trim((string) $item);
+            $foto = is_array($item)
+                ? trim((string) ($item['foto'] ?? $item['url'] ?? ''))
+                : trim((string) $item);
 
             if ($foto === '') {
                 continue;
@@ -125,6 +127,48 @@ class ProgramFoto extends Model
         }
 
         return $urls;
+    }
+
+    /**
+     * Daftar item galeri kegiatan terstruktur (url, judul, keterangan).
+     * Mendukung entri string path biasa maupun array asosiatif.
+     *
+     * @return list<array{url: string, judul: string|null, keterangan: string|null}>
+     */
+    public function getGaleriItemsAttribute(): array
+    {
+        $items = is_array($this->galeri) ? $this->galeri : [];
+        $hasil = [];
+
+        foreach ($items as $item) {
+            if (is_array($item)) {
+                $foto = trim((string) ($item['foto'] ?? $item['url'] ?? ''));
+                $judul = filled($item['judul'] ?? null) ? trim((string) $item['judul']) : null;
+                $keterangan = filled($item['keterangan'] ?? $item['deskripsi'] ?? null)
+                    ? trim((string) ($item['keterangan'] ?? $item['deskripsi']))
+                    : null;
+            } else {
+                $foto = trim((string) $item);
+                $judul = null;
+                $keterangan = null;
+            }
+
+            if ($foto === '') {
+                continue;
+            }
+
+            if (Str::startsWith($foto, ['http://', 'https://', '//', 'data:'])) {
+                $hasil[] = ['url' => $foto, 'judul' => $judul, 'keterangan' => $keterangan];
+
+                continue;
+            }
+
+            if (Storage::disk('public')->exists($foto)) {
+                $hasil[] = ['url' => Storage::disk('public')->url($foto), 'judul' => $judul, 'keterangan' => $keterangan];
+            }
+        }
+
+        return $hasil;
     }
 
     /**

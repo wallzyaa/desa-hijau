@@ -151,7 +151,6 @@ class KwtLokasiTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder([
                 'Kenali tanaman di sekitar desa kita',
-                'Lahan KWT',
                 'KWT Melati',
                 'KWT Rosella',
                 'KWT Dahlia',

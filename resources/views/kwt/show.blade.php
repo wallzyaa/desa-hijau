@@ -107,8 +107,16 @@
                 @endif
             </aside>
         </div>
+    </x-container>
 
-        <div class="mt-8 flex justify-center">
+    <x-activity-gallery
+        :items="$lokasi->galeri_items"
+        judul="Foto Kegiatan"
+        :pengantar="'Dokumentasi kegiatan '.$lokasi->nama.' bersama warga Desa Sukajaya.'"
+        :konteks="$lokasi->nama" />
+
+    <x-container class="py-5 sm:py-6">
+        <div class="flex justify-center">
             <x-button :href="route('home').'#kwt'" variant="outline">Kembali ke beranda</x-button>
         </div>
     </x-container>
