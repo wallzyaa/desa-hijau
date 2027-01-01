@@ -11,7 +11,7 @@ Route::get('/', function () {
         ->orderByRaw('status = ? desc', [Plant::STATUS_SUDAH])
         ->orderByDesc('created_at')
         ->orderBy('nama_tanaman')
-        ->take(4)
+        ->take(3)
         ->get();
 
     $slides = HeroSlide::query()->aktif()->urut()->get();

@@ -2,7 +2,6 @@
 
 @php
     $famili = trim((string) $plant->famili);
-    $genus = $plant->genus;
     $tanpaFoto = str_ends_with($plant->foto_src, 'placeholder-tanaman.svg');
 
     // Ringkasan deskripsi: maksimal ~180 karakter, dipotong di akhir kalimat atau batas kata.
@@ -30,59 +29,49 @@
     }
 @endphp
 
-{{-- Pita atas halaman detail: teks kiri dan foto kanan berdampingan 50/50 mulai lg, keduanya di dalam x-container. --}}
-<section class="border-b border-[#0B1C14] bg-[#112A1E]" aria-label="Ringkasan tanaman">
-    <x-container class="lg:grid lg:grid-cols-2 lg:items-center lg:gap-10 lg:pb-10 lg:pt-24">
-        {{-- Foto: di HP selebar layar di atas teks; di desktop kartu terpisah di kolom kanan. --}}
-        <div class="relative -mx-4 aspect-[4/3] overflow-hidden bg-white ring-1 ring-white/15 shadow-lg shadow-black/25 sm:-mx-6 lg:order-2 lg:mx-0 lg:h-[420px] lg:aspect-auto lg:rounded-2xl">
-            @if ($tanpaFoto)
-                <img src="{{ $plant->foto_src }}"
-                     alt="Foto {{ $plant->nama_tanaman }} belum tersedia"
-                     loading="eager"
-                     fetchpriority="high"
-                     class="absolute inset-0 h-full w-full object-contain p-4 sm:p-6">
-            @else
-                <img src="{{ $plant->foto_src }}"
-                     alt="Foto {{ $plant->nama_tanaman }}"
-                     loading="eager"
-                     fetchpriority="high"
-                     class="absolute inset-0 h-full w-full object-cover"
-                     onerror="this.onerror=null;this.src='{{ asset('images/placeholder-tanaman.svg') }}';">
+{{-- Pita atas halaman detail: split 50:50 selebar layar di desktop; foto penuh di kanan menempel tepi. --}}
+<section class="w-full border-b border-[#0B1C14] bg-[#112A1E] lg:grid lg:min-h-[420px] lg:grid-cols-2" aria-label="Ringkasan tanaman">
+    {{-- Foto: di HP selebar layar (260px) di atas teks; di desktop memenuhi penuh setengah kanan. --}}
+    <div class="relative h-[260px] w-full overflow-hidden {{ $tanpaFoto ? 'bg-green-50' : 'bg-[#0B1C14]' }} lg:order-2 lg:h-full lg:min-h-[420px]">
+        @if ($tanpaFoto)
+            <img src="{{ $plant->foto_src }}"
+                 alt="Foto {{ $plant->nama_tanaman }} belum tersedia"
+                 loading="eager"
+                 fetchpriority="high"
+                 class="h-full w-full object-contain">
+        @else
+            <img src="{{ $plant->foto_src }}"
+                 alt="Foto {{ $plant->nama_tanaman }}"
+                 loading="eager"
+                 fetchpriority="high"
+                 class="h-full w-full object-cover"
+                 onerror="this.onerror=null;this.src='{{ asset('images/placeholder-tanaman.svg') }}';">
+        @endif
+    </div>
+
+    {{-- Teks: di tengah secara vertikal, rata kiri, tepi kiri sejajar container navbar. --}}
+    <div class="flex items-center px-4 py-6 sm:px-6 lg:order-1 lg:ml-auto lg:w-full lg:max-w-[40rem] lg:pb-12 lg:pl-8 lg:pr-10 lg:pt-24">
+        <div class="w-full lg:max-w-[34rem]">
+            <h1 class="text-2xl font-light leading-tight text-white sm:text-3xl lg:text-5xl">{{ $plant->nama_tanaman }}</h1>
+
+            @if ($plant->nama_ilmiah)
+                <p class="mt-1 text-base font-light italic text-white/80 sm:text-lg lg:text-xl">{{ $plant->nama_ilmiah }}</p>
             @endif
-        </div>
 
-        {{-- Teks: tepi kiri mengikuti padding x-container sehingga sejajar navbar. --}}
-        <div class="py-4 pb-6 sm:py-5 lg:order-1 lg:py-0">
-            <div class="lg:max-w-[34rem]">
-                <div class="mb-3">
-                    <x-back-link :gelap="true" />
-                </div>
+            @if ($ringkas !== '')
+                <p class="mt-3 text-sm font-light leading-relaxed text-white/85 sm:text-base">{{ $ringkas }}</p>
+            @endif
 
-                @if ($famili !== '')
-                    <p class="text-sm italic text-[#A7F3D0]">{{ $famili }}@if ($genus) › {{ $genus }}@endif</p>
-                @endif
+            @if ($famili !== '')
+                <x-classification :plant="$plant" :gelap="true" class="mt-4" />
+            @endif
 
-                <div class="mt-2 flex flex-wrap items-center gap-2">
-                    <x-badge :class="$plant->kategori_badge_class">{{ $plant->kategori }}</x-badge>
-                    <x-badge :class="$plant->status_badge_class">
-                        <span class="h-1.5 w-1.5 shrink-0 rounded-full {{ $plant->status_dot_class }}" aria-hidden="true"></span>{{ $plant->status }}
-                    </x-badge>
-                </div>
-
-                <h1 class="mt-2 text-2xl font-bold leading-tight text-white sm:text-3xl lg:text-5xl">{{ $plant->nama_tanaman }}</h1>
-
-                @if ($plant->nama_ilmiah)
-                    <p class="mt-1 text-base italic text-white/80 sm:text-lg lg:text-xl">{{ $plant->nama_ilmiah }}</p>
-                @endif
-
-                @if ($ringkas !== '')
-                    <p class="mt-3 text-sm leading-relaxed text-white/85 sm:text-base">{{ $ringkas }}</p>
-                @endif
-
-                @if ($famili !== '')
-                    <x-classification :plant="$plant" :gelap="true" class="mt-4" />
-                @endif
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+                <x-badge :class="$plant->kategori_badge_class">{{ $plant->kategori }}</x-badge>
+                <x-badge :class="$plant->status_badge_class">
+                    <span class="h-1.5 w-1.5 shrink-0 rounded-full {{ $plant->status_dot_class }}" aria-hidden="true"></span>{{ $plant->status }}
+                </x-badge>
             </div>
         </div>
-    </x-container>
+    </div>
 </section>

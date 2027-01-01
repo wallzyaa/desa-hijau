@@ -35,7 +35,7 @@
             </p>
         @endif
 
-        <h3 class="mt-1.5 text-xl font-bold leading-snug text-[#14532D] sm:text-2xl">
+        <h3 class="mt-1.5 text-xl font-normal leading-snug text-[#14532D] sm:text-2xl">
             <a href="{{ $detailHref }}"
                class="transition-colors group-hover:text-[#C25934] after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14532D]">
                 {{ $lokasi->nama }}
@@ -43,7 +43,7 @@
         </h3>
 
         @if (filled($lokasi->deskripsi))
-            <p class="mt-2.5 text-sm leading-relaxed text-[#526358] sm:text-base">{{ $lokasi->deskripsi }}</p>
+            <p class="mt-2.5 text-sm font-light leading-relaxed text-[#526358] sm:text-base">{{ $lokasi->deskripsi }}</p>
         @endif
 
         <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">

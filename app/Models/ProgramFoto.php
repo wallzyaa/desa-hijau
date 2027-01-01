@@ -22,12 +22,16 @@ class ProgramFoto extends Model
         'judul',
         'deskripsi',
         'penjelasan',
+        'konten',
         'galeri',
         'penulis',
+        'tanggal_kegiatan',
     ];
 
     protected $casts = [
+        'konten' => 'array',
         'galeri' => 'array',
+        'tanggal_kegiatan' => 'date',
     ];
 
     /**
@@ -80,6 +84,86 @@ class ProgramFoto extends Model
         $dariConfig = static::kegiatanUntuk((string) $this->kunci)['deskripsi'] ?? null;
 
         return filled($dariConfig) ? (string) $dariConfig : null;
+    }
+
+    /**
+     * Tanggal kegiatan terformat huruf kapital bahasa Indonesia, atau null bila kosong.
+     */
+    public function getTanggalTampilAttribute(): ?string
+    {
+        if (! $this->tanggal_kegiatan) {
+            return null;
+        }
+
+        return Str::upper($this->tanggal_kegiatan->locale('id')->translatedFormat('j F Y'));
+    }
+
+    /**
+     * Blok konten terstruktur (paragraf & gambar) untuk halaman detail program kerja.
+     * Jika kolom konten kosong tetapi penjelasan lama terisi, konversi otomatis menjadi
+     * blok paragraf agar data lama tetap tampil utuh.
+     *
+     * @return list<array{type: 'paragraf', teks: string}|array{type: 'gambar', url: string, keterangan: string|null}>
+     */
+    public function getKontenBlokAttribute(): array
+    {
+        $items = is_array($this->konten) ? $this->konten : [];
+        $blok = [];
+
+        foreach ($items as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            $tipe = (string) ($item['type'] ?? '');
+            $data = is_array($item['data'] ?? null) ? $item['data'] : [];
+
+            if ($tipe === 'paragraf') {
+                $teks = trim((string) ($data['teks'] ?? ''));
+                if ($teks !== '') {
+                    $blok[] = ['type' => 'paragraf', 'teks' => $teks];
+                }
+            } elseif ($tipe === 'gambar') {
+                $foto = $data['foto'] ?? null;
+                if (is_array($foto)) {
+                    $foto = reset($foto);
+                }
+                $foto = trim((string) $foto);
+                if ($foto === '') {
+                    continue;
+                }
+
+                $url = null;
+                if (Str::startsWith($foto, ['http://', 'https://', '//', 'data:'])) {
+                    $url = $foto;
+                } elseif (Storage::disk('public')->exists($foto)) {
+                    $url = Storage::disk('public')->url($foto);
+                }
+
+                if ($url) {
+                    $keterangan = filled($data['keterangan'] ?? null) ? trim((string) $data['keterangan']) : null;
+                    $blok[] = ['type' => 'gambar', 'url' => $url, 'keterangan' => $keterangan];
+                }
+            }
+        }
+
+        if ($blok !== []) {
+            return $blok;
+        }
+
+        $penjelasan = trim((string) $this->penjelasan);
+        if ($penjelasan === '') {
+            return [];
+        }
+
+        foreach (preg_split('/\r?\n\s*\r?\n/u', $penjelasan) ?: [] as $paragraf) {
+            $teks = trim($paragraf);
+            if ($teks !== '') {
+                $blok[] = ['type' => 'paragraf', 'teks' => $teks];
+            }
+        }
+
+        return $blok;
     }
 
     /**

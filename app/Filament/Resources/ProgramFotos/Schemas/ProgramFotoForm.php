@@ -2,7 +2,11 @@
 
 namespace App\Filament\Resources\ProgramFotos\Schemas;
 
+use App\Models\ProgramFoto;
 use App\Support\PlantPhoto;
+use Filament\Forms\Components\Builder;
+use Filament\Forms\Components\Builder\Block;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
@@ -19,17 +23,17 @@ class ProgramFotoForm
         return $schema
             ->components([
                 Section::make('Kartu Program Kerja Desa Hijau')
-                    ->description('Atur foto, judul, dan deskripsi yang tampil di beranda.')
+                    ->description('Atur foto utama, judul, dan deskripsi singkat yang tampil di beranda dan header halaman detail.')
                     ->icon(Heroicon::OutlinedPhoto)
                     ->schema([
                         TextInput::make('judul')
                             ->label('Judul program kerja')
                             ->maxLength(255)
-                            ->helperText('Tampil sebagai judul kartu. Kosongkan jika ingin memakai teks bawaan.'),
+                            ->helperText('Tampil sebagai judul kartu dan judul halaman detail. Kosongkan jika ingin memakai teks bawaan.'),
                         Textarea::make('deskripsi')
                             ->label('Deskripsi program kerja')
                             ->rows(3)
-                            ->helperText('Tampil sebagai penjelasan singkat di bawah judul.')
+                            ->helperText('Satu atau dua kalimat singkat. Tampil di kartu beranda dan di bawah judul halaman detail. Kosongkan bila tidak ingin ditampilkan di halaman detail.')
                             ->columnSpanFull(),
                         FileUpload::make('foto')
                             ->label('Foto program kerja')
@@ -38,19 +42,78 @@ class ProgramFotoForm
                             ->directory('program')
                             ->visibility('public')
                             ->maxSize(8192)
-                            ->helperText('Disarankan foto landscape (rasio 4:3). Kosongkan untuk memakai ikon bawaan.')
+                            ->helperText('Foto utama program kerja (disarankan landscape). Kosongkan untuk memakai ikon bawaan di kartu beranda.')
                             ->saveUploadedFileUsing(fn (UploadedFile $file): ?string => app(PlantPhoto::class)->store($file, 1200, 'program'))
                             ->columnSpanFull(),
                     ]),
 
                 Section::make('Halaman Detail Program Kerja')
-                    ->description('Atur penjelasan lengkap, galeri foto kegiatan, dan penulis/pelaksana yang tampil saat kartu dibuka.')
+                    ->description('Atur tanggal kegiatan, penulis/pelaksana, deskripsi lengkap (blok teks dan gambar), serta galeri foto kegiatan.')
                     ->icon(Heroicon::OutlinedDocumentText)
                     ->schema([
-                        Textarea::make('penjelasan')
-                            ->label('Deskripsi penjelasan lengkap')
-                            ->rows(6)
-                            ->helperText('Tampil di halaman detail program kerja. Kosongkan jika ingin memakai deskripsi singkat.')
+                        DatePicker::make('tanggal_kegiatan')
+                            ->label('Tanggal kegiatan')
+                            ->displayFormat('d F Y')
+                            ->helperText('Opsional. Tampil di atas judul halaman detail dengan huruf kapital.'),
+                        TextInput::make('penulis')
+                            ->label('Penulis / pelaksana program kerja')
+                            ->maxLength(255)
+                            ->helperText('Contoh: KKN UNSIKA 2027. Tampil sebagai "OLEH [NAMA]" di bawah header.'),
+                        Builder::make('konten')
+                            ->label('Deskripsi lengkap (paragraf & gambar)')
+                            ->blocks([
+                                Block::make('paragraf')
+                                    ->label('Paragraf teks')
+                                    ->icon(Heroicon::OutlinedBars3BottomLeft)
+                                    ->schema([
+                                        Textarea::make('teks')
+                                            ->label('Isi paragraf')
+                                            ->rows(4)
+                                            ->required(),
+                                    ]),
+                                Block::make('gambar')
+                                    ->label('Gambar sisipan')
+                                    ->icon(Heroicon::OutlinedPhoto)
+                                    ->schema([
+                                        FileUpload::make('foto')
+                                            ->label('Gambar')
+                                            ->image()
+                                            ->required()
+                                            ->disk('public')
+                                            ->directory('program/konten')
+                                            ->visibility('public')
+                                            ->maxSize(8192)
+                                            ->helperText('Disarankan gambar landscape.')
+                                            ->saveUploadedFileUsing(fn (UploadedFile $file): ?string => app(PlantPhoto::class)->store($file, 1200, 'program/konten')),
+                                        TextInput::make('keterangan')
+                                            ->label('Keterangan gambar (opsional)')
+                                            ->maxLength(255),
+                                    ]),
+                            ])
+                            ->formatStateUsing(function ($state, ?ProgramFoto $record): array {
+                                if (is_array($state) && $state !== []) {
+                                    return $state;
+                                }
+
+                                $penjelasan = trim((string) ($record?->penjelasan ?? ''));
+                                if ($penjelasan === '') {
+                                    return [];
+                                }
+
+                                return collect(preg_split('/\r?\n\s*\r?\n/u', $penjelasan) ?: [])
+                                    ->map(fn (string $paragraf): string => trim($paragraf))
+                                    ->filter()
+                                    ->map(fn (string $teks): array => [
+                                        'type' => 'paragraf',
+                                        'data' => ['teks' => $teks],
+                                    ])
+                                    ->values()
+                                    ->all();
+                            })
+                            ->reorderable()
+                            ->collapsible()
+                            ->addActionLabel('Tambah paragraf atau gambar')
+                            ->helperText('Tambahkan blok teks atau gambar di antara paragraf, lalu seret untuk mengatur urutannya. Paragraf pertama otomatis ditampilkan sedikit lebih besar.')
                             ->columnSpanFull(),
                         Repeater::make('galeri')
                             ->label('Foto-foto kegiatan')
@@ -99,11 +162,6 @@ class ProgramFotoForm
                             ->collapsible()
                             ->defaultItems(0)
                             ->addActionLabel('Tambah foto kegiatan')
-                            ->columnSpanFull(),
-                        TextInput::make('penulis')
-                            ->label('Penulis / pelaksana program kerja')
-                            ->maxLength(255)
-                            ->helperText('Contoh: Divisi Lingkungan KKN atau nama penanggung jawab kegiatan.')
                             ->columnSpanFull(),
                     ]),
             ]);

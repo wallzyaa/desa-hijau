@@ -28,25 +28,33 @@
 
             <x-info-block jenis="syarat_tumbuh" judul="Syarat tumbuh" :isi="$plant->syarat_tumbuh" :rich="true" />
 
-            <div>
-                <x-info-block jenis="masa_panen" judul="Masa panen" :isi="$plant->masa_panen" :rich="true" />
-                @if ($adaHst)
-                    <p class="mt-1.5 text-xs leading-relaxed text-gray-500">
-                        HST = hari setelah tanam (pindah tanam), bukan setelah semai. Semua waktu adalah perkiraan, tergantung varietas, lingkungan, dan teknik budidaya.
-                    </p>
-                @endif
-            </div>
+            @if (filled($plant->masa_panen) || $adaHst)
+                <x-info-block jenis="masa_panen" judul="Masa panen">
+                    @if (filled($plant->masa_panen))
+                        <x-rich-text :teks="$plant->masa_panen" />
+                    @endif
+                    @if ($adaHst)
+                        <p class="mt-2.5 border-t border-[#DCE5DC]/70 pt-2 text-xs leading-relaxed text-gray-500">
+                            HST = hari setelah tanam (pindah tanam), bukan setelah semai. Semua waktu adalah perkiraan, tergantung varietas, lingkungan, dan teknik budidaya.
+                        </p>
+                    @endif
+                </x-info-block>
+            @endif
 
             <x-info-block jenis="cara_tanam" judul="Cara tanam" :isi="$plant->cara_tanam" :rich="true" />
 
-            <div>
-                <x-info-block jenis="perawatan" judul="Perawatan" :isi="$plant->perawatan" :rich="true" />
-                @if ($adaDosisLahan)
-                    <p class="mt-1.5 text-xs leading-relaxed text-gray-500">
-                        Dosis per hektare berlaku untuk lahan. Untuk pot, ikuti takaran pada label pupuk.
-                    </p>
-                @endif
-            </div>
+            @if (filled($plant->perawatan) || $adaDosisLahan)
+                <x-info-block jenis="perawatan" judul="Perawatan">
+                    @if (filled($plant->perawatan))
+                        <x-rich-text :teks="$plant->perawatan" />
+                    @endif
+                    @if ($adaDosisLahan)
+                        <p class="mt-2.5 border-t border-[#DCE5DC]/70 pt-2 text-xs leading-relaxed text-gray-500">
+                            Dosis per hektare berlaku untuk lahan. Untuk pot, ikuti takaran pada label pupuk.
+                        </p>
+                    @endif
+                </x-info-block>
+            @endif
 
             <x-info-block jenis="ciri_ciri" judul="Ciri-ciri" :isi="$plant->ciri_ciri" :rich="true" class="lg:col-span-2" />
 
@@ -69,7 +77,7 @@
         <x-plant-identity :plant="$plant" />
 
         @if ($plant->kategori === 'Tanaman Obat')
-            <p class="mt-4 rounded-xl bg-sky-50 px-4 py-3 text-xs leading-relaxed text-sky-900">
+            <p class="mt-4 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs leading-relaxed text-sky-900">
                 Informasi ini bersifat umum dan bukan pengganti saran tenaga kesehatan.
             </p>
         @endif
@@ -79,7 +87,7 @@
         <x-related-plants :plant="$plant" />
 
         <div class="mt-8 flex justify-center">
-            <x-button :href="route('plants.index')" variant="outline">Lihat semua tanaman</x-button>
+            <x-button :href="route('home')" variant="outline">Kembali ke Beranda</x-button>
         </div>
     </x-container>
 @endsection

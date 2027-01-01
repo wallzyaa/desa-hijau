@@ -223,7 +223,7 @@ class KwtLokasiTest extends TestCase
         $this->assertStringNotContainsString('Hubungi via WhatsApp', $heroHtml);
         $this->assertStringNotContainsString('Lihat di Google Maps', $heroHtml);
         $this->assertStringNotContainsString('Kembali ke beranda', $heroHtml);
-        $this->assertStringContainsString('Dusun Timur', $heroHtml);
+        $this->assertStringNotContainsString('Dusun Timur', $heroHtml);
         $this->assertStringContainsString('KWT Melati', $heroHtml);
         $this->assertStringContainsString('Ringkasan singkat KWT Melati.', $heroHtml);
     }

@@ -38,18 +38,17 @@ class DetailLayoutTest extends TestCase
             ->assertOk()
             ->assertSee('max-w-7xl', false)
             ->assertDontSee('max-w-3xl', false)
-            // Pita atas: dua kolom 50/50, teks & foto sama-sama di dalam x-container.
-            ->assertSee('lg:grid lg:grid-cols-2 lg:items-center lg:gap-10', false)
-            ->assertSee('lg:h-[420px]', false)
-            ->assertSee('lg:rounded-2xl', false)
+            // Pita atas: split 50:50 selebar layar, foto penuh di kanan menempel tepi tanpa kartu/rounded/bayangan.
+            ->assertSee('lg:grid lg:min-h-[420px] lg:grid-cols-2', false)
+            ->assertSee('lg:h-full lg:min-h-[420px]', false)
             ->assertSee('lg:order-2', false)
             ->assertSee('lg:order-1', false)
             ->assertSee('lg:max-w-[34rem]', false)
             // Blok info: 1 kolom di HP, 2 kolom mulai lg; Ciri-ciri mengisi penuh.
             ->assertSee('grid grid-cols-1 gap-3 lg:grid-cols-2', false)
             ->assertSee('lg:col-span-2', false)
-            // Bagian terkait: 2/3/4 kolom selebar kontainer.
-            ->assertSee('mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4', false);
+            // Bagian terkait: di dalam kartu; 1 kartu tampil grid biasa.
+            ->assertSee('grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4', false);
     }
 
     public function test_urutan_blok_detail_tidak_berubah(): void
@@ -69,39 +68,19 @@ class DetailLayoutTest extends TestCase
                 'Bagian yang dimanfaatkan',
                 'Estimasi panen',
                 'Tanaman sekeluarga',
-                'Lihat semua tanaman',
+                'Kembali ke Beranda',
             ])
             ->assertDontSee('Beli bibit');
     }
 
-    public function test_tombol_kembali_ke_halaman_sebelumnya_di_situs(): void
-    {
-        $jahe = $this->buatJahe();
-
-        $this->get('/tanaman?kategori=Sayuran');
-
-        $this->get('/tanaman/'.$jahe->slug)
-            ->assertOk()
-            ->assertSee('Kembali')
-            ->assertSee('href="'.url('/tanaman?kategori=Sayuran').'"', false);
-    }
-
-    public function test_tombol_kembali_kalau_datang_dari_beranda(): void
-    {
-        $jahe = $this->buatJahe();
-
-        $this->withHeader('referer', url('/'))
-            ->get('/tanaman/'.$jahe->slug)
-            ->assertOk()
-            ->assertSee('href="'.url('/').'"', false);
-    }
-
-    public function test_tombol_kembali_ke_katalog_kalau_dibuka_langsung_tanpa_halaman_sebelumnya(): void
+    public function test_tombol_kembali_atas_dihapus_dan_tombol_bawah_tetap_ada(): void
     {
         $jahe = $this->buatJahe();
 
         $this->get('/tanaman/'.$jahe->slug)
             ->assertOk()
-            ->assertSee('href="'.route('plants.index').'"', false);
+            ->assertDontSee('>Kembali<', false)
+            ->assertSee('Kembali ke Beranda')
+            ->assertSee('href="'.route('home').'"', false);
     }
 }

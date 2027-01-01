@@ -6,8 +6,8 @@
     @if ($slides->isEmpty())
         <section class="bg-gradient-to-b from-green-900 to-green-800">
             <x-container class="flex min-h-[360px] flex-col justify-end py-8 text-white sm:min-h-[420px] lg:h-[72vh] lg:min-h-[560px] lg:py-24">
-                <h1 class="max-w-md text-3xl font-bold leading-tight sm:text-5xl lg:max-w-[38rem] lg:text-6xl">Kenali tanaman di sekitar desa kita</h1>
-                <p class="mt-3 max-w-md text-sm text-green-50 sm:text-base lg:max-w-[36rem] lg:text-lg">Kenali jenis dan status tanam tanaman di Sukajaya.</p>
+                <h1 class="max-w-md text-3xl font-normal leading-tight sm:text-5xl lg:max-w-[38rem] lg:text-6xl">Kenali tanaman di sekitar desa kita</h1>
+                <p class="mt-3 max-w-md text-sm font-light text-green-50 sm:text-base lg:max-w-[36rem] lg:text-lg">Kenali jenis dan status tanam tanaman di Sukajaya.</p>
                 <x-button :href="route('plants.index')" variant="white" class="mt-5 w-full sm:w-auto sm:self-start lg:mt-6">Lihat katalog tanaman</x-button>
             </x-container>
         </section>
@@ -27,8 +27,8 @@
 
             <div class="pointer-events-none absolute inset-0">
                 <x-container class="flex h-full flex-col justify-end pb-14 text-white sm:pb-16 lg:pb-24">
-                    <h1 class="max-w-md text-3xl font-bold leading-tight sm:text-5xl lg:max-w-[38rem] lg:text-6xl">Kenali tanaman di sekitar desa kita</h1>
-                    <p class="mt-3 max-w-md text-sm text-green-50 sm:text-base lg:max-w-[36rem] lg:text-lg">Kenali jenis dan status tanam tanaman di Sukajaya.</p>
+                    <h1 class="max-w-md text-3xl font-normal leading-tight sm:text-5xl lg:max-w-[38rem] lg:text-6xl">Kenali tanaman di sekitar desa kita</h1>
+                    <p class="mt-3 max-w-md text-sm font-light text-green-50 sm:text-base lg:max-w-[36rem] lg:text-lg">Kenali jenis dan status tanam tanaman di Sukajaya.</p>
                     <x-button :href="route('plants.index')" variant="white" class="pointer-events-auto mt-5 w-full sm:w-auto sm:self-start lg:mt-6">Lihat katalog tanaman</x-button>
                 </x-container>
             </div>
@@ -68,10 +68,10 @@
         <section id="program" class="border-y border-[#0B1C14] bg-[#112A1E] py-16 md:py-24" aria-label="{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}">
             <x-container>
                 <div class="mx-auto max-w-2xl text-center">
-                    <h2 class="text-2xl font-bold text-white sm:text-3xl lg:text-4xl">{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}</h2>
+                    <h2 class="text-2xl font-normal text-white sm:text-3xl lg:text-4xl">{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}</h2>
 
                     @if (filled($program['pengantar'] ?? null))
-                        <p class="mt-2 text-sm leading-relaxed text-white/80 sm:text-base">{{ $program['pengantar'] }}</p>
+                        <p class="mt-2 text-sm font-light leading-relaxed text-white/80 sm:text-base">{{ $program['pengantar'] }}</p>
                     @endif
                 </div>
 
@@ -92,23 +92,15 @@
 
     <x-container class="pb-4 pt-10 sm:pb-6 sm:pt-12">
         <div class="mx-auto max-w-2xl text-center">
-            <h2 class="text-2xl font-bold text-green-900 sm:text-3xl lg:text-4xl">Tanaman unggulan</h2>
-
-            @if ($unggulan->isNotEmpty())
-                <p class="mt-2 text-sm text-gray-600 sm:text-base">
-                    {{ $unggulan->every(fn ($p) => $p->status === \App\Models\Plant::STATUS_SUDAH)
-                        ? 'Pilihan tanaman yang sudah ditanam warga.'
-                        : 'Pilihan tanaman di Desa Hijau.' }}
-                </p>
-            @endif
+            <h2 class="text-2xl font-normal text-green-900 sm:text-3xl lg:text-4xl">Tanaman unggulan</h2>
         </div>
 
         @if ($unggulan->isEmpty())
-            <p class="mt-4 rounded-2xl border border-dashed border-green-200 bg-green-50/50 p-6 text-center text-sm text-gray-600">
+            <p class="mt-5 rounded-2xl border border-dashed border-green-200 bg-green-50/50 p-6 text-center text-sm text-gray-600">
                 Belum ada tanaman untuk ditampilkan.
             </p>
         @else
-            <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <div class="mx-auto mt-6 grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
                 @foreach ($unggulan as $plant)
                     <x-plant-card :plant="$plant" />
                 @endforeach

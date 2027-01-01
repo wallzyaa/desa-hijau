@@ -25,17 +25,17 @@
             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full {{ $kelasIkon }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">{!! $ikon !!}</svg>
             </span>
-            <h2 class="text-base font-semibold text-[#14532D]">{{ $judul }}</h2>
+            <h2 class="text-base font-normal text-[#14532D]">{{ $judul }}</h2>
         </div>
 
         @if (! $slot->isEmpty())
-            <div class="mt-2.5 text-base leading-relaxed text-[#163020]">{{ $slot }}</div>
+            <div class="mt-2.5 text-[17px] font-light leading-relaxed text-[#163020]">{{ $slot }}</div>
         @elseif ($rich)
-            <div class="mt-2.5 text-base leading-relaxed text-[#163020]">
+            <div class="mt-2.5 text-[17px] font-light leading-relaxed text-[#163020]">
                 <x-rich-text :teks="$isi" />
             </div>
         @else
-            <p class="mt-2.5 text-base leading-relaxed text-[#163020]">{!! nl2br(e($isi)) !!}</p>
+            <p class="mt-2.5 text-[17px] font-light leading-relaxed text-[#163020]">{!! nl2br(e($isi)) !!}</p>
         @endif
     </section>
 @endif

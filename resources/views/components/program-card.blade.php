@@ -18,10 +18,10 @@
         </div>
 
         <div class="flex flex-1 flex-col p-4 sm:p-5">
-            <h3 class="text-base font-bold leading-snug text-[#14532D]{{ filled($href) ? ' group-hover:underline' : '' }}">{{ $judul }}</h3>
+            <h3 class="text-base font-normal leading-snug text-[#14532D]{{ filled($href) ? ' group-hover:underline' : '' }}">{{ $judul }}</h3>
 
             @if (filled($deskripsi))
-                <p class="mt-1.5 text-sm leading-relaxed text-[#526358]">{{ $deskripsi }}</p>
+                <p class="mt-1.5 text-sm font-light leading-relaxed text-[#526358]">{{ $deskripsi }}</p>
             @endif
 
             @if (filled($href))
@@ -41,10 +41,10 @@
         </span>
 
         <div class="flex min-w-0 flex-1 flex-col">
-            <h3 class="text-base font-bold leading-snug text-[#14532D]{{ filled($href) ? ' group-hover:underline' : '' }}">{{ $judul }}</h3>
+            <h3 class="text-base font-normal leading-snug text-[#14532D]{{ filled($href) ? ' group-hover:underline' : '' }}">{{ $judul }}</h3>
 
             @if (filled($deskripsi))
-                <p class="mt-1.5 text-sm leading-relaxed text-[#526358]">{{ $deskripsi }}</p>
+                <p class="mt-1.5 text-sm font-light leading-relaxed text-[#526358]">{{ $deskripsi }}</p>
             @endif
 
             @if (filled($href))

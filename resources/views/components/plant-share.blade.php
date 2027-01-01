@@ -11,7 +11,7 @@
 <section {{ $attributes->merge(['class' => 'mt-6 rounded-2xl border border-[#DCE5DC] bg-white p-4 sm:p-5']) }} aria-label="Bagikan tanaman" data-plant-share>
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div class="min-w-0 flex-1">
-            <h2 class="text-base font-bold text-[#14532D]">Bagikan tanaman</h2>
+            <h2 class="text-base font-normal text-[#14532D]">Bagikan tanaman</h2>
             <p class="mt-1 text-sm text-[#526358]">Bagikan informasi {{ $plant->nama_tanaman }} ke warga atau pindai QR code di samping.</p>
 
             <div class="mt-3 flex flex-wrap gap-2">

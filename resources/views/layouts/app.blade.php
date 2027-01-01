@@ -43,7 +43,7 @@
 <body class="flex min-h-full flex-col bg-[#F7F8F4] text-[#163020] antialiased">
     <x-navbar />
 
-    <main class="flex-1 {{ request()->routeIs('home', 'plants.show', 'program.show') ? '' : 'pt-20' }}">
+    <main class="flex-1 {{ request()->routeIs('home', 'plants.show', 'program.show', 'kwt.show') ? '' : 'pt-20' }}">
         @yield('content')
     </main>
 

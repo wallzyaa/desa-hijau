@@ -232,7 +232,7 @@ class PlantBrowseTest extends TestCase
                 'Tips budidaya',
                 'Bagian yang dimanfaatkan',
                 'Estimasi panen',
-                'Lihat semua tanaman',
+                'Kembali ke Beranda',
             ]);
     }
 
@@ -247,16 +247,16 @@ class PlantBrowseTest extends TestCase
             ->assertDontSee('Informasi ini bersifat umum dan bukan pengganti saran tenaga kesehatan.');
     }
 
-    public function test_beranda_menampilkan_empat_unggulan_dengan_yang_sudah_ditanam_didahulukan(): void
+    public function test_beranda_menampilkan_tiga_unggulan_dengan_yang_sudah_ditanam_didahulukan(): void
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Terong Ungu')
-            ->assertSee('Tomat')
             ->assertSee('Cabai Rawit')
             ->assertSee('Jahe Emprit')
+            ->assertSee('Terong Ungu')
+            ->assertDontSee('Tomat')
             ->assertDontSee('Kumis Kucing')
-            ->assertSee('Pilihan tanaman yang sudah ditanam warga.');
+            ->assertDontSee('Pilihan tanaman yang sudah ditanam warga.');
     }
 
     public function test_beranda_tidak_merujuk_hero_jpg_kalau_file_tidak_ada(): void

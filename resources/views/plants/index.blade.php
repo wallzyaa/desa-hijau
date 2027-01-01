@@ -4,7 +4,7 @@
 
 @section('content')
     <x-container class="py-5 sm:py-8">
-        <h1 class="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">Katalog Tanaman</h1>
+        <h1 class="text-2xl font-normal tracking-tight text-gray-900 sm:text-3xl">Katalog Tanaman</h1>
 
         <form method="GET" action="{{ route('plants.index') }}" role="search" class="mt-4">
             @if ($kategori)

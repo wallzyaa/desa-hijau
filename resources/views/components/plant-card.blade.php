@@ -14,7 +14,7 @@
     </a>
 
     <div class="p-3 sm:p-4">
-        <h3 class="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-gray-900 sm:text-base">
+        <h3 class="line-clamp-2 min-h-[2.5rem] text-sm font-normal leading-snug text-gray-900 sm:text-base">
             <a href="{{ route('plants.show', $plant) }}"
                class="hover:text-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700">{{ $plant->nama_tanaman }}</a>
         </h3>

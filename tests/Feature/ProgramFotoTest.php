@@ -220,14 +220,17 @@ class ProgramFotoTest extends TestCase
             ->assertSee('id="program"', false)
             ->assertSee(route('program.show', 'biopori'), false);
 
-        // Halaman detail menampilkan penjelasan, semua foto galeri, penulis, dan tombol kembali ke #program.
+        // Halaman detail menampilkan penjelasan lama, semua foto galeri, penulis "OLEH ...", dan tombol kembali ke #program.
         $this->get(route('program.show', 'biopori'))
             ->assertOk()
             ->assertSee('Biopori')
             ->assertSee('Penjelasan lengkap pembuatan lubang biopori bersama warga.')
             ->assertSee(Storage::disk('public')->url('program/galeri/foto-1.jpg'), false)
             ->assertSee(Storage::disk('public')->url('program/galeri/foto-2.jpg'), false)
+            ->assertSee('OLEH')
             ->assertSee('Divisi Lingkungan KKN')
+            ->assertDontSee('Tentang Biopori')
+            ->assertDontSee('Penulis / Pelaksana')
             ->assertSee('href="'.route('home').'#program"', false);
 
         // Program yang tidak ada di config mengembalikan 404.
@@ -244,7 +247,29 @@ class ProgramFotoTest extends TestCase
 
         Livewire::test(EditProgramFoto::class, ['record' => $program->getRouteKey()])
             ->fillForm([
-                'penjelasan' => 'Sosialisasi pemilahan sampah organik dan anorganik.',
+                'tanggal_kegiatan' => '2027-01-15',
+                'deskripsi' => 'Ringkasan singkat pemilahan sampah desa.',
+                'konten' => [
+                    'block-1' => [
+                        'type' => 'paragraf',
+                        'data' => [
+                            'teks' => 'Sosialisasi pemilahan sampah organik dan anorganik.',
+                        ],
+                    ],
+                    'block-2' => [
+                        'type' => 'gambar',
+                        'data' => [
+                            'foto' => [UploadedFile::fake()->image('sisipan.jpg', 1200, 800)],
+                            'keterangan' => 'Suasana sosialisasi bersama warga.',
+                        ],
+                    ],
+                    'block-3' => [
+                        'type' => 'paragraf',
+                        'data' => [
+                            'teks' => 'Paragraf kedua mengenai tindak lanjut kegiatan.',
+                        ],
+                    ],
+                ],
                 'galeri' => [
                     'item-1' => [
                         'foto' => [UploadedFile::fake()->image('kegiatan.jpg', 1200, 800)],
@@ -259,8 +284,17 @@ class ProgramFotoTest extends TestCase
 
         $program->refresh();
 
-        $this->assertSame('Sosialisasi pemilahan sampah organik dan anorganik.', $program->penjelasan);
+        $this->assertSame('2027-01-15', $program->tanggal_kegiatan?->toDateString());
         $this->assertSame('Tim KKN Sukajaya', $program->penulis);
+        $this->assertCount(3, $program->konten);
+        $paragrafBlocks = collect($program->konten)->where('type', 'paragraf')->values();
+        $gambarBlock = collect($program->konten)->firstWhere('type', 'gambar');
+        $this->assertCount(2, $paragrafBlocks);
+        $this->assertSame('Sosialisasi pemilahan sampah organik dan anorganik.', $paragrafBlocks[0]['data']['teks']);
+        $this->assertSame('Paragraf kedua mengenai tindak lanjut kegiatan.', $paragrafBlocks[1]['data']['teks']);
+        $this->assertNotNull($gambarBlock);
+        $this->assertSame('Suasana sosialisasi bersama warga.', $gambarBlock['data']['keterangan']);
+        Storage::disk('public')->assertExists($gambarBlock['data']['foto']);
         $this->assertCount(1, $program->galeri);
         $this->assertSame('Edukasi Pilah Sampah', $program->galeri[0]['judul']);
         $this->assertSame('Warga mengikuti sosialisasi pemilahan sampah di balai desa.', $program->galeri[0]['keterangan']);
@@ -268,6 +302,13 @@ class ProgramFotoTest extends TestCase
 
         $this->get(route('program.show', 'pemilahan'))
             ->assertOk()
+            ->assertSee('15 JANUARI 2027')
+            ->assertSee('Ringkasan singkat pemilahan sampah desa.')
+            ->assertSee('OLEH')
+            ->assertSee('Tim KKN Sukajaya')
+            ->assertSee('Sosialisasi pemilahan sampah organik dan anorganik.')
+            ->assertSee('Suasana sosialisasi bersama warga.')
+            ->assertSee('Paragraf kedua mengenai tindak lanjut kegiatan.')
             ->assertSee('Edukasi Pilah Sampah')
             ->assertSee('Warga mengikuti sosialisasi pemilahan sampah di balai desa.');
     }
