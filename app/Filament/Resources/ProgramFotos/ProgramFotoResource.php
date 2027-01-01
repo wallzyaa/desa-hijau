@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ProgramFotos;
 
+use App\Filament\Resources\ProgramFotos\Pages\CreateProgramFoto;
 use App\Filament\Resources\ProgramFotos\Pages\EditProgramFoto;
 use App\Filament\Resources\ProgramFotos\Pages\ListProgramFotos;
 use App\Filament\Resources\ProgramFotos\Schemas\ProgramFotoForm;
@@ -27,16 +28,6 @@ class ProgramFotoResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
-    public static function canCreate(): bool
-    {
-        return false;
-    }
-
-    public static function canDelete($record): bool
-    {
-        return false;
-    }
-
     public static function form(Schema $schema): Schema
     {
         return ProgramFotoForm::configure($schema);
@@ -58,6 +49,7 @@ class ProgramFotoResource extends Resource
     {
         return [
             'index' => ListProgramFotos::route('/'),
+            'create' => CreateProgramFoto::route('/create'),
             'edit' => EditProgramFoto::route('/{record}/edit'),
         ];
     }

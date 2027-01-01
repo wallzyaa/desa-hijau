@@ -18,6 +18,8 @@ class ProgramFoto extends Model
 
     protected $fillable = [
         'kunci',
+        'ikon',
+        'urutan',
         'foto',
         'judul',
         'deskripsi',
@@ -29,10 +31,33 @@ class ProgramFoto extends Model
     ];
 
     protected $casts = [
+        'urutan' => 'integer',
         'konten' => 'array',
         'galeri' => 'array',
         'tanggal_kegiatan' => 'date',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (ProgramFoto $program): void {
+            if (blank($program->kunci)) {
+                $base = Str::slug((string) ($program->judul ?: 'program')) ?: 'program';
+                $kunci = $base;
+                $i = 2;
+
+                while (static::query()->where('kunci', $kunci)->exists()) {
+                    $kunci = "{$base}-{$i}";
+                    $i++;
+                }
+
+                $program->kunci = $kunci;
+            }
+
+            if (blank($program->urutan)) {
+                $program->urutan = ((int) static::query()->max('urutan')) + 1;
+            }
+        });
+    }
 
     /**
      * URL foto siap pakai di <img>, atau null kalau belum ada foto / file hilang.
@@ -276,16 +301,72 @@ class ProgramFoto extends Model
     }
 
     /**
+     * Daftar item Program Kerja yang ditampilkan di beranda:
+     * semua item config (dengan override dari DB) ditambah item baru dari DB
+     * yang dibuat bebas oleh admin.
+     *
+     * @return \Illuminate\Support\Collection<int, array<string, mixed>>
+     */
+    public static function daftarBeranda(): \Illuminate\Support\Collection
+    {
+        $configItems = collect(config('desa_hijau.program.kegiatan', []));
+        if ($configItems->isEmpty()) {
+            return collect();
+        }
+
+        $semuaDb = static::query()->orderBy('urutan')->orderBy('id')->get();
+        $petaDb = $semuaDb->keyBy('kunci');
+        $configKunci = $configItems->pluck('kunci')->filter()->values()->all();
+
+        $hasil = collect();
+
+        foreach ($configItems as $kegiatan) {
+            $kunci = (string) ($kegiatan['kunci'] ?? '');
+            $baris = $petaDb->get($kunci);
+
+            $hasil->push([
+                'kunci' => $kunci,
+                'ikon' => $baris?->ikon ?: ($kegiatan['ikon'] ?? 'tunas'),
+                'judul' => $baris?->judul_tampil ?? ($kegiatan['judul'] ?? ''),
+                'deskripsi' => $baris?->deskripsi_tampil ?? ($kegiatan['deskripsi'] ?? null),
+                'foto' => $baris?->foto_src,
+            ]);
+        }
+
+        foreach ($semuaDb as $baris) {
+            if (in_array($baris->kunci, $configKunci, true)) {
+                continue;
+            }
+
+            $hasil->push([
+                'kunci' => $baris->kunci,
+                'ikon' => $baris->ikon ?: 'tunas',
+                'judul' => $baris->judul_tampil,
+                'deskripsi' => $baris->deskripsi_tampil,
+                'foto' => $baris->foto_src,
+            ]);
+        }
+
+        return $hasil;
+    }
+
+    /**
      * Buat baris kosong untuk setiap kegiatan di config kalau belum ada.
      * Dipakai halaman admin supaya semua kegiatan langsung bisa diunggah fotonya.
      */
     public static function pastikanBaris(): void
     {
-        foreach (config('desa_hijau.program.kegiatan', []) as $kegiatan) {
+        foreach (config('desa_hijau.program.kegiatan', []) as $idx => $kegiatan) {
             $kunci = trim((string) ($kegiatan['kunci'] ?? ''));
 
             if ($kunci !== '') {
-                static::firstOrCreate(['kunci' => $kunci]);
+                static::firstOrCreate(
+                    ['kunci' => $kunci],
+                    [
+                        'ikon' => $kegiatan['ikon'] ?? 'tunas',
+                        'urutan' => $idx + 1,
+                    ],
+                );
             }
         }
     }

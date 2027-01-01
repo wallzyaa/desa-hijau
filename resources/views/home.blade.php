@@ -75,10 +75,9 @@
     @endif
 
     @php($program = config('desa_hijau.program', []))
+    @php($daftarProgram = \App\Models\ProgramFoto::daftarBeranda())
 
-    @if (! empty($program['kegiatan']))
-        @php($programFoto = \App\Models\ProgramFoto::untukProgram())
-
+    @if ($daftarProgram->isNotEmpty())
         <section id="program" class="border-y border-[#0B1C14] bg-brand-dark py-16 md:py-24" aria-label="{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}">
             <x-container>
                 <div class="mx-auto max-w-2xl text-center">
@@ -90,13 +89,12 @@
                 </div>
 
                 <div class="mt-8 grid grid-cols-1 gap-4 md:mt-10 md:grid-cols-3 md:gap-5">
-                    @foreach ($program['kegiatan'] as $kegiatan)
-                        @php($barisProgram = $programFoto->get($kegiatan['kunci'] ?? ''))
+                    @foreach ($daftarProgram as $kegiatan)
                         <x-program-card
                             :ikon="$kegiatan['ikon'] ?? null"
-                            :judul="$barisProgram?->judul_tampil ?? ($kegiatan['judul'] ?? '')"
-                            :deskripsi="$barisProgram?->deskripsi_tampil ?? ($kegiatan['deskripsi'] ?? null)"
-                            :foto="$barisProgram?->foto_src"
+                            :judul="$kegiatan['judul']"
+                            :deskripsi="$kegiatan['deskripsi']"
+                            :foto="$kegiatan['foto']"
                             :href="filled($kegiatan['kunci'] ?? null) ? route('program.show', $kegiatan['kunci']) : null" />
                     @endforeach
                 </div>

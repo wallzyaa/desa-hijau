@@ -312,4 +312,38 @@ class ProgramFotoTest extends TestCase
             ->assertSee('Edukasi Pilah Sampah')
             ->assertSee('Warga mengikuti sosialisasi pemilahan sampah di balai desa.');
     }
+
+    public function test_admin_bisa_menambah_dan_menghapus_program_kerja_baru(): void
+    {
+        $this->actingAs($this->admin());
+
+        Livewire::test(\App\Filament\Resources\ProgramFotos\Pages\CreateProgramFoto::class)
+            ->fillForm([
+                'judul' => 'Bank Sampah Digital',
+                'deskripsi' => 'Program pengelolaan bank sampah berbasis aplikasi.',
+                'ikon' => 'daur_ulang',
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $baru = ProgramFoto::where('kunci', 'bank-sampah-digital')->firstOrFail();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Bank Sampah Digital')
+            ->assertSee(route('program.show', $baru->kunci), false);
+
+        $this->get(route('program.show', $baru->kunci))
+            ->assertOk()
+            ->assertSee('Bank Sampah Digital')
+            ->assertSee('Program pengelolaan bank sampah berbasis aplikasi.');
+
+        $baru->delete();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('Bank Sampah Digital');
+
+        $this->get(route('program.show', 'bank-sampah-digital'))->assertNotFound();
+    }
 }

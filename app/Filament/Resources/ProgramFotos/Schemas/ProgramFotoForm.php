@@ -9,6 +9,7 @@ use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -29,7 +30,17 @@ class ProgramFotoForm
                         TextInput::make('judul')
                             ->label('Judul program kerja')
                             ->maxLength(255)
+                            ->required(fn (string $operation): bool => $operation === 'create')
                             ->helperText('Tampil sebagai judul kartu dan judul halaman detail. Kosongkan jika ingin memakai teks bawaan.'),
+                        Select::make('ikon')
+                            ->label('Ikon cadangan')
+                            ->options([
+                                'tunas' => 'Tunas (tanaman)',
+                                'tetesan' => 'Tetesan (air/biopori)',
+                                'daur_ulang' => 'Daur ulang (sampah)',
+                            ])
+                            ->default('tunas')
+                            ->helperText('Dipakai di kartu beranda bila foto utama belum diunggah.'),
                         Textarea::make('deskripsi')
                             ->label('Deskripsi program kerja')
                             ->rows(3)
