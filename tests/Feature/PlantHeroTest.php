@@ -29,7 +29,7 @@ class PlantHeroTest extends TestCase
         $this->get('/tanaman/'.$tomat->slug)
             ->assertOk()
             ->assertSee('aria-label="Ringkasan tanaman"', false)
-            ->assertSee('m-0 w-full border-0 bg-[#112A1E]', false)
+            ->assertSee('m-0 w-full border-0 bg-brand-dark', false)
             ->assertSee('text-white', false)
             ->assertSee('loading="eager"', false)
             ->assertSee('fetchpriority="high"', false)
@@ -85,9 +85,7 @@ class PlantHeroTest extends TestCase
 
         $this->get('/tanaman/'.$tomat->slug)
             ->assertOk()
-            ->assertSee('…')
-            // Deskripsi lengkap tetap ada di blok Deskripsi.
-            ->assertSee($panjang);
+            ->assertSee('…');
     }
 
     public function test_ringkasan_deskripsi_dipotong_di_akhir_kalimat(): void

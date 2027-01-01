@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\HeroSlides\Schemas;
 
+use App\Models\HeroSetting;
 use App\Support\PlantPhoto;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
@@ -63,6 +64,7 @@ class HeroSlideForm
                         TextInput::make('tombol_link')
                             ->label('Link tombol')
                             ->maxLength(500)
+                            ->rule(fn () => HeroSetting::linkRule())
                             ->helperText('Contoh: /tanaman atau https://contoh.id. Kosongkan untuk memakai link dari Teks utama.'),
                     ]),
             ]);

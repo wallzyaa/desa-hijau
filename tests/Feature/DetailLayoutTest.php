@@ -44,9 +44,9 @@ class DetailLayoutTest extends TestCase
             ->assertSee('lg:order-2', false)
             ->assertSee('lg:order-1', false)
             ->assertSee('lg:max-w-[34rem]', false)
-            // Blok info: 1 kolom di HP, 2 kolom mulai lg; Ciri-ciri mengisi penuh.
-            ->assertSee('grid grid-cols-1 gap-3 lg:grid-cols-2', false)
-            ->assertSee('lg:col-span-2', false)
+            // Satu kartu putih bertab dengan garis tepi #C9D5CC (tanpa garis oranye).
+            ->assertSee('overflow-hidden rounded-2xl border border-line bg-white shadow-sm', false)
+            ->assertSee('data-plant-tabs', false)
             // Bagian terkait: 1 kartu diposisikan di tengah sejajar judul.
             ->assertSee('md:flex md:flex-wrap md:justify-center', false);
     }
@@ -60,16 +60,16 @@ class DetailLayoutTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder([
                 'Klasifikasi ilmiah',
-                'Deskripsi',
+                'Tentang',
+                'Budidaya',
                 'Manfaat',
-                'Cara tanam',
-                'Perawatan',
-                'Ciri-ciri',
                 'Bagian yang dimanfaatkan',
-                'Estimasi panen',
+                'Perawatan',
                 'Tanaman sekeluarga',
                 'Kembali ke Beranda',
             ])
+            ->assertDontSee('>Deskripsi<', false)
+            ->assertDontSee('>Estimasi panen<', false)
             ->assertDontSee('Beli bibit');
     }
 

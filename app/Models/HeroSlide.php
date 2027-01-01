@@ -96,11 +96,13 @@ class HeroSlide extends Model
     {
         $utama ??= HeroSetting::utama();
 
+        $link = trim((string) $this->tombol_link);
+
         return [
             'judul' => filled($this->judul) ? trim((string) $this->judul) : $utama->judul_tampil,
             'deskripsi' => filled($this->deskripsi) ? trim((string) $this->deskripsi) : $utama->deskripsi_tampil,
             'tombol_teks' => filled($this->tombol_teks) ? trim((string) $this->tombol_teks) : $utama->tombol_teks_tampil,
-            'tombol_link' => filled($this->tombol_link) ? trim((string) $this->tombol_link) : $utama->tombol_link_tampil,
+            'tombol_link' => $link !== '' && HeroSetting::adalahLinkAman($link) ? $link : $utama->tombol_link_tampil,
         ];
     }
 }

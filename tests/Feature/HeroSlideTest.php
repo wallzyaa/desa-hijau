@@ -230,7 +230,7 @@ class HeroSlideTest extends TestCase
             'judul' => 'Judul Slide Khusus',
             'deskripsi' => 'Deskripsi khusus slide satu.',
             'tombol_teks' => 'Jelajahi',
-            'tombol_link' => '/tentang',
+            'tombol_link' => '/#program',
         ]);
 
         $this->buatSlide([
@@ -247,7 +247,7 @@ class HeroSlideTest extends TestCase
             ->assertSee('Judul Slide Khusus')
             ->assertSee('Deskripsi khusus slide satu.')
             ->assertSee('Jelajahi')
-            ->assertSee('href="/tentang"', false)
+            ->assertSee('href="/#program"', false)
             ->assertSee('Judul Utama Desa')
             ->assertSee('Deskripsi utama desa.')
             ->assertSee('Tombol Utama')
@@ -291,5 +291,20 @@ class HeroSlideTest extends TestCase
         $this->assertSame('Teks Utama Baru', $utama->judul);
         $this->assertSame('Deskripsi utama baru.', $utama->deskripsi);
         $this->assertSame('Lihat Semua', $utama->tombol_teks);
+
+        // Link tidak aman (javascript:) ditolak pada slide maupun teks utama.
+        Livewire::test(EditHeroSlide::class, ['record' => $slide->getRouteKey()])
+            ->fillForm(['tombol_link' => 'javascript:alert(1)'])
+            ->call('save')
+            ->assertHasFormErrors(['tombol_link']);
+
+        Livewire::test(\App\Filament\Resources\HeroSlides\Pages\ListHeroSlides::class)
+            ->callAction('teks_utama', [
+                'judul' => 'Teks Utama Baru',
+                'deskripsi' => 'Deskripsi utama baru.',
+                'tombol_teks' => 'Lihat Semua',
+                'tombol_link' => 'javascript:alert(1)',
+            ])
+            ->assertHasActionErrors(['tombol_link']);
     }
 }

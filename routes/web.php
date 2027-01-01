@@ -44,8 +44,6 @@ Route::get('/program/{kunci}', function (string $kunci) {
     ]);
 })->name('program.show');
 
-Route::get('/tentang', fn () => view('about'))->name('about');
-
 /*
 |--------------------------------------------------------------------------
 | QR code tanaman (admin)

@@ -275,4 +275,60 @@ class KwtLokasiTest extends TestCase
             ->call('save')
             ->assertHasFormErrors(['whatsapp']);
     }
+
+    public function test_detail_kwt_menampilkan_info_singkat_galeri_dan_tanaman_pilihan(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('kwt/galeri/g1.jpg', 'x');
+        Storage::disk('public')->put('kwt/galeri/g2.jpg', 'x');
+
+        $kwt = KwtLokasi::create([
+            'nama' => 'KWT Tulip',
+            'deskripsi' => 'Kebun percontohan warga.',
+            'penjelasan' => 'Penjelasan KWT Tulip.',
+            'tahun_berdiri' => '2021',
+            'jumlah_anggota' => '25 orang',
+            'ketua' => 'Ibu Rina',
+            'jadwal_kegiatan' => 'Setiap Sabtu pagi',
+            'galeri' => [
+                ['foto' => 'kwt/galeri/g1.jpg', 'judul' => 'Kerja Bakti', 'keterangan' => 'Membersihkan kebun bersama.'],
+                ['foto' => 'kwt/galeri/g2.jpg', 'judul' => 'Panen Sayur', 'keterangan' => 'Panen perdana kangkung.'],
+            ],
+            'aktif' => true,
+        ]);
+
+        $tanaman = \App\Models\Plant::create(['nama_tanaman' => 'Bayam', 'kategori' => 'Sayuran']);
+        $kwt->plants()->attach($tanaman->id);
+
+        $this->get(route('kwt.show', $kwt))
+            ->assertOk()
+            ->assertSeeInOrder([
+                'Tentang KWT Tulip',
+                '2021',
+                '25 orang',
+                'Ibu Rina',
+                'Setiap Sabtu pagi',
+                'Kontak &amp; Lokasi',
+                'Galeri Kegiatan',
+                'Kerja Bakti',
+                'Panen Sayur',
+                'Tanaman di Kebun Kami',
+                'Bayam',
+                'Kembali ke beranda',
+            ], false);
+    }
+
+    public function test_detail_kwt_menyembunyikan_info_singkat_galeri_dan_tanaman_bila_kosong(): void
+    {
+        $kwt = KwtLokasi::create([
+            'nama' => 'KWT Minimal',
+            'aktif' => true,
+        ]);
+
+        $this->get(route('kwt.show', $kwt))
+            ->assertOk()
+            ->assertDontSee('Tahun berdiri')
+            ->assertDontSee('Galeri Kegiatan')
+            ->assertDontSee('Tanaman di Kebun Kami');
+    }
 }

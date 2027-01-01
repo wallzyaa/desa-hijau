@@ -135,7 +135,7 @@ class PlantBrowseTest extends TestCase
     {
         $this->get('/tanaman')
             ->assertOk()
-            ->assertSee('overflow-hidden rounded-2xl border border-[#D1D9D3] bg-white shadow-sm transition-shadow duration-200 hover:shadow-[0_12px_28px_rgba(0,0,0,0.25)]', false)
+            ->assertSee('group block cursor-pointer overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(0,0,0,0.25)]', false)
             // Efek hijau saat hover dihapus.
             ->assertDontSee('hover:border-green-200', false)
             ->assertDontSee('hover:shadow-md', false)
@@ -166,17 +166,17 @@ class PlantBrowseTest extends TestCase
     {
         $plant = Plant::firstOrFail();
 
-        // Di beranda: Beranda aktif solid #14532D dengan garis bawah 2px, Katalog #1F2937 tanpa opacity.
+        // Di beranda: Beranda aktif solid brand dengan garis bawah 2px, Katalog ink tanpa opacity.
         $homeHtml = $this->get('/')->assertOk()->getContent();
-        $this->assertStringContainsString('text-[#14532D] underline decoration-[#14532D] decoration-2', $homeHtml);
-        $this->assertStringContainsString('text-[#1F2937]', $homeHtml);
+        $this->assertStringContainsString('text-brand underline decoration-brand decoration-2', $homeHtml);
+        $this->assertStringContainsString('text-ink', $homeHtml);
         $this->assertStringNotContainsString('bg-green-800 px-3 text-[13px] font-semibold text-white', $homeHtml);
 
-        // Di katalog dan detail: Katalog aktif (aria-current="page"), Beranda #1F2937.
+        // Di katalog dan detail: Katalog aktif (aria-current="page"), Beranda ink.
         foreach (['/tanaman', '/tanaman/'.$plant->slug] as $url) {
             $html = $this->get($url)->assertOk()->getContent();
             $this->assertMatchesRegularExpression('/href="[^"]*\/tanaman"[^>]*aria-current="page"/', $html);
-            $this->assertStringContainsString('text-[#1F2937]', $html);
+            $this->assertStringContainsString('text-ink', $html);
         }
     }
 
@@ -190,14 +190,12 @@ class PlantBrowseTest extends TestCase
 
         $this->get('/tanaman/'.$plant->slug)
             ->assertOk()
-            ->assertSee('Deskripsi')
             ->assertSee('Hanya deskripsi.')
+            ->assertDontSee('data-plant-tabs', false)
             ->assertDontSee('Manfaat')
-            ->assertDontSee('Cara tanam')
             ->assertDontSee('Perawatan')
-            ->assertDontSee('Ciri-ciri')
             ->assertDontSee('Bagian yang dimanfaatkan')
-            ->assertDontSee('Estimasi panen')
+            ->assertDontSee('>Estimasi panen<', false)
             ->assertDontSee('Beli bibit');
     }
 
@@ -219,21 +217,24 @@ class PlantBrowseTest extends TestCase
             ->assertDontSee('Beli bibit')
             ->assertDontSee('https://shopee.co.id/search?keyword=bibit%20jahe%20rimpang', false);
 
-        // Urutan blok info pada data lengkap (Terong Ungu).
+        // Urutan tab dan bagian info pada data lengkap (Terong Ungu).
         $this->get('/tanaman/terong-ungu')
             ->assertOk()
             ->assertSeeInOrder([
-                'Deskripsi',
+                'Tentang',
+                'Budidaya',
+                'Hama &amp; Penyakit',
                 'Manfaat',
-                'Syarat tumbuh',
-                'Masa panen',
-                'Perawatan',
-                'Hama dan penyakit',
-                'Tips budidaya',
                 'Bagian yang dimanfaatkan',
-                'Estimasi panen',
+                'Syarat tumbuh',
+                'Perawatan',
+                'Masa panen',
+                'Tips budidaya',
+                'Hama dan penyakit',
                 'Kembali ke Beranda',
-            ]);
+            ], false)
+            ->assertDontSee('>Deskripsi<', false)
+            ->assertDontSee('>Estimasi panen<', false);
     }
 
     public function test_catatan_tanaman_obat_hanya_muncul_untuk_kategori_tanaman_obat(): void
@@ -343,20 +344,12 @@ class PlantBrowseTest extends TestCase
             ->assertDontSee('Karawang')
             ->assertDontSee('halo@desahijau.test')
             ->assertDontSee('https://wa.me/628123456789', false)
-            ->assertDontSee('https://instagram.com/desahijau', false);
-
-        // Kontak & medsos lengkap tetap tampil di halaman Tentang & Kontak.
-        $this->get('/tentang')
-            ->assertOk()
-            ->assertSee('halo@desahijau.test')
-            ->assertSee('https://wa.me/628123456789', false)
-            ->assertSee('https://instagram.com/desahijau', false);
+            ->assertDontSee('https://instagram.com/desahijau', false)
+            ->assertDontSee('/tentang', false);
     }
 
-    public function test_halaman_tentang_dapat_dibuka(): void
+    public function test_halaman_tentang_sudah_dihapus(): void
     {
-        $this->get('/tentang')
-            ->assertOk()
-            ->assertSee('Tentang Desa Hijau Sukajaya');
+        $this->get('/tentang')->assertNotFound();
     }
 }

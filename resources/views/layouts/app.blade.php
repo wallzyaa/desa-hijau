@@ -40,7 +40,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="flex min-h-full flex-col bg-[#F7F8F4] text-[#163020] antialiased">
+<body class="flex min-h-full flex-col bg-surface text-ink antialiased">
     <x-navbar />
 
     <main class="flex-1 {{ request()->routeIs('home', 'plants.show', 'program.show', 'kwt.show') ? '' : 'pt-20' }}">
@@ -48,5 +48,6 @@
     </main>
 
     <x-footer />
+    <x-lightbox />
 </body>
 </html>

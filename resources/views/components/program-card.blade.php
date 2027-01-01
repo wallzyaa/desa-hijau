@@ -8,24 +8,24 @@
         default => '<circle cx="12" cy="12" r="9"/>',
     };
     $cardTag = filled($href) ? 'a' : 'article';
-    $hoverKelas = filled($href) ? ' group transition hover:-translate-y-0.5 hover:border-[#C25934] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white' : '';
+    $hoverKelas = filled($href) ? ' group transition hover:-translate-y-0.5 hover:border-accent hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white' : '';
 @endphp
 
 @if (filled($foto))
-    <{{ $cardTag }} @if (filled($href)) href="{{ $href }}" @endif {{ $attributes->merge(['class' => 'flex h-full flex-col overflow-hidden rounded-2xl border border-[#DCE5DC] border-b-[3px] border-b-[#C25934] bg-white'.$hoverKelas]) }}>
+    <{{ $cardTag }} @if (filled($href)) href="{{ $href }}" @endif {{ $attributes->merge(['class' => 'flex h-full flex-col overflow-hidden rounded-2xl border border-line border-b-[3px] border-b-accent bg-white'.$hoverKelas]) }}>
         <div class="aspect-[4/3] w-full overflow-hidden bg-green-100">
             <img src="{{ $foto }}" alt="Foto {{ $judul }}" loading="lazy" class="h-full w-full object-cover">
         </div>
 
         <div class="flex flex-1 flex-col p-4 sm:p-5">
-            <h3 class="text-base font-normal leading-snug text-[#14532D]{{ filled($href) ? ' group-hover:underline' : '' }}">{{ $judul }}</h3>
+            <h3 class="text-base font-normal leading-snug text-brand{{ filled($href) ? ' group-hover:underline' : '' }}">{{ $judul }}</h3>
 
             @if (filled($deskripsi))
-                <p class="mt-1.5 text-sm font-light leading-relaxed text-[#526358]">{{ $deskripsi }}</p>
+                <p class="mt-1.5 text-sm font-light leading-relaxed text-muted">{{ $deskripsi }}</p>
             @endif
 
             @if (filled($href))
-                <span class="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-semibold text-[#14532D] group-hover:text-[#C25934]">
+                <span class="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-semibold text-brand group-hover:text-accent">
                     Baca selengkapnya
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4 shrink-0" aria-hidden="true">
                         <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
@@ -35,20 +35,20 @@
         </div>
     </{{ $cardTag }}>
 @else
-    <{{ $cardTag }} @if (filled($href)) href="{{ $href }}" @endif {{ $attributes->merge(['class' => 'flex h-full gap-3 rounded-2xl border border-[#DCE5DC] border-b-[3px] border-b-[#C25934] bg-white p-4 sm:p-5 md:flex-col'.$hoverKelas]) }}>
+    <{{ $cardTag }} @if (filled($href)) href="{{ $href }}" @endif {{ $attributes->merge(['class' => 'flex h-full gap-3 rounded-2xl border border-line border-b-[3px] border-b-accent bg-white p-4 sm:p-5 md:flex-col'.$hoverKelas]) }}>
         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-800">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true">{!! $path !!}</svg>
         </span>
 
         <div class="flex min-w-0 flex-1 flex-col">
-            <h3 class="text-base font-normal leading-snug text-[#14532D]{{ filled($href) ? ' group-hover:underline' : '' }}">{{ $judul }}</h3>
+            <h3 class="text-base font-normal leading-snug text-brand{{ filled($href) ? ' group-hover:underline' : '' }}">{{ $judul }}</h3>
 
             @if (filled($deskripsi))
-                <p class="mt-1.5 text-sm font-light leading-relaxed text-[#526358]">{{ $deskripsi }}</p>
+                <p class="mt-1.5 text-sm font-light leading-relaxed text-muted">{{ $deskripsi }}</p>
             @endif
 
             @if (filled($href))
-                <span class="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-semibold text-[#14532D] group-hover:text-[#C25934]">
+                <span class="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-semibold text-brand group-hover:text-accent">
                     Baca selengkapnya
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4 shrink-0" aria-hidden="true">
                         <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />

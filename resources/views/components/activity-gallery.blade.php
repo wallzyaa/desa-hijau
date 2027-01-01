@@ -11,7 +11,7 @@
 @endphp
 
 @if (! empty($items))
-    <section class="border-y border-[#0B1C14] bg-[#112A1E] py-14 sm:py-16 lg:py-20" aria-label="{{ $judul }}">
+    <section class="border-y border-[#0B1C14] bg-brand-dark py-14 sm:py-16 lg:py-20" aria-label="{{ $judul }}">
         <x-container>
             <div class="mx-auto max-w-2xl text-center">
                 <h2 class="text-2xl font-normal text-white sm:text-3xl">{{ $judul }}</h2>
@@ -42,20 +42,27 @@
                         'w-full shrink-0 snap-center self-stretch md:h-full md:w-auto md:shrink' => $isCarousel,
                     ])>
                         <div class="aspect-[16/10] w-full shrink-0 overflow-hidden rounded-2xl bg-green-950/40">
-                            <img src="{{ $url }}"
-                                 alt="{{ $judulItem ?? $keteranganItem ?? "Dokumentasi {$konteks} ".($i + 1) }}"
-                                 loading="lazy"
-                                 class="h-full w-full object-cover">
+                            <button type="button"
+                                    data-lightbox-src="{{ $url }}"
+                                    data-lightbox-alt="{{ $judulItem ?? $keteranganItem ?? "Dokumentasi {$konteks} ".($i + 1) }}"
+                                    data-lightbox-caption="{{ trim(($judulItem ? $judulItem : '').($judulItem && $keteranganItem ? ' — ' : '').($keteranganItem ? $keteranganItem : '')) }}"
+                                    aria-label="Perbesar {{ $judulItem ?? "Dokumentasi {$konteks} ".($i + 1) }}"
+                                    class="block h-full w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                                <img src="{{ $url }}"
+                                     alt="{{ $judulItem ?? $keteranganItem ?? "Dokumentasi {$konteks} ".($i + 1) }}"
+                                     loading="lazy"
+                                     class="h-full w-full object-cover transition duration-300 hover:scale-[1.03]">
+                            </button>
                         </div>
 
                         <div class="relative z-10 mx-auto -mt-10 flex w-[88%] flex-1 flex-col items-center justify-center rounded-2xl bg-white px-5 pb-6 pt-5 text-center shadow-lg shadow-black/20 sm:px-6 sm:pb-7 sm:pt-6">
                             @if (filled($judulItem))
-                                <h3 class="text-base font-normal leading-snug text-[#14532D] sm:text-lg">{{ $judulItem }}</h3>
-                                <span class="mx-auto mt-2.5 block h-[3px] w-16 rounded-full bg-[#14532D]" aria-hidden="true"></span>
+                                <h3 class="text-base font-normal leading-snug text-brand sm:text-lg">{{ $judulItem }}</h3>
+                                <span class="mx-auto mt-2.5 block h-[3px] w-16 rounded-full bg-brand" aria-hidden="true"></span>
                             @endif
 
                             @if (filled($keteranganItem))
-                                <p @class(['text-sm font-light leading-relaxed text-[#526358]', 'mt-3' => filled($judulItem)])>{{ $keteranganItem }}</p>
+                                <p @class(['text-sm font-light leading-relaxed text-muted', 'mt-3' => filled($judulItem)])>{{ $keteranganItem }}</p>
                             @endif
                         </div>
                     </article>

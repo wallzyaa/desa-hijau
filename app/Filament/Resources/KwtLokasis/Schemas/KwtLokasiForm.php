@@ -7,6 +7,7 @@ use App\Support\PlantPhoto;
 use Closure;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -91,6 +92,43 @@ class KwtLokasiForm
                         Toggle::make('aktif')
                             ->label('Aktif')
                             ->default(true),
+                    ]),
+
+                Section::make('Info Singkat KWT')
+                    ->description('Informasi ringkas yang tampil di bawah bagian Tentang KWT. Semua opsional.')
+                    ->icon(Heroicon::OutlinedInformationCircle)
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('tahun_berdiri')
+                            ->label('Tahun berdiri')
+                            ->maxLength(20)
+                            ->placeholder('Contoh: 2021'),
+                        TextInput::make('jumlah_anggota')
+                            ->label('Jumlah anggota')
+                            ->maxLength(50)
+                            ->placeholder('Contoh: 25 orang'),
+                        TextInput::make('ketua')
+                            ->label('Ketua')
+                            ->maxLength(255)
+                            ->placeholder('Nama ketua KWT'),
+                        TextInput::make('jadwal_kegiatan')
+                            ->label('Jadwal kegiatan')
+                            ->maxLength(255)
+                            ->placeholder('Contoh: Setiap Sabtu pagi'),
+                    ]),
+
+                Section::make('Tanaman di Kebun Kami')
+                    ->description('Pilih tanaman dari Katalog Tanaman yang dibudidayakan di KWT ini (opsional).')
+                    ->icon(Heroicon::OutlinedSparkles)
+                    ->schema([
+                        Select::make('plants')
+                            ->label('Tanaman yang dibudidayakan')
+                            ->relationship('plants', 'nama_tanaman')
+                            ->multiple()
+                            ->preload()
+                            ->searchable()
+                            ->helperText('Boleh pilih lebih dari satu. Kosongkan bila belum ada data.')
+                            ->columnSpanFull(),
                     ]),
 
                 Section::make('Foto Kegiatan KWT')

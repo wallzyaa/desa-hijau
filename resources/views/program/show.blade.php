@@ -16,7 +16,7 @@
     @endphp
 
     {{-- 1. Header hijau tua selebar layar --}}
-    <section class="w-full bg-[#112A1E] pb-12 pt-28 text-center text-white sm:pb-14 sm:pt-32 lg:pb-16 lg:pt-36" aria-label="Header Program Kerja">
+    <section class="w-full bg-brand-dark pb-12 pt-28 text-center text-white sm:pb-14 sm:pt-32 lg:pb-16 lg:pt-36" aria-label="Header Program Kerja">
         <x-container>
             <div class="mx-auto max-w-3xl text-center">
                 @if ($tanggal)
@@ -42,8 +42,8 @@
     @if ($penulis)
         <div class="w-full bg-white py-5 text-center sm:py-6">
             <x-container>
-                <p class="text-xs font-medium uppercase tracking-[0.14em] text-[#526358] sm:text-[13px]">
-                    OLEH <span class="font-bold text-[#14532D]">{{ $penulis }}</span>
+                <p class="text-xs font-medium uppercase tracking-[0.14em] text-muted sm:text-[13px]">
+                    OLEH <span class="font-bold text-brand">{{ $penulis }}</span>
                 </p>
             </x-container>
         </div>
@@ -51,7 +51,7 @@
 
     {{-- 3. Foto utama selebar layar --}}
     @if ($fotoUtama)
-        <div class="w-full overflow-hidden bg-[#112A1E]">
+        <div class="w-full overflow-hidden bg-brand-dark">
             <img src="{{ $fotoUtama }}"
                  alt="Foto {{ $program->judul_tampil }}"
                  loading="eager"
@@ -69,19 +69,26 @@
                         @php($paragrafIndex++)
 
                         <p @class([
-                            'whitespace-pre-line font-light text-[#163020]',
+                            'whitespace-pre-line font-light text-ink',
                             'text-[18px] leading-[1.65] md:text-[21px] md:leading-[1.7]' => $isFirst,
                             'text-[16px] leading-[1.65] md:text-[18px] md:leading-[1.7]' => ! $isFirst,
                         ])>{{ $blok['teks'] }}</p>
                     @elseif ($blok['type'] === 'gambar')
                         <figure class="my-6 md:my-8">
-                            <img src="{{ $blok['url'] }}"
-                                 alt="{{ $blok['keterangan'] ?? 'Gambar '.$program->judul_tampil }}"
-                                 loading="lazy"
-                                 class="block w-full rounded-xl object-cover">
+                            <button type="button"
+                                    data-lightbox-src="{{ $blok['url'] }}"
+                                    data-lightbox-alt="{{ $blok['keterangan'] ?? 'Gambar '.$program->judul_tampil }}"
+                                    data-lightbox-caption="{{ $blok['keterangan'] ?? '' }}"
+                                    aria-label="Perbesar {{ $blok['keterangan'] ?? 'Gambar '.$program->judul_tampil }}"
+                                    class="block w-full cursor-zoom-in overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                                <img src="{{ $blok['url'] }}"
+                                     alt="{{ $blok['keterangan'] ?? 'Gambar '.$program->judul_tampil }}"
+                                     loading="lazy"
+                                     class="block w-full rounded-xl object-cover">
+                            </button>
 
                             @if (filled($blok['keterangan']))
-                                <figcaption class="mt-2.5 text-center text-sm text-[#526358]">
+                                <figcaption class="mt-2.5 text-center text-sm text-muted">
                                     {{ $blok['keterangan'] }}
                                 </figcaption>
                             @endif
@@ -101,7 +108,10 @@
 
     <x-container class="py-5 sm:py-6">
         <div class="flex justify-center">
-            <x-button :href="route('home').'#program'" variant="outline">Kembali ke beranda</x-button>
+            <a href="{{ route('home').'#program' }}"
+               class="inline-flex h-11 items-center justify-center rounded-full border border-brand bg-transparent px-6 text-sm font-medium text-brand transition hover:bg-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                Kembali ke beranda
+            </a>
         </div>
     </x-container>
 @endsection

@@ -57,6 +57,46 @@ class HeroSetting extends Model
 
     public function getTombolLinkTampilAttribute(): string
     {
-        return filled($this->tombol_link) ? trim((string) $this->tombol_link) : route('plants.index');
+        $link = trim((string) $this->tombol_link);
+
+        return $link !== '' && static::adalahLinkAman($link) ? $link : route('plants.index');
+    }
+
+    /**
+     * Validasi apakah tautan tombol aman: path internal ("/..." atau "#...")
+     * atau URL http/https yang valid.
+     */
+    public static function adalahLinkAman(string $nilai): bool
+    {
+        $teks = trim($nilai);
+
+        if ($teks === '') {
+            return true;
+        }
+
+        if (str_starts_with($teks, '//')) {
+            return false;
+        }
+
+        if (str_starts_with($teks, '/') || str_starts_with($teks, '#')) {
+            return true;
+        }
+
+        if (! filter_var($teks, FILTER_VALIDATE_URL)) {
+            return false;
+        }
+
+        $scheme = strtolower((string) parse_url($teks, PHP_URL_SCHEME));
+
+        return in_array($scheme, ['http', 'https'], true);
+    }
+
+    public static function linkRule(): \Closure
+    {
+        return static function (string $attribute, $value, \Closure $fail): void {
+            if (! static::adalahLinkAman((string) $value)) {
+                $fail('Masukkan path internal (mis. /tanaman) atau URL http/https yang valid.');
+            }
+        };
     }
 }

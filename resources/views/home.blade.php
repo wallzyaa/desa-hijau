@@ -79,7 +79,7 @@
     @if (! empty($program['kegiatan']))
         @php($programFoto = \App\Models\ProgramFoto::untukProgram())
 
-        <section id="program" class="border-y border-[#0B1C14] bg-[#112A1E] py-16 md:py-24" aria-label="{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}">
+        <section id="program" class="border-y border-[#0B1C14] bg-brand-dark py-16 md:py-24" aria-label="{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}">
             <x-container>
                 <div class="mx-auto max-w-2xl text-center">
                     <h2 class="text-2xl font-normal text-white sm:text-3xl lg:text-4xl">{{ $program['judul'] ?? 'Program Kerja Desa Hijau' }}</h2>

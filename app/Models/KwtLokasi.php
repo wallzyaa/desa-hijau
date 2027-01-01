@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -19,6 +20,10 @@ class KwtLokasi extends Model
         'slug',
         'deskripsi',
         'penjelasan',
+        'tahun_berdiri',
+        'jumlah_anggota',
+        'ketua',
+        'jadwal_kegiatan',
         'foto',
         'galeri',
         'lokasi_label',
@@ -53,6 +58,15 @@ class KwtLokasi extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    /**
+     * Daftar tanaman dari Katalog Tanaman yang dibudidayakan di KWT ini.
+     */
+    public function plants(): BelongsToMany
+    {
+        return $this->belongsToMany(Plant::class, 'kwt_lokasi_plant')
+            ->orderBy('nama_tanaman');
     }
 
     public static function uniqueSlug(string $nama, ?int $ignoreId = null): string

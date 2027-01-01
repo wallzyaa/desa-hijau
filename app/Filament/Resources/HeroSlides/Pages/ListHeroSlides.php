@@ -51,6 +51,7 @@ class ListHeroSlides extends ListRecords
                         ->label('Link tombol utama')
                         ->required()
                         ->maxLength(500)
+                        ->rule(fn () => HeroSetting::linkRule())
                         ->helperText('Contoh: /tanaman atau https://contoh.id.'),
                 ])
                 ->action(function (array $data): void {

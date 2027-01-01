@@ -12,7 +12,9 @@
 
 @if ($mode !== null && $daftar->isNotEmpty())
     <section class="mt-10" aria-label="{{ $mode === 'sekeluarga' ? 'Tanaman sekeluarga' : 'Tanaman lain' }}">
-        <h2 class="text-center text-[24px] font-normal text-green-900 md:text-[28px]">{{ $mode === 'sekeluarga' ? 'Tanaman sekeluarga' : 'Tanaman lain' }}</h2>
+        <div class="text-center">
+            <h2 class="text-center text-[24px] font-normal text-brand md:text-[28px]">{{ $mode === 'sekeluarga' ? 'Tanaman sekeluarga' : 'Tanaman lain' }}</h2>
+        </div>
 
         <div @if ($carouselId) id="{{ $carouselId }}" @endif
              @class([
@@ -42,8 +44,8 @@
                             aria-current="{{ $i === 0 ? 'true' : 'false' }}"
                             @class([
                                 'related-dot h-1.5 rounded-full transition-all',
-                                'w-5 bg-[#14532D]' => $i === 0,
-                                'w-1.5 bg-[#14532D]/30' => $i !== 0,
+                                'w-5 bg-brand' => $i === 0,
+                                'w-1.5 bg-brand/30' => $i !== 0,
                             ])></button>
                 @endforeach
             </div>
@@ -64,9 +66,9 @@
                         aktif = i;
                         dots.forEach((d, n) => {
                             d.classList.toggle('w-5', n === i);
-                            d.classList.toggle('bg-[#14532D]', n === i);
+                            d.classList.toggle('bg-brand', n === i);
                             d.classList.toggle('w-1.5', n !== i);
-                            d.classList.toggle('bg-[#14532D]/30', n !== i);
+                            d.classList.toggle('bg-brand/30', n !== i);
                             d.setAttribute('aria-current', n === i ? 'true' : 'false');
                         });
                     };
