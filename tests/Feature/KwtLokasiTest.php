@@ -191,14 +191,15 @@ class KwtLokasiTest extends TestCase
             'aktif' => true,
         ]);
 
-        // Kartu di beranda punya tautan ke halaman detail.
+        // Kartu di beranda punya id="kwt" dan tautan ke halaman detail.
         $this->get('/')
             ->assertOk()
+            ->assertSee('id="kwt"', false)
             ->assertSee(route('kwt.show', $kwt), false)
             ->assertSee('Baca selengkapnya');
 
         // Halaman detail menampilkan penjelasan lengkap, narahubung, link WhatsApp, dan Google Maps.
-        $this->get(route('kwt.show', $kwt))
+        $response = $this->get(route('kwt.show', $kwt))
             ->assertOk()
             ->assertSee('KWT Melati')
             ->assertSee('Penjelasan lengkap kegiatan budidaya dan jadwal perawatan KWT Melati.')
@@ -206,7 +207,26 @@ class KwtLokasiTest extends TestCase
             ->assertSee('Ibu Siti')
             ->assertSee('https://wa.me/6281234567890?text=', false)
             ->assertSee('Hubungi via WhatsApp')
-            ->assertSee('https://maps.google.com/?q=kwt-melati', false);
+            ->assertSee('https://maps.google.com/?q=kwt-melati', false)
+            ->assertSee('href="'.route('home').'#kwt"', false)
+            ->assertSee('Kembali ke beranda')
+            ->assertDontSee('Lihat katalog tanaman');
+
+        $html = $response->getContent();
+        $this->assertSame(1, substr_count($html, 'Hubungi via WhatsApp'));
+        $this->assertSame(1, substr_count($html, 'Lihat di Google Maps'));
+        $this->assertSame(1, substr_count($html, 'Kembali ke beranda'));
+
+        // Pastikan kartu atas hanya berisi label lokasi, nama, dan deskripsi (tanpa tombol aksi/kembali).
+        $matches = [];
+        $this->assertSame(1, preg_match('/<section[^>]*aria-label="Ringkasan Lahan KWT"[^>]*>(.*?)<\/section>/s', $html, $matches));
+        $heroHtml = $matches[1];
+        $this->assertStringNotContainsString('Hubungi via WhatsApp', $heroHtml);
+        $this->assertStringNotContainsString('Lihat di Google Maps', $heroHtml);
+        $this->assertStringNotContainsString('Kembali ke beranda', $heroHtml);
+        $this->assertStringContainsString('Dusun Timur', $heroHtml);
+        $this->assertStringContainsString('KWT Melati', $heroHtml);
+        $this->assertStringContainsString('Ringkasan singkat KWT Melati.', $heroHtml);
     }
 
     public function test_halaman_detail_kwt_nonaktif_mengembalikan_404_dan_fallback_deskripsi(): void
