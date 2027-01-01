@@ -36,14 +36,16 @@
                    @if (request()->routeIs('plants.*')) aria-current="page" @endif>
                     Katalog
                 </a>
-                <a href="{{ route('plants.index', ['fokus' => 1]) }}"
-                   aria-label="Cari tanaman"
-                   class="hidden h-11 w-11 items-center justify-center rounded-full text-[#14532d] transition hover:bg-[#14532d]/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14532d] sm:flex">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5" aria-hidden="true">
-                        <circle cx="11" cy="11" r="7" />
-                        <path d="m20 20-3.5-3.5" stroke-linecap="round" />
-                    </svg>
-                </a>
+                @unless (request()->routeIs('plants.index'))
+                    <a href="{{ route('plants.index', ['fokus' => 1]) }}"
+                       aria-label="Cari tanaman"
+                       class="hidden h-11 w-11 items-center justify-center rounded-full text-[#14532d] transition hover:bg-[#14532d]/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14532d] sm:flex">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+                        </svg>
+                    </a>
+                @endunless
                 <a href="{{ url('/admin') }}"
                    aria-label="Masuk admin"
                    title="Masuk admin"
