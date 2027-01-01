@@ -109,7 +109,7 @@
         </div>
 
         <div class="mt-8 flex justify-center">
-            <x-button :href="route('plants.index')" variant="outline">Lihat katalog tanaman</x-button>
+            <x-button :href="route('home').'#kwt'" variant="outline">Kembali ke beranda</x-button>
         </div>
     </x-container>
 @endsection
