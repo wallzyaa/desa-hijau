@@ -30,6 +30,19 @@ Route::get('/kwt/{kwtLokasi:slug}', function (KwtLokasi $kwtLokasi) {
     return view('kwt.show', ['lokasi' => $kwtLokasi]);
 })->name('kwt.show');
 
+Route::get('/program/{kunci}', function (string $kunci) {
+    $kegiatan = \App\Models\ProgramFoto::kegiatanUntuk($kunci);
+    abort_if($kegiatan === [], 404);
+
+    $program = \App\Models\ProgramFoto::query()->where('kunci', $kunci)->first()
+        ?? new \App\Models\ProgramFoto(['kunci' => $kunci]);
+
+    return view('program.show', [
+        'program' => $program,
+        'ikon' => $kegiatan['ikon'] ?? null,
+    ]);
+})->name('program.show');
+
 Route::get('/tentang', fn () => view('about'))->name('about');
 
 /*

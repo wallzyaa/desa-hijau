@@ -21,6 +21,13 @@ class ProgramFoto extends Model
         'foto',
         'judul',
         'deskripsi',
+        'penjelasan',
+        'galeri',
+        'penulis',
+    ];
+
+    protected $casts = [
+        'galeri' => 'array',
     ];
 
     /**
@@ -73,6 +80,51 @@ class ProgramFoto extends Model
         $dariConfig = static::kegiatanUntuk((string) $this->kunci)['deskripsi'] ?? null;
 
         return filled($dariConfig) ? (string) $dariConfig : null;
+    }
+
+    /**
+     * Penjelasan lengkap halaman detail: dari database, atau fallback ke deskripsi singkat.
+     */
+    public function getPenjelasanTampilAttribute(): ?string
+    {
+        $penjelasan = trim((string) $this->penjelasan);
+
+        if ($penjelasan !== '') {
+            return $penjelasan;
+        }
+
+        return $this->deskripsi_tampil;
+    }
+
+    /**
+     * Daftar URL foto galeri kegiatan yang siap dipakai di <img>.
+     *
+     * @return list<string>
+     */
+    public function getGaleriSrcAttribute(): array
+    {
+        $items = is_array($this->galeri) ? $this->galeri : [];
+        $urls = [];
+
+        foreach ($items as $item) {
+            $foto = trim((string) $item);
+
+            if ($foto === '') {
+                continue;
+            }
+
+            if (Str::startsWith($foto, ['http://', 'https://', '//', 'data:'])) {
+                $urls[] = $foto;
+
+                continue;
+            }
+
+            if (Storage::disk('public')->exists($foto)) {
+                $urls[] = Storage::disk('public')->url($foto);
+            }
+        }
+
+        return $urls;
     }
 
     /**
