@@ -23,16 +23,6 @@
 
             <div class="py-5 pb-6 lg:order-1 lg:py-0">
                 <div class="lg:max-w-[34rem]">
-                    <div class="mb-3">
-                        <a href="{{ route('home') }}"
-                           class="inline-flex items-center gap-1.5 rounded-full py-1 text-sm font-semibold text-white/90 transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4" aria-hidden="true">
-                                <path d="M19 12H5M11 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
-                            Kembali ke beranda
-                        </a>
-                    </div>
-
                     @if (filled($lokasi->lokasi_label))
                         <p class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#A7F3D0]">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3.5 w-3.5 shrink-0" aria-hidden="true">
