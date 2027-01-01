@@ -47,76 +47,67 @@
         @endif
     </div>
 
-    <x-container class="py-10 sm:py-12 lg:py-14">
-        <section class="w-full overflow-hidden rounded-2xl border border-[#DCE5DC] bg-white shadow-[0_14px_38px_-12px_rgba(17,42,30,0.18)]">
-            <div class="px-6 pb-7 pt-8 sm:px-10 sm:pb-8 sm:pt-10 lg:px-16 lg:pb-10 lg:pt-12">
-                <div class="text-center">
-                    <h2 class="text-xl font-normal text-[#14532D] sm:text-2xl">Tentang {{ $lokasi->nama }}</h2>
-                    <span class="mx-auto mt-2.5 block h-[3px] w-16 rounded-full bg-[#14532D]" aria-hidden="true"></span>
+    <div class="w-full overflow-x-hidden px-5 pb-8 pt-7 md:px-0 md:pb-10 md:pt-12">
+        <section class="mx-auto w-full max-w-[720px] text-left">
+            <h2 class="text-xl font-normal text-[#14532D] sm:text-2xl">Tentang {{ $lokasi->nama }}</h2>
+
+            @if (filled($lokasi->penjelasan_tampil))
+                <div class="mt-4 text-[16px] font-light leading-[1.7] text-[#1F2937] md:text-[18px]">
+                    <x-rich-text :teks="$lokasi->penjelasan_tampil" />
                 </div>
-
-                @if (filled($lokasi->penjelasan_tampil))
-                    <div class="mt-6 text-justify text-[17px] font-light leading-relaxed text-[#163020]">
-                        <x-rich-text :teks="$lokasi->penjelasan_tampil" />
-                    </div>
-                @else
-                    <p class="mt-5 text-center text-sm text-[#526358]">Penjelasan lengkap untuk lahan ini belum ditambahkan.</p>
-                @endif
-            </div>
-
-            <aside class="border-t-2 border-t-[#C25934] bg-[#FAFBF9] px-6 py-5 sm:px-10 sm:py-6 lg:px-16" aria-label="Kontak dan Lokasi">
-                <h2 class="text-center text-base font-normal text-[#14532D] sm:text-lg">Kontak &amp; Lokasi</h2>
-
-                @if (filled($lokasi->lokasi_label) || filled($lokasi->narahubung_nama))
-                    <dl class="mt-3 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-center text-sm">
-                        @if (filled($lokasi->lokasi_label))
-                            <div>
-                                <dt class="inline text-xs font-semibold uppercase tracking-wider text-[#526358]">Lokasi:</dt>
-                                <dd class="ml-1 inline font-medium text-[#163020]">{{ $lokasi->lokasi_label }}</dd>
-                            </div>
-                        @endif
-
-                        @if (filled($lokasi->narahubung_nama))
-                            <div>
-                                <dt class="inline text-xs font-semibold uppercase tracking-wider text-[#526358]">Narahubung:</dt>
-                                <dd class="ml-1 inline font-medium text-[#163020]">{{ $lokasi->narahubung_nama }}</dd>
-                            </div>
-                        @endif
-                    </dl>
-                @endif
-
-                @if ($waHref || $mapsHref)
-                    <div class="mt-4 flex flex-col justify-center gap-2.5 sm:flex-row sm:flex-wrap">
-                        @if ($waHref)
-                            <a href="{{ $waHref }}"
-                               target="_blank"
-                               rel="noopener noreferrer"
-                               class="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#14532D] px-5 text-sm font-semibold text-white transition hover:bg-[#112A1E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14532D]">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4 shrink-0" aria-hidden="true">
-                                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" stroke-linecap="round" stroke-linejoin="round" />
-                                </svg>
-                                Hubungi via WhatsApp
-                            </a>
-                        @endif
-
-                        @if ($mapsHref)
-                            <a href="{{ $mapsHref }}"
-                               target="_blank"
-                               rel="noopener noreferrer"
-                               class="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#DCE5DC] bg-white px-5 text-sm font-semibold text-[#14532D] transition hover:border-[#C25934] hover:text-[#C25934] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14532D]">
-                                Lihat di Google Maps
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4 shrink-0" aria-hidden="true">
-                                    <path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
-                                </svg>
-                            </a>
-                        @endif
-                    </div>
-                @elseif (blank($lokasi->narahubung_nama) && blank($lokasi->lokasi_label))
-                    <p class="mt-2 text-center text-sm text-[#526358]">Informasi kontak belum ditambahkan.</p>
-                @endif
-            </aside>
+            @else
+                <p class="mt-4 text-[16px] font-light leading-[1.7] text-[#526358] md:text-[18px]">Penjelasan lengkap untuk lahan ini belum ditambahkan.</p>
+            @endif
         </section>
-    </x-container>
+
+        <aside class="mx-auto mt-6 w-full max-w-[720px] rounded-2xl border border-[#D1D9D3] bg-white p-5 text-left sm:p-6 md:mt-8" aria-label="Kontak dan Lokasi">
+            <h2 class="text-base font-normal text-[#14532D] sm:text-lg">Kontak &amp; Lokasi</h2>
+
+            @if (filled($lokasi->lokasi_label) || filled($lokasi->narahubung_nama))
+                <dl class="mt-4 grid grid-cols-[110px_1fr] gap-x-3 gap-y-2 text-sm leading-snug">
+                    @if (filled($lokasi->lokasi_label))
+                        <dt class="text-[#526358]">Lokasi</dt>
+                        <dd class="font-medium text-[#1F2937]">{{ $lokasi->lokasi_label }}</dd>
+                    @endif
+
+                    @if (filled($lokasi->narahubung_nama))
+                        <dt class="text-[#526358]">Narahubung</dt>
+                        <dd class="font-medium text-[#1F2937]">{{ $lokasi->narahubung_nama }}</dd>
+                    @endif
+                </dl>
+            @endif
+
+            @if ($waHref || $mapsHref)
+                <div class="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+                    @if ($waHref)
+                        <a href="{{ $waHref }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#14532D] px-5 text-sm font-medium text-white transition hover:bg-[#112A1E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14532D] sm:w-auto">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4 shrink-0" aria-hidden="true">
+                                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            Hubungi via WhatsApp
+                        </a>
+                    @endif
+
+                    @if ($mapsHref)
+                        <a href="{{ $mapsHref }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[#D1D9D3] bg-white px-5 text-sm font-medium text-[#14532D] transition hover:border-[#14532D] hover:bg-green-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14532D] sm:w-auto">
+                            Lihat di Google Maps
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4 shrink-0" aria-hidden="true">
+                                <path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </a>
+                    @endif
+                </div>
+            @elseif (blank($lokasi->narahubung_nama) && blank($lokasi->lokasi_label))
+                <p class="mt-3 text-sm text-[#526358]">Informasi kontak belum ditambahkan.</p>
+            @endif
+        </aside>
+    </div>
 
     <x-activity-gallery
         :items="$lokasi->galeri_items"
@@ -124,9 +115,11 @@
         :pengantar="'Dokumentasi kegiatan '.$lokasi->nama.' bersama warga Desa Sukajaya.'"
         :konteks="$lokasi->nama" />
 
-    <x-container class="py-5 sm:py-6">
-        <div class="flex justify-center">
-            <x-button :href="route('home').'#kwt'" variant="outline">Kembali ke beranda</x-button>
-        </div>
-    </x-container>
+    <div @class([
+        'flex justify-center px-5',
+        'pb-6 pt-0' => empty($lokasi->galeri_items),
+        'py-6' => ! empty($lokasi->galeri_items),
+    ])>
+        <x-button :href="route('home').'#kwt'" variant="outline">Kembali ke beranda</x-button>
+    </div>
 @endsection

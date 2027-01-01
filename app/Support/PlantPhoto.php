@@ -8,16 +8,49 @@ use Illuminate\Support\Str;
 
 class PlantPhoto
 {
-    public const MAX_WIDTH = 1200;
+    public const MAX_WIDTH = 1920;
 
-    public const JPEG_QUALITY = 80;
+    public const JPEG_QUALITY = 85;
 
     public const DIRECTORY = 'plants';
 
     /**
+     * Aturan validasi lebar minimal khusus untuk file gambar yang baru diunggah.
+     * Path string lama yang sudah tersimpan akan dilewati agar gambar lama tetap aman.
+     */
+    public static function minWidthRule(int $minWidth, string $message): \Closure
+    {
+        return static function (string $attribute, $value, \Closure $fail) use ($minWidth, $message): void {
+            $files = is_array($value) ? $value : [$value];
+
+            foreach ($files as $file) {
+                if (! $file instanceof UploadedFile) {
+                    continue;
+                }
+
+                $path = $file->getRealPath();
+                if (! $path || ! is_file($path)) {
+                    continue;
+                }
+
+                $info = @getimagesize($path);
+                if ($info === false) {
+                    continue;
+                }
+
+                if ((int) $info[0] < $minWidth) {
+                    $fail($message);
+
+                    return;
+                }
+            }
+        };
+    }
+
+    /**
      * Simpan foto tanaman ke disk "public":
-     * - lebar maksimal 1200 px (tinggi mengikuti rasio, tidak diperbesar),
-     * - di-encode ulang jadi JPEG kualitas 80 supaya ringan dibuka di HP,
+     * - lebar maksimal 1920 px (tinggi mengikuti rasio, tidak diperbesar),
+     * - di-encode ulang jadi JPEG kualitas 85 agar tajam dan tetap ringan,
      * - latar putih untuk gambar transparan (PNG/WebP).
      *
      * Kalau file tidak bisa diproses GD, file asli disimpan apa adanya.

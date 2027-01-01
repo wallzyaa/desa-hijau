@@ -61,8 +61,8 @@
 
     {{-- 4. Deskripsi lengkap (latar putih bersih, tanpa kartu/border/bayangan) --}}
     @if ($blokKonten !== [])
-        <article class="w-full bg-white py-10 sm:py-14 lg:py-16">
-            <div class="mx-auto max-w-[680px] space-y-6 px-4 text-left sm:px-6">
+        <article class="w-full overflow-x-hidden bg-white pb-10 pt-7 md:pb-16 md:pt-12">
+            <div class="mx-auto w-full max-w-[720px] space-y-5 px-5 text-left md:px-0">
                 @foreach ($blokKonten as $blok)
                     @if ($blok['type'] === 'paragraf')
                         @php($isFirst = $paragrafIndex === 0)
@@ -70,15 +70,15 @@
 
                         <p @class([
                             'whitespace-pre-line font-light text-[#163020]',
-                            'text-[19px] leading-[1.65] sm:text-[21px]' => $isFirst,
-                            'text-[17px] leading-[1.8]' => ! $isFirst,
+                            'text-[18px] leading-[1.65] md:text-[21px] md:leading-[1.7]' => $isFirst,
+                            'text-[16px] leading-[1.65] md:text-[18px] md:leading-[1.7]' => ! $isFirst,
                         ])>{{ $blok['teks'] }}</p>
                     @elseif ($blok['type'] === 'gambar')
-                        <figure class="my-8">
+                        <figure class="my-6 md:my-8">
                             <img src="{{ $blok['url'] }}"
                                  alt="{{ $blok['keterangan'] ?? 'Gambar '.$program->judul_tampil }}"
                                  loading="lazy"
-                                 class="w-full rounded-xl object-cover">
+                                 class="block w-full rounded-xl object-cover">
 
                             @if (filled($blok['keterangan']))
                                 <figcaption class="mt-2.5 text-center text-sm text-[#526358]">

@@ -20,11 +20,11 @@ class KwtLokasiResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
 
-    protected static ?string $modelLabel = 'lahan KWT';
+    protected static ?string $modelLabel = 'KWT';
 
-    protected static ?string $pluralModelLabel = 'lahan KWT';
+    protected static ?string $pluralModelLabel = 'KWT';
 
-    protected static ?string $navigationLabel = 'Lahan KWT';
+    protected static ?string $navigationLabel = 'KWT';
 
     protected static ?int $navigationSort = 4;
 

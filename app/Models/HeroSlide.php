@@ -19,6 +19,10 @@ class HeroSlide extends Model
     protected $fillable = [
         'gambar',
         'teks_alternatif',
+        'judul',
+        'deskripsi',
+        'tombol_teks',
+        'tombol_link',
         'urutan',
         'aktif',
     ];
@@ -81,5 +85,22 @@ class HeroSlide extends Model
         }
 
         return $placeholder;
+    }
+
+    /**
+     * Kembalikan teks yang tampil untuk slide ini, memakai "Teks utama" bila kolom kosong.
+     *
+     * @return array{judul: string, deskripsi: string, tombol_teks: string, tombol_link: string}
+     */
+    public function tampilUntuk(?HeroSetting $utama = null): array
+    {
+        $utama ??= HeroSetting::utama();
+
+        return [
+            'judul' => filled($this->judul) ? trim((string) $this->judul) : $utama->judul_tampil,
+            'deskripsi' => filled($this->deskripsi) ? trim((string) $this->deskripsi) : $utama->deskripsi_tampil,
+            'tombol_teks' => filled($this->tombol_teks) ? trim((string) $this->tombol_teks) : $utama->tombol_teks_tampil,
+            'tombol_link' => filled($this->tombol_link) ? trim((string) $this->tombol_link) : $utama->tombol_link_tampil,
+        ];
     }
 }

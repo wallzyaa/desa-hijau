@@ -4,23 +4,29 @@
     $terkait = $plant->relatedPlants();
     $mode = $terkait['mode'];
     $daftar = $terkait['plants'];
-    $isCarousel = $daftar->count() > 1;
+    $jumlah = $daftar->count();
+    $isCarousel = $jumlah > 1;
+    $kurangDariBarisPenuh = $jumlah < 4;
     $carouselId = $isCarousel ? 'related-plants-'.\Illuminate\Support\Str::random(8) : null;
 @endphp
 
 @if ($mode !== null && $daftar->isNotEmpty())
-    <section class="mt-6 rounded-2xl border border-[#DCE5DC] border-b-[3px] border-b-[#C25934] bg-white p-4 sm:p-5" aria-label="{{ $mode === 'sekeluarga' ? 'Tanaman sekeluarga' : 'Tanaman lain' }}">
-        <h2 class="text-xl font-normal text-green-900">{{ $mode === 'sekeluarga' ? 'Tanaman sekeluarga' : 'Tanaman lain' }}</h2>
+    <section class="mt-10" aria-label="{{ $mode === 'sekeluarga' ? 'Tanaman sekeluarga' : 'Tanaman lain' }}">
+        <h2 class="text-center text-[24px] font-normal text-green-900 md:text-[28px]">{{ $mode === 'sekeluarga' ? 'Tanaman sekeluarga' : 'Tanaman lain' }}</h2>
 
         <div @if ($carouselId) id="{{ $carouselId }}" @endif
              @class([
                  'mt-4',
-                 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4' => ! $isCarousel,
-                 'hero-track flex items-stretch gap-3 overflow-x-auto scroll-smooth pb-2 snap-x snap-mandatory md:grid md:grid-cols-3 md:gap-3 md:overflow-visible md:pb-0 lg:grid-cols-4' => $isCarousel,
+                 'grid grid-cols-1 justify-items-center gap-3 md:flex md:flex-wrap md:justify-center' => ! $isCarousel,
+                 'hero-track flex items-stretch gap-3 overflow-x-auto scroll-smooth pb-2 snap-x snap-mandatory md:overflow-visible md:pb-0' => $isCarousel,
+                 'md:flex-wrap md:justify-center' => $isCarousel && $kurangDariBarisPenuh,
+                 'md:grid md:grid-cols-3 md:gap-3 lg:grid-cols-4' => $isCarousel && ! $kurangDariBarisPenuh,
              ])>
             @foreach ($daftar as $lain)
                 <div @class([
-                    'w-[82%] shrink-0 snap-start md:w-auto md:shrink' => $isCarousel,
+                    'w-full max-w-[300px] md:w-[calc((100%-1.5rem)/3)] md:max-w-none lg:w-[calc((100%-2.25rem)/4)]' => ! $isCarousel,
+                    'w-[82%] shrink-0 snap-start md:w-[calc((100%-1.5rem)/3)] md:shrink lg:w-[calc((100%-2.25rem)/4)]' => $isCarousel && $kurangDariBarisPenuh,
+                    'w-[82%] shrink-0 snap-start md:w-auto md:shrink' => $isCarousel && ! $kurangDariBarisPenuh,
                 ])>
                     <x-plant-card :plant="$lain" class="h-full" />
                 </div>

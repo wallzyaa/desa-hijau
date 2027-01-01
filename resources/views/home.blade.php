@@ -3,38 +3,52 @@
 @section('title', 'Beranda')
 
 @section('content')
+    @php($heroUtama = $heroUtama ?? \App\Models\HeroSetting::utama())
+
     @if ($slides->isEmpty())
         <section class="bg-gradient-to-b from-green-900 to-green-800">
             <x-container class="flex min-h-[360px] flex-col justify-end py-8 text-white sm:min-h-[420px] lg:h-[72vh] lg:min-h-[560px] lg:py-24">
-                <h1 class="max-w-md text-3xl font-normal leading-tight sm:text-5xl lg:max-w-[38rem] lg:text-6xl">Kenali tanaman di sekitar desa kita</h1>
-                <p class="mt-3 max-w-md text-sm font-light text-green-50 sm:text-base lg:max-w-[36rem] lg:text-lg">Kenali jenis dan status tanam tanaman di Sukajaya.</p>
-                <x-button :href="route('plants.index')" variant="white" class="mt-5 w-full sm:w-auto sm:self-start lg:mt-6">Lihat katalog tanaman</x-button>
+                <h1 class="max-w-md text-3xl font-normal leading-tight sm:text-5xl lg:max-w-[38rem] lg:text-6xl">{{ $heroUtama->judul_tampil }}</h1>
+                <p class="mt-3 max-w-md text-sm font-light text-green-50 sm:text-base lg:max-w-[36rem] lg:text-lg">{{ $heroUtama->deskripsi_tampil }}</p>
+                <x-button :href="$heroUtama->tombol_link_tampil" variant="white" class="mt-5 w-full sm:w-auto sm:self-start lg:mt-6">{{ $heroUtama->tombol_teks_tampil }}</x-button>
             </x-container>
         </section>
     @else
         <section class="relative bg-green-900" aria-label="Sorotan tanaman">
             <div id="hero-track" class="hero-track flex snap-x snap-mandatory overflow-x-auto scroll-smooth">
                 @foreach ($slides as $i => $slide)
+                    @php($teksSlide = $slide->tampilUntuk($heroUtama))
                     <div class="relative h-[420px] w-full shrink-0 snap-center sm:h-[480px] lg:h-[72vh] lg:min-h-[560px]">
                         <img src="{{ $slide->gambar_src }}"
                              alt="{{ $slide->teks_alternatif ?? '' }}"
                              class="absolute inset-0 h-full w-full object-cover"
                              @if ($i === 0) loading="eager" fetchpriority="high" @else loading="lazy" @endif>
-                        <div class="absolute inset-0 bg-green-950/45 lg:bg-transparent lg:bg-gradient-to-r lg:from-green-950/90 lg:via-green-950/50 lg:to-green-950/5"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-green-950/85 via-green-950/50 to-green-950/25 lg:bg-gradient-to-r lg:from-green-950/90 lg:via-green-950/55 lg:to-green-950/15"></div>
+
+                        <div class="pointer-events-none relative z-10 h-full">
+                            <x-container class="flex h-full flex-col justify-end pb-14 text-white sm:pb-16 lg:pb-24">
+                                <div data-slide-content="{{ $i }}"
+                                     @class([
+                                         'hero-slide-content transition-all duration-500 ease-out',
+                                         'translate-y-0 opacity-100' => $i === 0,
+                                         'translate-y-2 opacity-0' => $i !== 0,
+                                     ])>
+                                    @if ($i === 0)
+                                        <h1 class="max-w-md text-3xl font-normal leading-tight sm:text-5xl lg:max-w-[38rem] lg:text-6xl">{{ $teksSlide['judul'] }}</h1>
+                                    @else
+                                        <h2 class="max-w-md text-3xl font-normal leading-tight sm:text-5xl lg:max-w-[38rem] lg:text-6xl">{{ $teksSlide['judul'] }}</h2>
+                                    @endif
+                                    <p class="mt-3 max-w-md text-sm font-light text-green-50 sm:text-base lg:max-w-[36rem] lg:text-lg">{{ $teksSlide['deskripsi'] }}</p>
+                                    <x-button :href="$teksSlide['tombol_link']" variant="white" class="pointer-events-auto mt-5 w-full sm:w-auto sm:self-start lg:mt-6">{{ $teksSlide['tombol_teks'] }}</x-button>
+                                </div>
+                            </x-container>
+                        </div>
                     </div>
                 @endforeach
             </div>
 
-            <div class="pointer-events-none absolute inset-0">
-                <x-container class="flex h-full flex-col justify-end pb-14 text-white sm:pb-16 lg:pb-24">
-                    <h1 class="max-w-md text-3xl font-normal leading-tight sm:text-5xl lg:max-w-[38rem] lg:text-6xl">Kenali tanaman di sekitar desa kita</h1>
-                    <p class="mt-3 max-w-md text-sm font-light text-green-50 sm:text-base lg:max-w-[36rem] lg:text-lg">Kenali jenis dan status tanam tanaman di Sukajaya.</p>
-                    <x-button :href="route('plants.index')" variant="white" class="pointer-events-auto mt-5 w-full sm:w-auto sm:self-start lg:mt-6">Lihat katalog tanaman</x-button>
-                </x-container>
-            </div>
-
             @if ($slides->count() > 1)
-                <div id="hero-dots" class="absolute inset-x-0 bottom-5 flex justify-center gap-1.5">
+                <div id="hero-dots" class="absolute inset-x-0 bottom-5 z-20 flex justify-center gap-1.5">
                     @foreach ($slides as $i => $slide)
                         <button type="button" data-slide="{{ $i }}" aria-label="Slide {{ $i + 1 }}"
                                 @class([
@@ -117,6 +131,7 @@
             (() => {
                 const track = document.getElementById('hero-track');
                 const dots = Array.from(document.querySelectorAll('.hero-dot'));
+                const contents = Array.from(document.querySelectorAll('.hero-slide-content'));
                 if (!track || dots.length < 2) return;
 
                 const JEDA_SETELAH_DITEKAN = 3000;
@@ -132,6 +147,12 @@
                         d.classList.toggle('bg-white', n === i);
                         d.classList.toggle('w-1.5', n !== i);
                         d.classList.toggle('bg-white/50', n !== i);
+                    });
+                    contents.forEach((c, n) => {
+                        c.classList.toggle('opacity-100', n === i);
+                        c.classList.toggle('translate-y-0', n === i);
+                        c.classList.toggle('opacity-0', n !== i);
+                        c.classList.toggle('translate-y-2', n !== i);
                     });
                 };
 

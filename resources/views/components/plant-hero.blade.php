@@ -30,7 +30,7 @@
 @endphp
 
 {{-- Pita atas halaman detail: split 50:50 selebar layar di desktop; foto penuh di kanan menempel tepi. --}}
-<section class="w-full border-b border-[#0B1C14] bg-[#112A1E] lg:grid lg:min-h-[420px] lg:grid-cols-2" aria-label="Ringkasan tanaman">
+<section class="m-0 w-full border-0 bg-[#112A1E] lg:grid lg:min-h-[420px] lg:grid-cols-2" aria-label="Ringkasan tanaman">
     {{-- Foto: di HP selebar layar (260px) di atas teks; di desktop memenuhi penuh setengah kanan. --}}
     <div class="relative h-[260px] w-full overflow-hidden {{ $tanpaFoto ? 'bg-green-50' : 'bg-[#0B1C14]' }} lg:order-2 lg:h-full lg:min-h-[420px]">
         @if ($tanpaFoto)

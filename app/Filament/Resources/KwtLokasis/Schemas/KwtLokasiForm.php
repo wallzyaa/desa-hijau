@@ -21,8 +21,8 @@ class KwtLokasiForm
     {
         return $schema
             ->components([
-                Section::make('Data Lahan KWT')
-                    ->description('Atur foto, informasi, dan tautan lokasi Lahan KWT yang tampil di beranda.')
+                Section::make('Data KWT')
+                    ->description('Atur foto, informasi, dan tautan lokasi KWT yang tampil di beranda.')
                     ->icon(Heroicon::OutlinedMapPin)
                     ->schema([
                         TextInput::make('nama')
@@ -48,9 +48,10 @@ class KwtLokasiForm
                             ->disk('public')
                             ->directory('kwt')
                             ->visibility('public')
-                            ->maxSize(8192)
-                            ->helperText('Disarankan foto landscape. Kosongkan jika belum ada foto.')
-                            ->saveUploadedFileUsing(fn (UploadedFile $file): ?string => app(PlantPhoto::class)->store($file, 1200, 'kwt'))
+                            ->maxSize(5120)
+                            ->rule(fn () => PlantPhoto::minWidthRule(1200, 'Foto terlalu kecil, gunakan lebar minimal 1600px.'))
+                            ->helperText('Disarankan foto landscape lebar minimal 1600 px (maks 5 MB). Kosongkan jika belum ada foto.')
+                            ->saveUploadedFileUsing(fn (UploadedFile $file): ?string => app(PlantPhoto::class)->store($file, PlantPhoto::MAX_WIDTH, 'kwt'))
                             ->columnSpanFull(),
                         TextInput::make('maps_url')
                             ->label('Link Google Maps')
@@ -106,9 +107,10 @@ class KwtLokasiForm
                                     ->disk('public')
                                     ->directory('kwt/galeri')
                                     ->visibility('public')
-                                    ->maxSize(8192)
-                                    ->helperText('Disarankan foto landscape.')
-                                    ->saveUploadedFileUsing(fn (UploadedFile $file): ?string => app(PlantPhoto::class)->store($file, 1200, 'kwt/galeri')),
+                                    ->maxSize(5120)
+                                    ->rule(fn () => PlantPhoto::minWidthRule(800, 'Foto terlalu kecil, gunakan lebar minimal 800px.'))
+                                    ->helperText('Disarankan foto landscape (lebar minimal 800 px, maks 5 MB).')
+                                    ->saveUploadedFileUsing(fn (UploadedFile $file): ?string => app(PlantPhoto::class)->store($file, PlantPhoto::MAX_WIDTH, 'kwt/galeri')),
                                 TextInput::make('judul')
                                     ->label('Judul foto')
                                     ->maxLength(255)

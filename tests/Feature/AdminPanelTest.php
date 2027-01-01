@@ -140,7 +140,7 @@ class AdminPanelTest extends TestCase
 
         Livewire::test(EditPlant::class, ['record' => $plant->getRouteKey()])
             ->fillForm([
-                'foto_url' => UploadedFile::fake()->image('jahe.jpg'),
+                'foto_url' => UploadedFile::fake()->image('jahe.jpg', 1200, 900),
             ])
             ->call('save')
             ->assertHasNoFormErrors();
@@ -184,7 +184,7 @@ class AdminPanelTest extends TestCase
             ->assertSee('5');
     }
 
-    public function test_foto_besar_diperkecil_jadi_jpeg_1200px(): void
+    public function test_foto_besar_diperkecil_jadi_jpeg_1920px(): void
     {
         Storage::fake('public');
         $plant = $this->buatJahe();
@@ -203,8 +203,8 @@ class AdminPanelTest extends TestCase
 
         $info = getimagesize(Storage::disk('public')->path($plant->foto_url));
 
-        $this->assertSame(1200, $info[0]);
-        $this->assertSame(900, $info[1]);
+        $this->assertSame(1920, $info[0]);
+        $this->assertSame(1440, $info[1]);
         $this->assertSame(IMAGETYPE_JPEG, $info[2]);
     }
 
@@ -213,7 +213,7 @@ class AdminPanelTest extends TestCase
         Storage::fake('public');
         $plant = $this->buatJahe();
 
-        $kecil = UploadedFile::fake()->image('kecil.png', 600, 400);
+        $kecil = UploadedFile::fake()->image('kecil.png', 1200, 800);
 
         Livewire::test(EditPlant::class, ['record' => $plant->getRouteKey()])
             ->fillForm(['foto_url' => $kecil])
@@ -222,9 +222,22 @@ class AdminPanelTest extends TestCase
 
         $info = getimagesize(Storage::disk('public')->path($plant->fresh()->foto_url));
 
-        $this->assertSame(600, $info[0]);
-        $this->assertSame(400, $info[1]);
+        $this->assertSame(1200, $info[0]);
+        $this->assertSame(800, $info[1]);
         $this->assertSame(IMAGETYPE_JPEG, $info[2]);
+    }
+
+    public function test_foto_di_bawah_1200px_ditolak(): void
+    {
+        Storage::fake('public');
+        $plant = $this->buatJahe();
+
+        $terlaluKecil = UploadedFile::fake()->image('kecil.png', 600, 400);
+
+        Livewire::test(EditPlant::class, ['record' => $plant->getRouteKey()])
+            ->fillForm(['foto_url' => $terlaluKecil])
+            ->call('save')
+            ->assertHasFormErrors(['foto_url']);
     }
 
     public function test_foto_lebih_dari_8mb_ditolak(): void

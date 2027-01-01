@@ -29,7 +29,7 @@ class PlantHeroTest extends TestCase
         $this->get('/tanaman/'.$tomat->slug)
             ->assertOk()
             ->assertSee('aria-label="Ringkasan tanaman"', false)
-            ->assertSee('border-b border-[#0B1C14] bg-[#112A1E]', false)
+            ->assertSee('m-0 w-full border-0 bg-[#112A1E]', false)
             ->assertSee('text-white', false)
             ->assertSee('loading="eager"', false)
             ->assertSee('fetchpriority="high"', false)

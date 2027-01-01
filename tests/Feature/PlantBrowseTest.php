@@ -135,7 +135,7 @@ class PlantBrowseTest extends TestCase
     {
         $this->get('/tanaman')
             ->assertOk()
-            ->assertSee('overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-shadow duration-200 hover:shadow-[0_12px_28px_rgba(0,0,0,0.25)]', false)
+            ->assertSee('overflow-hidden rounded-2xl border border-[#D1D9D3] bg-white shadow-sm transition-shadow duration-200 hover:shadow-[0_12px_28px_rgba(0,0,0,0.25)]', false)
             // Efek hijau saat hover dihapus.
             ->assertDontSee('hover:border-green-200', false)
             ->assertDontSee('hover:shadow-md', false)
@@ -166,17 +166,17 @@ class PlantBrowseTest extends TestCase
     {
         $plant = Plant::firstOrFail();
 
-        // Di beranda: Beranda aktif, Katalog normal pudar tanpa kapsul hijau pekat.
+        // Di beranda: Beranda aktif solid #14532D dengan garis bawah 2px, Katalog #1F2937 tanpa opacity.
         $homeHtml = $this->get('/')->assertOk()->getContent();
-        $this->assertStringContainsString('text-[#14532d] underline decoration-[#14532d]/60', $homeHtml);
-        $this->assertStringContainsString('text-[#14532d]/70', $homeHtml);
+        $this->assertStringContainsString('text-[#14532D] underline decoration-[#14532D] decoration-2', $homeHtml);
+        $this->assertStringContainsString('text-[#1F2937]', $homeHtml);
         $this->assertStringNotContainsString('bg-green-800 px-3 text-[13px] font-semibold text-white', $homeHtml);
 
-        // Di katalog dan detail: Katalog aktif (aria-current="page"), Beranda pudar.
+        // Di katalog dan detail: Katalog aktif (aria-current="page"), Beranda #1F2937.
         foreach (['/tanaman', '/tanaman/'.$plant->slug] as $url) {
             $html = $this->get($url)->assertOk()->getContent();
             $this->assertMatchesRegularExpression('/href="[^"]*\/tanaman"[^>]*aria-current="page"/', $html);
-            $this->assertStringContainsString('text-[#14532d]/70', $html);
+            $this->assertStringContainsString('text-[#1F2937]', $html);
         }
     }
 
@@ -298,7 +298,7 @@ class PlantBrowseTest extends TestCase
             ->assertSee('bg-sky-100 text-sky-800', false)
             // Status: pil bergaris putih + titik warna, bukan latar kuning/hijau penuh
             ->assertSee('border border-green-700/40 bg-white text-green-800', false)
-            ->assertSee('border border-gray-300 bg-white text-gray-600', false)
+            ->assertSee('border border-[#9CA3AF] bg-white text-[#374151]', false)
             ->assertSee('bg-green-700', false)
             ->assertSee('bg-gray-400', false)
             ->assertDontSee('bg-amber-100', false);

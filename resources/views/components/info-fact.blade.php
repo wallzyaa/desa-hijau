@@ -15,5 +15,8 @@
             <p class="text-xs font-medium leading-tight text-[#526358]">{{ $label }}</p>
         </div>
         <p class="mt-2 text-base font-semibold leading-snug text-[#163020]">{!! nl2br(e($nilai)) !!}</p>
+        @if (! $slot->isEmpty())
+            {{ $slot }}
+        @endif
     </div>
 @endif

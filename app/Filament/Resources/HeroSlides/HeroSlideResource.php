@@ -20,11 +20,11 @@ class HeroSlideResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 
-    protected static ?string $modelLabel = 'slide hero';
+    protected static ?string $modelLabel = 'slide beranda';
 
-    protected static ?string $pluralModelLabel = 'slide hero';
+    protected static ?string $pluralModelLabel = 'slide beranda';
 
-    protected static ?string $navigationLabel = 'Slide Hero';
+    protected static ?string $navigationLabel = 'Slide Beranda';
 
     public static function form(Schema $schema): Schema
     {

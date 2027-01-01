@@ -22,6 +22,10 @@ class HeroSlidesTable
                     ->disk('public')
                     ->imageWidth(160)
                     ->imageHeight(90),
+                TextColumn::make('judul')
+                    ->label('Judul')
+                    ->placeholder('(Teks utama)')
+                    ->limit(35),
                 TextColumn::make('teks_alternatif')
                     ->label('Teks alternatif')
                     ->placeholder('—')

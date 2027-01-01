@@ -20,11 +20,11 @@ class PlantResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSparkles;
 
-    protected static ?string $modelLabel = 'tanaman';
+    protected static ?string $modelLabel = 'katalog tanaman';
 
-    protected static ?string $pluralModelLabel = 'tanaman';
+    protected static ?string $pluralModelLabel = 'katalog tanaman';
 
-    protected static ?string $navigationLabel = 'Tanaman';
+    protected static ?string $navigationLabel = 'Katalog Tanaman';
 
     protected static ?string $recordTitleAttribute = 'nama_tanaman';
 

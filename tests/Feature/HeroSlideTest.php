@@ -112,7 +112,7 @@ class HeroSlideTest extends TestCase
         // Slide aktif ke-6 ditolak.
         Livewire::test(CreateHeroSlide::class)
             ->fillForm([
-                'gambar' => UploadedFile::fake()->image('baru.jpg', 800, 400),
+                'gambar' => UploadedFile::fake()->image('baru.jpg', 1600, 900),
                 'teks_alternatif' => 'Baru',
                 'aktif' => true,
             ])
@@ -124,7 +124,7 @@ class HeroSlideTest extends TestCase
         // Slide nonaktif tidak dibatasi.
         Livewire::test(CreateHeroSlide::class)
             ->fillForm([
-                'gambar' => UploadedFile::fake()->image('nonaktif.jpg', 800, 400),
+                'gambar' => UploadedFile::fake()->image('nonaktif.jpg', 1600, 900),
                 'teks_alternatif' => 'Nonaktif',
                 'aktif' => false,
             ])
@@ -167,7 +167,7 @@ class HeroSlideTest extends TestCase
         $this->actingAs($this->admin())
             ->get('/admin/hero-slides')
             ->assertOk()
-            ->assertSee('Slide Hero');
+            ->assertSee('Slide Beranda');
     }
 
     public function test_upload_gambar_hero_diperkecil_ke_lebar_maksimal_1600(): void
@@ -188,8 +188,8 @@ class HeroSlideTest extends TestCase
 
         $info = getimagesize(Storage::disk('public')->path($slide->gambar));
 
-        $this->assertSame(1600, $info[0]);
-        $this->assertSame(800, $info[1]);
+        $this->assertSame(1920, $info[0]);
+        $this->assertSame(960, $info[1]);
         $this->assertSame(IMAGETYPE_JPEG, $info[2]);
     }
 
@@ -199,7 +199,7 @@ class HeroSlideTest extends TestCase
 
         Livewire::test(CreateHeroSlide::class)
             ->fillForm([
-                'gambar' => UploadedFile::fake()->image('satu.jpg', 800, 400),
+                'gambar' => UploadedFile::fake()->image('satu.jpg', 1600, 900),
                 'aktif' => false,
             ])
             ->call('create')
@@ -207,12 +207,89 @@ class HeroSlideTest extends TestCase
 
         Livewire::test(CreateHeroSlide::class)
             ->fillForm([
-                'gambar' => UploadedFile::fake()->image('dua.jpg', 800, 400),
+                'gambar' => UploadedFile::fake()->image('dua.jpg', 1600, 900),
                 'aktif' => false,
             ])
             ->call('create')
             ->assertHasNoFormErrors();
 
         $this->assertSame([1, 2], HeroSlide::orderBy('urutan')->pluck('urutan')->all());
+    }
+
+    public function test_slide_pakai_teks_khusus_dan_fallback_ke_teks_utama(): void
+    {
+        \App\Models\HeroSetting::utama()->update([
+            'judul' => 'Judul Utama Desa',
+            'deskripsi' => 'Deskripsi utama desa.',
+            'tombol_teks' => 'Tombol Utama',
+            'tombol_link' => '/tanaman',
+        ]);
+
+        $this->buatSlide([
+            'urutan' => 1,
+            'judul' => 'Judul Slide Khusus',
+            'deskripsi' => 'Deskripsi khusus slide satu.',
+            'tombol_teks' => 'Jelajahi',
+            'tombol_link' => '/tentang',
+        ]);
+
+        $this->buatSlide([
+            'urutan' => 2,
+            'gambar' => 'https://contoh.test/dua.jpg',
+            'judul' => null,
+            'deskripsi' => null,
+            'tombol_teks' => null,
+            'tombol_link' => null,
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Judul Slide Khusus')
+            ->assertSee('Deskripsi khusus slide satu.')
+            ->assertSee('Jelajahi')
+            ->assertSee('href="/tentang"', false)
+            ->assertSee('Judul Utama Desa')
+            ->assertSee('Deskripsi utama desa.')
+            ->assertSee('Tombol Utama')
+            ->assertSee('href="/tanaman"', false);
+    }
+
+    public function test_admin_bisa_menyimpan_teks_slide_dan_teks_utama(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('hero/lama.jpg', 'x');
+        $slide = $this->buatSlide(['gambar' => 'hero/lama.jpg']);
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(EditHeroSlide::class, ['record' => $slide->getRouteKey()])
+            ->fillForm([
+                'judul' => 'Judul Dari Admin',
+                'deskripsi' => 'Deskripsi singkat dari admin.',
+                'tombol_teks' => 'Buka Katalog',
+                'tombol_link' => '/tanaman',
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $slide->refresh();
+        $this->assertSame('Judul Dari Admin', $slide->judul);
+        $this->assertSame('Deskripsi singkat dari admin.', $slide->deskripsi);
+        $this->assertSame('Buka Katalog', $slide->tombol_teks);
+        $this->assertSame('/tanaman', $slide->tombol_link);
+
+        Livewire::test(\App\Filament\Resources\HeroSlides\Pages\ListHeroSlides::class)
+            ->callAction('teks_utama', [
+                'judul' => 'Teks Utama Baru',
+                'deskripsi' => 'Deskripsi utama baru.',
+                'tombol_teks' => 'Lihat Semua',
+                'tombol_link' => '/tanaman',
+            ])
+            ->assertHasNoActionErrors();
+
+        $utama = \App\Models\HeroSetting::utama();
+        $this->assertSame('Teks Utama Baru', $utama->judul);
+        $this->assertSame('Deskripsi utama baru.', $utama->deskripsi);
+        $this->assertSame('Lihat Semua', $utama->tombol_teks);
     }
 }

@@ -63,7 +63,7 @@ class ProgramFotoTest extends TestCase
         $this->actingAs($this->admin())
             ->get('/admin/program-fotos')
             ->assertOk()
-            ->assertSee('Foto Program Kerja');
+            ->assertSee('Program Kerja');
 
         $this->assertSame(['biopori', 'pemilahan', 'penanaman'], ProgramFoto::orderBy('kunci')->pluck('kunci')->all());
     }
@@ -88,8 +88,8 @@ class ProgramFotoTest extends TestCase
         Storage::disk('public')->assertExists($foto->foto);
 
         $info = getimagesize(Storage::disk('public')->path($foto->foto));
-        $this->assertSame(1200, $info[0]);
-        $this->assertSame(800, $info[1]);
+        $this->assertSame(1920, $info[0]);
+        $this->assertSame(1280, $info[1]);
 
         $this->get('/')
             ->assertOk()
@@ -181,7 +181,7 @@ class ProgramFotoTest extends TestCase
         $this->actingAs($this->admin())
             ->get("/admin/program-fotos/{$foto->getRouteKey()}/edit")
             ->assertOk()
-            ->assertSee('Ubah Foto Program Kerja')
+            ->assertSee('Ubah Program Kerja')
             ->assertSee('Kartu Program Kerja Desa Hijau')
             ->assertSee('Judul program kerja')
             ->assertSee('Deskripsi program kerja')

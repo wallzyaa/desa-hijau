@@ -15,9 +15,10 @@ Route::get('/', function () {
         ->get();
 
     $slides = HeroSlide::query()->aktif()->urut()->get();
+    $heroUtama = \App\Models\HeroSetting::utama();
     $kwtLokasis = KwtLokasi::query()->aktif()->urut()->get();
 
-    return view('home', compact('unggulan', 'slides', 'kwtLokasis'));
+    return view('home', compact('unggulan', 'slides', 'heroUtama', 'kwtLokasis'));
 })->name('home');
 
 Route::get('/tanaman', [PlantController::class, 'index'])->name('plants.index');

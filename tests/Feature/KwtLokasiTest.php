@@ -47,7 +47,7 @@ class KwtLokasiTest extends TestCase
         $this->actingAs($this->admin())
             ->get('/admin/kwt-lokasis')
             ->assertOk()
-            ->assertSee('Lahan KWT');
+            ->assertSee('KWT');
     }
 
     public function test_admin_yang_sudah_login_bisa_pindah_ke_lahan_kwt_tanpa_login_ulang(): void
@@ -69,7 +69,7 @@ class KwtLokasiTest extends TestCase
         $kwt = KwtLokasi::firstOrFail();
 
         $this->get('/admin')->assertOk();
-        $this->get('/admin/kwt-lokasis')->assertOk()->assertSee('Lahan KWT');
+        $this->get('/admin/kwt-lokasis')->assertOk()->assertSee('KWT');
         $this->get('/admin/kwt-lokasis/create')->assertOk();
         $this->get('/admin/kwt-lokasis/'.$kwt->getRouteKey().'/edit')->assertOk();
     }

@@ -19,11 +19,11 @@ class ProgramFotoResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 
-    protected static ?string $modelLabel = 'foto program kerja';
+    protected static ?string $modelLabel = 'program kerja';
 
-    protected static ?string $pluralModelLabel = 'foto program kerja';
+    protected static ?string $pluralModelLabel = 'program kerja';
 
-    protected static ?string $navigationLabel = 'Foto Program Kerja';
+    protected static ?string $navigationLabel = 'Program Kerja';
 
     protected static ?int $navigationSort = 3;
 

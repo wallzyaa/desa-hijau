@@ -47,8 +47,8 @@ class DetailLayoutTest extends TestCase
             // Blok info: 1 kolom di HP, 2 kolom mulai lg; Ciri-ciri mengisi penuh.
             ->assertSee('grid grid-cols-1 gap-3 lg:grid-cols-2', false)
             ->assertSee('lg:col-span-2', false)
-            // Bagian terkait: di dalam kartu; 1 kartu tampil grid biasa.
-            ->assertSee('grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4', false);
+            // Bagian terkait: 1 kartu diposisikan di tengah sejajar judul.
+            ->assertSee('md:flex md:flex-wrap md:justify-center', false);
     }
 
     public function test_urutan_blok_detail_tidak_berubah(): void

@@ -41,9 +41,10 @@ class ProgramFotoForm
                             ->disk('public')
                             ->directory('program')
                             ->visibility('public')
-                            ->maxSize(8192)
-                            ->helperText('Foto utama program kerja (disarankan landscape). Kosongkan untuk memakai ikon bawaan di kartu beranda.')
-                            ->saveUploadedFileUsing(fn (UploadedFile $file): ?string => app(PlantPhoto::class)->store($file, 1200, 'program'))
+                            ->maxSize(5120)
+                            ->rule(fn () => PlantPhoto::minWidthRule(1200, 'Foto terlalu kecil, gunakan lebar minimal 1600px.'))
+                            ->helperText('Foto utama program kerja (disarankan landscape lebar minimal 1600 px, maks 5 MB). Kosongkan untuk memakai ikon bawaan di kartu beranda.')
+                            ->saveUploadedFileUsing(fn (UploadedFile $file): ?string => app(PlantPhoto::class)->store($file, PlantPhoto::MAX_WIDTH, 'program'))
                             ->columnSpanFull(),
                     ]),
 
@@ -82,9 +83,10 @@ class ProgramFotoForm
                                             ->disk('public')
                                             ->directory('program/konten')
                                             ->visibility('public')
-                                            ->maxSize(8192)
-                                            ->helperText('Disarankan gambar landscape.')
-                                            ->saveUploadedFileUsing(fn (UploadedFile $file): ?string => app(PlantPhoto::class)->store($file, 1200, 'program/konten')),
+                                            ->maxSize(5120)
+                                            ->rule(fn () => PlantPhoto::minWidthRule(800, 'Foto terlalu kecil, gunakan lebar minimal 800px.'))
+                                            ->helperText('Disarankan gambar landscape (lebar minimal 800 px, maks 5 MB).')
+                                            ->saveUploadedFileUsing(fn (UploadedFile $file): ?string => app(PlantPhoto::class)->store($file, PlantPhoto::MAX_WIDTH, 'program/konten')),
                                         TextInput::make('keterangan')
                                             ->label('Keterangan gambar (opsional)')
                                             ->maxLength(255),
@@ -125,9 +127,10 @@ class ProgramFotoForm
                                     ->disk('public')
                                     ->directory('program/galeri')
                                     ->visibility('public')
-                                    ->maxSize(8192)
-                                    ->helperText('Disarankan foto landscape.')
-                                    ->saveUploadedFileUsing(fn (UploadedFile $file): ?string => app(PlantPhoto::class)->store($file, 1200, 'program/galeri')),
+                                    ->maxSize(5120)
+                                    ->rule(fn () => PlantPhoto::minWidthRule(800, 'Foto terlalu kecil, gunakan lebar minimal 800px.'))
+                                    ->helperText('Disarankan foto landscape (lebar minimal 800 px, maks 5 MB).')
+                                    ->saveUploadedFileUsing(fn (UploadedFile $file): ?string => app(PlantPhoto::class)->store($file, PlantPhoto::MAX_WIDTH, 'program/galeri')),
                                 TextInput::make('judul')
                                     ->label('Judul foto')
                                     ->maxLength(255)

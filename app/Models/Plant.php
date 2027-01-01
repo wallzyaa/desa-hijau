@@ -325,7 +325,7 @@ class Plant extends Model
     {
         return $this->status === self::STATUS_SUDAH
             ? 'border border-green-700/40 bg-white text-green-800'
-            : 'border border-gray-300 bg-white text-gray-600';
+            : 'border border-[#9CA3AF] bg-white text-[#374151]';
     }
 
     public function getStatusDotClassAttribute(): string

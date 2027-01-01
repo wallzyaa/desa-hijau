@@ -13,6 +13,8 @@
         $adaHst = \Illuminate\Support\Str::contains($teksHst, 'HST');
         $perawatan = (string) $plant->perawatan;
         $adaDosisLahan = \Illuminate\Support\Str::contains(\Illuminate\Support\Str::lower($perawatan), ['per hektare', 'ton/ha']);
+        $adalahObat = $plant->kategori === 'Tanaman Obat';
+        $manfaatAda = filled($plant->manfaat);
     @endphp
 
     <x-container class="pt-8 pb-5 sm:pb-8">
@@ -24,7 +26,16 @@
                 @endif
             </x-info-block>
 
-            <x-info-block jenis="manfaat" judul="Manfaat" :isi="$plant->manfaat" :rich="true" />
+            @if ($manfaatAda)
+                <x-info-block jenis="manfaat" judul="Manfaat">
+                    <x-rich-text :teks="$plant->manfaat" />
+                    @if ($adalahObat)
+                        <p class="mt-3 border-t border-gray-200 pt-2.5 text-xs leading-relaxed text-gray-500">
+                            Informasi ini bersifat umum dan bukan pengganti saran tenaga kesehatan.
+                        </p>
+                    @endif
+                </x-info-block>
+            @endif
 
             <x-info-block jenis="syarat_tumbuh" judul="Syarat tumbuh" :isi="$plant->syarat_tumbuh" :rich="true" />
 
@@ -34,7 +45,7 @@
                         <x-rich-text :teks="$plant->masa_panen" />
                     @endif
                     @if ($adaHst)
-                        <p class="mt-2.5 border-t border-[#DCE5DC]/70 pt-2 text-xs leading-relaxed text-gray-500">
+                        <p class="mt-3 border-t border-gray-200 pt-2.5 text-xs leading-relaxed text-gray-500">
                             HST = hari setelah tanam (pindah tanam), bukan setelah semai. Semua waktu adalah perkiraan, tergantung varietas, lingkungan, dan teknik budidaya.
                         </p>
                     @endif
@@ -49,7 +60,7 @@
                         <x-rich-text :teks="$plant->perawatan" />
                     @endif
                     @if ($adaDosisLahan)
-                        <p class="mt-2.5 border-t border-[#DCE5DC]/70 pt-2 text-xs leading-relaxed text-gray-500">
+                        <p class="mt-3 border-t border-gray-200 pt-2.5 text-xs leading-relaxed text-gray-500">
                             Dosis per hektare berlaku untuk lahan. Untuk pot, ikuti takaran pada label pupuk.
                         </p>
                     @endif
@@ -69,18 +80,18 @@
 
         @if (filled($plant->bagian_dimanfaatkan) || filled($plant->estimasi_panen))
             <div class="mt-3 grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
-                <x-info-fact jenis="bagian" label="Bagian yang dimanfaatkan" :nilai="$plant->bagian_dimanfaatkan" />
+                <x-info-fact jenis="bagian" label="Bagian yang dimanfaatkan" :nilai="$plant->bagian_dimanfaatkan">
+                    @if ($adalahObat && ! $manfaatAda)
+                        <p class="mt-3 border-t border-gray-200 pt-2.5 text-xs leading-relaxed text-gray-500">
+                            Informasi ini bersifat umum dan bukan pengganti saran tenaga kesehatan.
+                        </p>
+                    @endif
+                </x-info-fact>
                 <x-info-fact jenis="panen" label="Estimasi panen" :nilai="$plant->estimasi_panen" />
             </div>
         @endif
 
         <x-plant-identity :plant="$plant" />
-
-        @if ($plant->kategori === 'Tanaman Obat')
-            <p class="mt-4 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs leading-relaxed text-sky-900">
-                Informasi ini bersifat umum dan bukan pengganti saran tenaga kesehatan.
-            </p>
-        @endif
 
         <x-plant-share :plant="$plant" />
 
