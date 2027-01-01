@@ -4,9 +4,9 @@
     @if ($tampilkanSemua)
         <a href="{{ route('plants.index', array_filter(['q' => $q ?: null])) }}"
            @class([
-               'inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold transition',
-               'bg-green-800 text-white' => blank($aktif),
-               'bg-green-50 text-green-900 hover:bg-green-100' => filled($aktif),
+               'inline-flex items-center rounded-full border px-4 py-2 text-sm font-medium transition',
+               'border-green-800 bg-green-800 text-white' => blank($aktif),
+               'border-line bg-white text-brand hover:bg-green-50' => filled($aktif),
            ])
            @if (blank($aktif)) aria-current="page" @endif>
             Semua
@@ -16,9 +16,9 @@
     @foreach (\App\Models\Plant::KATEGORI as $kategori)
         <a href="{{ route('plants.index', array_filter(['kategori' => $kategori, 'q' => $q ?: null])) }}"
            @class([
-               'inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold transition',
-               'bg-green-800 text-white' => $aktif === $kategori,
-               'bg-green-50 text-green-900 hover:bg-green-100' => $aktif !== $kategori,
+               'inline-flex items-center rounded-full border px-4 py-2 text-sm font-medium transition',
+               'border-green-800 bg-green-800 text-white' => $aktif === $kategori,
+               'border-line bg-white text-brand hover:bg-green-50' => $aktif !== $kategori,
            ])
            @if ($aktif === $kategori) aria-current="page" @endif>
             {{ $kategori }}

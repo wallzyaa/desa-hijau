@@ -47,7 +47,7 @@ class KwtLokasiTest extends TestCase
         $this->actingAs($this->admin())
             ->get('/admin/kwt-lokasis')
             ->assertOk()
-            ->assertSee('Lahan KWT');
+            ->assertSee('KWT');
     }
 
     public function test_admin_yang_sudah_login_bisa_pindah_ke_lahan_kwt_tanpa_login_ulang(): void
@@ -69,7 +69,7 @@ class KwtLokasiTest extends TestCase
         $kwt = KwtLokasi::firstOrFail();
 
         $this->get('/admin')->assertOk();
-        $this->get('/admin/kwt-lokasis')->assertOk()->assertSee('Lahan KWT');
+        $this->get('/admin/kwt-lokasis')->assertOk()->assertSee('KWT');
         $this->get('/admin/kwt-lokasis/create')->assertOk();
         $this->get('/admin/kwt-lokasis/'.$kwt->getRouteKey().'/edit')->assertOk();
     }
@@ -151,7 +151,6 @@ class KwtLokasiTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder([
                 'Kenali tanaman di sekitar desa kita',
-                'Lahan KWT',
                 'KWT Melati',
                 'KWT Rosella',
                 'KWT Dahlia',
@@ -191,14 +190,15 @@ class KwtLokasiTest extends TestCase
             'aktif' => true,
         ]);
 
-        // Kartu di beranda punya tautan ke halaman detail.
+        // Kartu di beranda punya id="kwt" dan tautan ke halaman detail.
         $this->get('/')
             ->assertOk()
+            ->assertSee('id="kwt"', false)
             ->assertSee(route('kwt.show', $kwt), false)
             ->assertSee('Baca selengkapnya');
 
         // Halaman detail menampilkan penjelasan lengkap, narahubung, link WhatsApp, dan Google Maps.
-        $this->get(route('kwt.show', $kwt))
+        $response = $this->get(route('kwt.show', $kwt))
             ->assertOk()
             ->assertSee('KWT Melati')
             ->assertSee('Penjelasan lengkap kegiatan budidaya dan jadwal perawatan KWT Melati.')
@@ -206,7 +206,26 @@ class KwtLokasiTest extends TestCase
             ->assertSee('Ibu Siti')
             ->assertSee('https://wa.me/6281234567890?text=', false)
             ->assertSee('Hubungi via WhatsApp')
-            ->assertSee('https://maps.google.com/?q=kwt-melati', false);
+            ->assertSee('https://maps.google.com/?q=kwt-melati', false)
+            ->assertSee('href="'.route('home').'#kwt"', false)
+            ->assertSee('Kembali ke beranda')
+            ->assertDontSee('Lihat katalog tanaman');
+
+        $html = $response->getContent();
+        $this->assertSame(1, substr_count($html, 'Hubungi via WhatsApp'));
+        $this->assertSame(1, substr_count($html, 'Lihat di Google Maps'));
+        $this->assertSame(1, substr_count($html, 'Kembali ke beranda'));
+
+        // Pastikan kartu atas hanya berisi label lokasi, nama, dan deskripsi (tanpa tombol aksi/kembali).
+        $matches = [];
+        $this->assertSame(1, preg_match('/<section[^>]*aria-label="Ringkasan Lahan KWT"[^>]*>(.*?)<\/section>/s', $html, $matches));
+        $heroHtml = $matches[1];
+        $this->assertStringNotContainsString('Hubungi via WhatsApp', $heroHtml);
+        $this->assertStringNotContainsString('Lihat di Google Maps', $heroHtml);
+        $this->assertStringNotContainsString('Kembali ke beranda', $heroHtml);
+        $this->assertStringNotContainsString('Dusun Timur', $heroHtml);
+        $this->assertStringContainsString('KWT Melati', $heroHtml);
+        $this->assertStringContainsString('Ringkasan singkat KWT Melati.', $heroHtml);
     }
 
     public function test_halaman_detail_kwt_nonaktif_mengembalikan_404_dan_fallback_deskripsi(): void
@@ -255,5 +274,61 @@ class KwtLokasiTest extends TestCase
             ->fillForm(['whatsapp' => 'abc'])
             ->call('save')
             ->assertHasFormErrors(['whatsapp']);
+    }
+
+    public function test_detail_kwt_menampilkan_info_singkat_galeri_dan_tanaman_pilihan(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('kwt/galeri/g1.jpg', 'x');
+        Storage::disk('public')->put('kwt/galeri/g2.jpg', 'x');
+
+        $kwt = KwtLokasi::create([
+            'nama' => 'KWT Tulip',
+            'deskripsi' => 'Kebun percontohan warga.',
+            'penjelasan' => 'Penjelasan KWT Tulip.',
+            'tahun_berdiri' => '2021',
+            'jumlah_anggota' => '25 orang',
+            'ketua' => 'Ibu Rina',
+            'jadwal_kegiatan' => 'Setiap Sabtu pagi',
+            'galeri' => [
+                ['foto' => 'kwt/galeri/g1.jpg', 'judul' => 'Kerja Bakti', 'keterangan' => 'Membersihkan kebun bersama.'],
+                ['foto' => 'kwt/galeri/g2.jpg', 'judul' => 'Panen Sayur', 'keterangan' => 'Panen perdana kangkung.'],
+            ],
+            'aktif' => true,
+        ]);
+
+        $tanaman = \App\Models\Plant::create(['nama_tanaman' => 'Bayam', 'kategori' => 'Sayuran']);
+        $kwt->plants()->attach($tanaman->id);
+
+        $this->get(route('kwt.show', $kwt))
+            ->assertOk()
+            ->assertSeeInOrder([
+                'Tentang KWT Tulip',
+                '2021',
+                '25 orang',
+                'Ibu Rina',
+                'Setiap Sabtu pagi',
+                'Kontak &amp; Lokasi',
+                'Galeri Kegiatan',
+                'Kerja Bakti',
+                'Panen Sayur',
+                'Tanaman di Kebun Kami',
+                'Bayam',
+                'Kembali ke beranda',
+            ], false);
+    }
+
+    public function test_detail_kwt_menyembunyikan_info_singkat_galeri_dan_tanaman_bila_kosong(): void
+    {
+        $kwt = KwtLokasi::create([
+            'nama' => 'KWT Minimal',
+            'aktif' => true,
+        ]);
+
+        $this->get(route('kwt.show', $kwt))
+            ->assertOk()
+            ->assertDontSee('Tahun berdiri')
+            ->assertDontSee('Galeri Kegiatan')
+            ->assertDontSee('Tanaman di Kebun Kami');
     }
 }

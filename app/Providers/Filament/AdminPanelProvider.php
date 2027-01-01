@@ -29,6 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->brandName('Desa Hijau Sukajaya')
+            ->font('Roboto')
             ->colors([
                 'primary' => Color::hex('#166534'),
             ])

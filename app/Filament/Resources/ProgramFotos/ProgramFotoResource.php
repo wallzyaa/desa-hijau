@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ProgramFotos;
 
+use App\Filament\Resources\ProgramFotos\Pages\CreateProgramFoto;
 use App\Filament\Resources\ProgramFotos\Pages\EditProgramFoto;
 use App\Filament\Resources\ProgramFotos\Pages\ListProgramFotos;
 use App\Filament\Resources\ProgramFotos\Schemas\ProgramFotoForm;
@@ -19,23 +20,13 @@ class ProgramFotoResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 
-    protected static ?string $modelLabel = 'foto program kerja';
+    protected static ?string $modelLabel = 'program kerja';
 
-    protected static ?string $pluralModelLabel = 'foto program kerja';
+    protected static ?string $pluralModelLabel = 'program kerja';
 
-    protected static ?string $navigationLabel = 'Foto Program Kerja';
+    protected static ?string $navigationLabel = 'Program Kerja';
 
     protected static ?int $navigationSort = 3;
-
-    public static function canCreate(): bool
-    {
-        return false;
-    }
-
-    public static function canDelete($record): bool
-    {
-        return false;
-    }
 
     public static function form(Schema $schema): Schema
     {
@@ -58,6 +49,7 @@ class ProgramFotoResource extends Resource
     {
         return [
             'index' => ListProgramFotos::route('/'),
+            'create' => CreateProgramFoto::route('/create'),
             'edit' => EditProgramFoto::route('/{record}/edit'),
         ];
     }

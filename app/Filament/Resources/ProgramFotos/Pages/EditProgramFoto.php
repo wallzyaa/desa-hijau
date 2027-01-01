@@ -9,5 +9,5 @@ class EditProgramFoto extends EditRecord
 {
     protected static string $resource = ProgramFotoResource::class;
 
-    protected static ?string $title = 'Ubah Foto Program Kerja';
+    protected static ?string $title = 'Ubah Program Kerja';
 }

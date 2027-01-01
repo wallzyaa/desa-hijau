@@ -150,25 +150,25 @@ class PlantProfileTest extends TestCase
         $this->get('/tanaman/'.$p->slug)
             ->assertOk()
             ->assertSeeInOrder([
-                'Deskripsi', 'Paragraf deskripsi.', 'Catatan kecil deskripsi.',
+                'Tentang', 'Budidaya', 'Hama &amp; Penyakit',
                 'Manfaat', 'Manfaat tanaman.',
                 'Syarat tumbuh', 'Suhu optimal 22-30 °C.',
-                'Masa panen', 'Panen mulai 50-60 HST.',
-                'Cara tanam',
                 'Perawatan',
-                'Ciri-ciri',
-                'Hama dan penyakit', 'Kutu daun', 'Konservasi predator', 'Pestisida pilihan terakhir.',
+                'Masa panen', 'Panen mulai 50-60 HST.',
                 'Tips budidaya', 'Tanam pagi atau sore.', 'Petik saat masih mengilap.',
-            ]);
+                'Hama dan penyakit', 'Kutu daun', 'Konservasi predator', 'Pestisida pilihan terakhir.',
+            ], false)
+            ->assertDontSee('>Deskripsi<', false);
     }
 
     public function test_blok_info_baru_tersembunyi_saat_kosong(): void
     {
-        $p = $this->buat(['deskripsi' => 'Hanya deskripsi.']);
+        $p = $this->buat(['deskripsi' => 'Hanya deskripsi.', 'famili' => null, 'nama_ilmiah' => null]);
 
         $this->get('/tanaman/'.$p->slug)
             ->assertOk()
-            ->assertSee('Deskripsi')
+            ->assertSee('Hanya deskripsi.')
+            ->assertDontSee('data-plant-tabs', false)
             ->assertDontSee('Syarat tumbuh')
             ->assertDontSee('Masa panen')
             ->assertDontSee('Hama dan penyakit')
@@ -202,8 +202,8 @@ class PlantProfileTest extends TestCase
             ->assertSee('Hama atau penyakit')
             ->assertSee('Gejala')
             ->assertSee('Pengendalian')
-            ->assertSee('hidden overflow-hidden rounded-xl border border-[#DCE5DC] bg-white md:block', false)
-            ->assertSee('space-y-2 md:hidden', false)
+            ->assertSee('hidden overflow-x-auto md:block', false)
+            ->assertSee('divide-y divide-line md:hidden', false)
             ->assertSee('Kutu daun')
             ->assertSee('Daun mengerut')
             ->assertSee('Konservasi predator')

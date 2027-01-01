@@ -4,8 +4,23 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Roboto', Arial, sans-serif;
+
+    --color-brand: #14532D;
+    --color-brand-dark: #112A1E;
+    --color-accent: #B4532F;
+    --color-accent-dark: #8F3D20;
+    --color-accent-soft: #F8E9E2;
+    --color-surface: #FFFFFF;
+    --color-line: #C9D5CC;
+    --color-ink: #1F2937;
+    --color-muted: #4B5563;
+}
+
+@layer base {
+    h1, h2, h3, h4, h5, h6 {
+        font-weight: 400;
+    }
 }
 
 /* Sembunyikan scrollbar carousel hero (tetap bisa digeser). */

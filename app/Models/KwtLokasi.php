@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -19,7 +20,12 @@ class KwtLokasi extends Model
         'slug',
         'deskripsi',
         'penjelasan',
+        'tahun_berdiri',
+        'jumlah_anggota',
+        'ketua',
+        'jadwal_kegiatan',
         'foto',
+        'galeri',
         'lokasi_label',
         'maps_url',
         'narahubung_nama',
@@ -43,6 +49,7 @@ class KwtLokasi extends Model
     protected function casts(): array
     {
         return [
+            'galeri' => 'array',
             'urutan' => 'integer',
             'aktif' => 'boolean',
         ];
@@ -51,6 +58,15 @@ class KwtLokasi extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    /**
+     * Daftar tanaman dari Katalog Tanaman yang dibudidayakan di KWT ini.
+     */
+    public function plants(): BelongsToMany
+    {
+        return $this->belongsToMany(Plant::class, 'kwt_lokasi_plant')
+            ->orderBy('nama_tanaman');
     }
 
     public static function uniqueSlug(string $nama, ?int $ignoreId = null): string
@@ -117,6 +133,58 @@ class KwtLokasi extends Model
         }
 
         return $placeholder;
+    }
+
+    /**
+     * Daftar URL foto galeri kegiatan yang siap dipakai di <img>.
+     *
+     * @return list<string>
+     */
+    public function getGaleriSrcAttribute(): array
+    {
+        return array_column($this->galeri_items, 'url');
+    }
+
+    /**
+     * Daftar item galeri kegiatan terstruktur (url, judul, keterangan).
+     * Mendukung entri string path biasa maupun array asosiatif.
+     *
+     * @return list<array{url: string, judul: string|null, keterangan: string|null}>
+     */
+    public function getGaleriItemsAttribute(): array
+    {
+        $items = is_array($this->galeri) ? $this->galeri : [];
+        $hasil = [];
+
+        foreach ($items as $item) {
+            if (is_array($item)) {
+                $foto = trim((string) ($item['foto'] ?? $item['url'] ?? ''));
+                $judul = filled($item['judul'] ?? null) ? trim((string) $item['judul']) : null;
+                $keterangan = filled($item['keterangan'] ?? $item['deskripsi'] ?? null)
+                    ? trim((string) ($item['keterangan'] ?? $item['deskripsi']))
+                    : null;
+            } else {
+                $foto = trim((string) $item);
+                $judul = null;
+                $keterangan = null;
+            }
+
+            if ($foto === '') {
+                continue;
+            }
+
+            if (Str::startsWith($foto, ['http://', 'https://', '//', 'data:'])) {
+                $hasil[] = ['url' => $foto, 'judul' => $judul, 'keterangan' => $keterangan];
+
+                continue;
+            }
+
+            if (Storage::disk('public')->exists($foto)) {
+                $hasil[] = ['url' => Storage::disk('public')->url($foto), 'judul' => $judul, 'keterangan' => $keterangan];
+            }
+        }
+
+        return $hasil;
     }
 
     /**

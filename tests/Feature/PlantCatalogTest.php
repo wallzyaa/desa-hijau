@@ -80,8 +80,8 @@ class PlantCatalogTest extends TestCase
             ->assertSee('Jahe')
             ->assertSee('Zingiber officinale Roscoe')
             ->assertSee('Rimpang')
-            ->assertSee('8-10 bulan')
             ->assertSee('Belum ditanam')
+            ->assertDontSee('>Estimasi panen<', false)
             ->assertDontSee('Beli bibit');
     }
 

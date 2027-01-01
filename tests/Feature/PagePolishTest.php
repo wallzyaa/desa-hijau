@@ -41,7 +41,6 @@ class PagePolishTest extends TestCase
         $this->get('/')->assertOk()->assertSee('<title>Beranda | Desa Hijau Sukajaya</title>', false);
         $this->get('/tanaman')->assertOk()->assertSee('<title>Katalog Tanaman | Desa Hijau Sukajaya</title>', false);
         $this->get('/tanaman/jahe')->assertOk()->assertSee('<title>Jahe | Desa Hijau Sukajaya</title>', false);
-        $this->get('/tentang')->assertOk()->assertSee('<title>Tentang | Desa Hijau Sukajaya</title>', false);
         $this->get('/halaman-tidak-ada')->assertNotFound()->assertSee('<title>Halaman tidak ditemukan | Desa Hijau Sukajaya</title>', false);
 
         config(['app.name' => 'Nama Uji']);
@@ -138,16 +137,16 @@ class PagePolishTest extends TestCase
         $this->assertSame('Belum ditanam', $c->fresh()->status);
     }
 
-    public function test_blok_info_detail_memakai_komponen_kartu_hijau_dan_fakta(): void
+    public function test_blok_info_detail_memakai_satu_kartu_putih_bertab(): void
     {
         $this->buatJahe();
 
         $this->get('/tanaman/jahe')
             ->assertOk()
-            ->assertSee('rounded-2xl border border-[#DCE5DC] border-b-[3px] border-b-[#C25934] bg-white', false)
+            ->assertSee('overflow-hidden rounded-2xl border border-line bg-white shadow-sm', false)
             ->assertSee('Bagian yang dimanfaatkan')
-            ->assertSee('Estimasi panen')
-            ->assertSee('8-10 bulan');
+            ->assertDontSee('>Estimasi panen<', false)
+            ->assertDontSee('border-b-[3px] border-b-accent', false);
     }
 
     public function test_hero_desktop_punya_kelas_tinggi_dan_judul_besar(): void
@@ -202,17 +201,15 @@ class PagePolishTest extends TestCase
     {
         $this->buatJahe();
 
-        foreach (['/', '/tanaman', '/tentang'] as $url) {
+        foreach (['/', '/tanaman'] as $url) {
             $this->get($url)
                 ->assertOk()
                 ->assertSee('max-w-7xl', false)
-                ->assertSee('sm:px-6 lg:px-8', false)
-                ->assertDontSee('max-w-5xl', false);
+                ->assertSee('sm:px-6 lg:px-8', false);
         }
 
-        // Detail memakai kontainer bersama; tentang memakai lebar baca max-w-3xl.
+        // Detail memakai kontainer bersama.
         $this->get('/tanaman/jahe')->assertOk()->assertSee('max-w-7xl', false);
-        $this->get('/tentang')->assertOk()->assertSee('mx-auto max-w-3xl', false);
     }
 
     public function test_grid_kartu_2_kolom_hp_3_kolom_sm_4_kolom_lg(): void
@@ -225,19 +222,26 @@ class PagePolishTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4', false);
+            ->assertSee('grid-cols-1 gap-4 md:grid-cols-3 md:gap-5', false);
     }
 
     public function test_footer_empat_kolom_sukatani_purwakarta_di_desktop(): void
     {
-        $this->get('/')
-            ->assertOk()
-            ->assertSee('bg-[#112A1E]', false)
+        $this->get('/')->assertOk()->assertSee('bg-brand-dark', false)
             ->assertSee('grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4', false)
             ->assertSee('Kec. Sukatani, Kab. Purwakarta')
             ->assertDontSee('Karawang')
             ->assertSee('https://sukajaya.id', false)
             ->assertSee('Website resmi dan informasi pelayanan Desa Sukajaya.')
             ->assertSee('border-t border-white/15 pt-6 text-center', false);
+    }
+
+    public function test_tombol_search_navbar_disembunyikan_hanya_di_halaman_katalog(): void
+    {
+        $this->buatJahe();
+
+        $this->get('/')->assertOk()->assertSee('aria-label="Cari tanaman"', false);
+        $this->get('/tanaman/jahe')->assertOk()->assertSee('aria-label="Cari tanaman"', false);
+        $this->get('/tanaman')->assertOk()->assertDontSee('aria-label="Cari tanaman"', false);
     }
 }

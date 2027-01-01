@@ -1,25 +1,22 @@
 @props(['plant'])
 
-<article class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-shadow duration-200 hover:shadow-[0_12px_28px_rgba(0,0,0,0.25)]">
-    <a href="{{ route('plants.show', $plant) }}"
-       class="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
-       aria-label="Lihat detail {{ $plant->nama_tanaman }}">
-        <div class="aspect-[4/3] overflow-hidden bg-green-50">
-            <img src="{{ $plant->foto_src }}"
-                 alt="Foto {{ $plant->nama_tanaman }}"
-                 loading="lazy"
-                 class="h-full w-full object-cover"
-                 onerror="this.onerror=null;this.src='{{ asset('images/placeholder-tanaman.svg') }}';">
-        </div>
-    </a>
+<a href="{{ route('plants.show', $plant) }}"
+   aria-label="Lihat detail {{ $plant->nama_tanaman }}"
+   {{ $attributes->merge(['class' => 'group block cursor-pointer overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(0,0,0,0.25)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand']) }}>
+    <div class="aspect-[4/3] overflow-hidden bg-green-50">
+        <img src="{{ $plant->foto_src }}"
+             alt="Foto {{ $plant->nama_tanaman }}"
+             loading="lazy"
+             class="h-full w-full object-cover"
+             onerror="this.onerror=null;this.src='{{ asset('images/placeholder-tanaman.svg') }}';">
+    </div>
 
     <div class="p-3 sm:p-4">
-        <h3 class="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-gray-900 sm:text-base">
-            <a href="{{ route('plants.show', $plant) }}"
-               class="hover:text-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700">{{ $plant->nama_tanaman }}</a>
+        <h3 class="line-clamp-2 min-h-[2.5rem] text-[18px] font-medium leading-snug text-ink transition-colors group-hover:text-brand">
+            {{ $plant->nama_tanaman }}
         </h3>
 
-        <p class="mt-0.5 truncate text-xs italic text-gray-500 sm:text-sm">{{ $plant->nama_ilmiah ?: ' ' }}</p>
+        <p class="mt-0.5 truncate text-xs italic text-muted sm:text-sm">{{ $plant->nama_ilmiah ?: ' ' }}</p>
 
         <div class="mt-2 flex flex-wrap items-center gap-1.5">
             <x-badge :class="$plant->kategori_badge_class">{{ $plant->kategori }}</x-badge>
@@ -28,4 +25,4 @@
             </x-badge>
         </div>
     </div>
-</article>
+</a>

@@ -29,27 +29,31 @@ class PlantHeroTest extends TestCase
         $this->get('/tanaman/'.$tomat->slug)
             ->assertOk()
             ->assertSee('aria-label="Ringkasan tanaman"', false)
-            ->assertSee('border-b border-[#0B1C14] bg-[#112A1E]', false)
-            ->assertSee('ring-1 ring-white/15 shadow-lg shadow-black/25', false)
+            ->assertSee('m-0 w-full border-0 bg-brand-dark', false)
             ->assertSee('text-white', false)
             ->assertSee('loading="eager"', false)
             ->assertSee('fetchpriority="high"', false)
-            ->assertSee('lg:grid lg:grid-cols-2 lg:items-center lg:gap-10', false)
-            ->assertSee('lg:h-[420px]', false);
+            ->assertSee('lg:grid lg:min-h-[420px] lg:grid-cols-2', false)
+            ->assertSee('lg:h-full lg:min-h-[420px]', false)
+            ->assertDontSee('ring-1 ring-white/15 shadow-lg shadow-black/25', false);
     }
 
-    public function test_breadcrumb_famili_genus_dan_klasifikasi_hanya_tampil_kalau_famili_terisi(): void
+    public function test_breadcrumb_famili_genus_dihapus_dan_klasifikasi_hanya_tampil_kalau_famili_terisi(): void
     {
         $tomat = $this->buat();
 
         $respons = $this->get('/tanaman/'.$tomat->slug)
             ->assertOk()
-            ->assertSee('Solanaceae › Solanum')
             ->assertSee('Klasifikasi ilmiah')
             ->assertSeeInOrder(['Famili', 'Solanaceae', 'Genus', 'Solanum', 'Spesies', 'Solanum lycopersicum L.']);
 
+        $html = $respons->getContent();
+        $matches = [];
+        $this->assertSame(1, preg_match('/<section[^>]*aria-label="Ringkasan tanaman"[^>]*>(.*?)<\/section>/s', $html, $matches));
+        $this->assertStringNotContainsString('Solanaceae › Solanum', $matches[1]);
+
         // Klasifikasi hanya muncul sekali (tidak ada blok lama di bawah blok info).
-        $this->assertSame(1, substr_count($respons->getContent(), 'aria-label="Klasifikasi ilmiah"'));
+        $this->assertSame(1, substr_count($html, 'aria-label="Klasifikasi ilmiah"'));
 
         $tanpaFamili = $this->buat(['nama_tanaman' => 'Kangkung', 'famili' => null, 'nama_ilmiah' => 'Ipomoea aquatica Forssk.']);
 
@@ -64,10 +68,14 @@ class PlantHeroTest extends TestCase
     {
         $tomat = $this->buat();
 
-        $this->get('/tanaman/'.$tomat->slug)
+        $respons = $this->get('/tanaman/'.$tomat->slug)
             ->assertOk()
-            ->assertSeeInOrder(['Solanaceae › Solanum', 'Klasifikasi ilmiah'])
+            ->assertSee('Klasifikasi ilmiah')
             ->assertDontSee('Beli bibit');
+
+        $matches = [];
+        $this->assertSame(1, preg_match('/<section[^>]*aria-label="Ringkasan tanaman"[^>]*>(.*?)<\/section>/s', $respons->getContent(), $matches));
+        $this->assertStringNotContainsString('Solanaceae › Solanum', $matches[1]);
     }
 
     public function test_ringkasan_deskripsi_dipotong_di_batas_kata_dengan_elipsis(): void
@@ -77,9 +85,7 @@ class PlantHeroTest extends TestCase
 
         $this->get('/tanaman/'.$tomat->slug)
             ->assertOk()
-            ->assertSee('…')
-            // Deskripsi lengkap tetap ada di blok Deskripsi.
-            ->assertSee($panjang);
+            ->assertSee('…');
     }
 
     public function test_ringkasan_deskripsi_dipotong_di_akhir_kalimat(): void

@@ -135,7 +135,7 @@ class PlantBrowseTest extends TestCase
     {
         $this->get('/tanaman')
             ->assertOk()
-            ->assertSee('overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-shadow duration-200 hover:shadow-[0_12px_28px_rgba(0,0,0,0.25)]', false)
+            ->assertSee('group block cursor-pointer overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(0,0,0,0.25)]', false)
             // Efek hijau saat hover dihapus.
             ->assertDontSee('hover:border-green-200', false)
             ->assertDontSee('hover:shadow-md', false)
@@ -166,17 +166,17 @@ class PlantBrowseTest extends TestCase
     {
         $plant = Plant::firstOrFail();
 
-        // Di beranda: Beranda aktif, Katalog normal pudar tanpa kapsul hijau pekat.
+        // Di beranda: Beranda aktif solid brand dengan garis bawah 2px, Katalog ink tanpa opacity.
         $homeHtml = $this->get('/')->assertOk()->getContent();
-        $this->assertStringContainsString('text-[#14532d] underline decoration-[#14532d]/60', $homeHtml);
-        $this->assertStringContainsString('text-[#14532d]/70', $homeHtml);
+        $this->assertStringContainsString('text-brand underline decoration-brand decoration-2', $homeHtml);
+        $this->assertStringContainsString('text-ink', $homeHtml);
         $this->assertStringNotContainsString('bg-green-800 px-3 text-[13px] font-semibold text-white', $homeHtml);
 
-        // Di katalog dan detail: Katalog aktif (aria-current="page"), Beranda pudar.
+        // Di katalog dan detail: Katalog aktif (aria-current="page"), Beranda ink.
         foreach (['/tanaman', '/tanaman/'.$plant->slug] as $url) {
             $html = $this->get($url)->assertOk()->getContent();
             $this->assertMatchesRegularExpression('/href="[^"]*\/tanaman"[^>]*aria-current="page"/', $html);
-            $this->assertStringContainsString('text-[#14532d]/70', $html);
+            $this->assertStringContainsString('text-ink', $html);
         }
     }
 
@@ -190,14 +190,12 @@ class PlantBrowseTest extends TestCase
 
         $this->get('/tanaman/'.$plant->slug)
             ->assertOk()
-            ->assertSee('Deskripsi')
             ->assertSee('Hanya deskripsi.')
+            ->assertDontSee('data-plant-tabs', false)
             ->assertDontSee('Manfaat')
-            ->assertDontSee('Cara tanam')
             ->assertDontSee('Perawatan')
-            ->assertDontSee('Ciri-ciri')
             ->assertDontSee('Bagian yang dimanfaatkan')
-            ->assertDontSee('Estimasi panen')
+            ->assertDontSee('>Estimasi panen<', false)
             ->assertDontSee('Beli bibit');
     }
 
@@ -219,21 +217,24 @@ class PlantBrowseTest extends TestCase
             ->assertDontSee('Beli bibit')
             ->assertDontSee('https://shopee.co.id/search?keyword=bibit%20jahe%20rimpang', false);
 
-        // Urutan blok info pada data lengkap (Terong Ungu).
+        // Urutan tab dan bagian info pada data lengkap (Terong Ungu).
         $this->get('/tanaman/terong-ungu')
             ->assertOk()
             ->assertSeeInOrder([
-                'Deskripsi',
+                'Tentang',
+                'Budidaya',
+                'Hama &amp; Penyakit',
                 'Manfaat',
-                'Syarat tumbuh',
-                'Masa panen',
-                'Perawatan',
-                'Hama dan penyakit',
-                'Tips budidaya',
                 'Bagian yang dimanfaatkan',
-                'Estimasi panen',
-                'Lihat semua tanaman',
-            ]);
+                'Syarat tumbuh',
+                'Perawatan',
+                'Masa panen',
+                'Tips budidaya',
+                'Hama dan penyakit',
+                'Kembali ke Beranda',
+            ], false)
+            ->assertDontSee('>Deskripsi<', false)
+            ->assertDontSee('>Estimasi panen<', false);
     }
 
     public function test_catatan_tanaman_obat_hanya_muncul_untuk_kategori_tanaman_obat(): void
@@ -247,16 +248,16 @@ class PlantBrowseTest extends TestCase
             ->assertDontSee('Informasi ini bersifat umum dan bukan pengganti saran tenaga kesehatan.');
     }
 
-    public function test_beranda_menampilkan_empat_unggulan_dengan_yang_sudah_ditanam_didahulukan(): void
+    public function test_beranda_menampilkan_tiga_unggulan_dengan_yang_sudah_ditanam_didahulukan(): void
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Terong Ungu')
-            ->assertSee('Tomat')
             ->assertSee('Cabai Rawit')
             ->assertSee('Jahe Emprit')
+            ->assertSee('Terong Ungu')
+            ->assertDontSee('Tomat')
             ->assertDontSee('Kumis Kucing')
-            ->assertSee('Pilihan tanaman yang sudah ditanam warga.');
+            ->assertDontSee('Pilihan tanaman yang sudah ditanam warga.');
     }
 
     public function test_beranda_tidak_merujuk_hero_jpg_kalau_file_tidak_ada(): void
@@ -298,7 +299,7 @@ class PlantBrowseTest extends TestCase
             ->assertSee('bg-sky-100 text-sky-800', false)
             // Status: pil bergaris putih + titik warna, bukan latar kuning/hijau penuh
             ->assertSee('border border-green-700/40 bg-white text-green-800', false)
-            ->assertSee('border border-gray-300 bg-white text-gray-600', false)
+            ->assertSee('border border-[#9CA3AF] bg-white text-[#374151]', false)
             ->assertSee('bg-green-700', false)
             ->assertSee('bg-gray-400', false)
             ->assertDontSee('bg-amber-100', false);
@@ -343,20 +344,12 @@ class PlantBrowseTest extends TestCase
             ->assertDontSee('Karawang')
             ->assertDontSee('halo@desahijau.test')
             ->assertDontSee('https://wa.me/628123456789', false)
-            ->assertDontSee('https://instagram.com/desahijau', false);
-
-        // Kontak & medsos lengkap tetap tampil di halaman Tentang & Kontak.
-        $this->get('/tentang')
-            ->assertOk()
-            ->assertSee('halo@desahijau.test')
-            ->assertSee('https://wa.me/628123456789', false)
-            ->assertSee('https://instagram.com/desahijau', false);
+            ->assertDontSee('https://instagram.com/desahijau', false)
+            ->assertDontSee('/tentang', false);
     }
 
-    public function test_halaman_tentang_dapat_dibuka(): void
+    public function test_halaman_tentang_sudah_dihapus(): void
     {
-        $this->get('/tentang')
-            ->assertOk()
-            ->assertSee('Tentang Desa Hijau Sukajaya');
+        $this->get('/tentang')->assertNotFound();
     }
 }

@@ -4,7 +4,7 @@
 
 @section('content')
     <x-container class="py-5 sm:py-8">
-        <h1 class="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">Katalog Tanaman</h1>
+        <h1 class="text-2xl font-normal tracking-tight text-gray-900 sm:text-3xl">Katalog Tanaman</h1>
 
         <form method="GET" action="{{ route('plants.index') }}" role="search" class="mt-4">
             @if ($kategori)
@@ -16,7 +16,7 @@
                        placeholder="Cari nama tanaman"
                        autocomplete="off"
                        @if (request()->boolean('fokus')) autofocus @endif
-                       class="h-11 min-w-0 flex-1 rounded-full border border-green-200 bg-white px-4 text-base text-gray-900 placeholder:text-gray-400 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100">
+                       class="h-11 min-w-0 flex-1 rounded-full border border-line bg-white px-4 text-base text-ink placeholder:text-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-green-100">
                 <button type="submit" class="h-11 shrink-0 rounded-full bg-green-800 px-5 text-sm font-semibold text-white transition hover:bg-green-900">
                     Cari
                 </button>
@@ -27,7 +27,7 @@
             <x-category-chips :aktif="$kategori" :q="$q ?: null" />
         </div>
 
-        <p class="mt-4 text-sm text-gray-600">{{ $total }} tanaman ditemukan</p>
+        <p class="mt-4 text-sm text-muted">{{ $total }} tanaman ditemukan</p>
 
         @if ($plants->isEmpty())
             <div class="mt-4 flex flex-col items-center gap-2 rounded-2xl border border-dashed border-green-200 bg-green-50/40 px-4 py-12 text-center">

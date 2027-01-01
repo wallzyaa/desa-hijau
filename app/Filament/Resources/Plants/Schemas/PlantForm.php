@@ -142,8 +142,9 @@ class PlantForm
                             ->disk('public')
                             ->directory('plants')
                             ->visibility('public')
-                            ->maxSize(8192)
-                            ->helperText('JPG/PNG/WebP, maksimal 8 MB. Foto otomatis diperkecil (lebar maks 1200 px, JPEG kualitas 80) agar ringan dibuka di HP. Kosongkan untuk memakai gambar placeholder.')
+                            ->maxSize(5120)
+                            ->rule(fn () => PlantPhoto::minWidthRule(1200, 'Foto terlalu kecil, gunakan lebar minimal 1600px.'))
+                            ->helperText('JPG/PNG/WebP, maksimal 5 MB, lebar minimal 1200 px (disarankan 1600 px). Foto disimpan hingga 1920 px, JPEG kualitas 85. Kosongkan untuk memakai gambar placeholder.')
                             ->saveUploadedFileUsing(fn (UploadedFile $file): ?string => app(PlantPhoto::class)->store($file))
                             ->columnSpanFull(),
                         TextInput::make('link_bibit')

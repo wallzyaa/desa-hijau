@@ -11,13 +11,14 @@ Route::get('/', function () {
         ->orderByRaw('status = ? desc', [Plant::STATUS_SUDAH])
         ->orderByDesc('created_at')
         ->orderBy('nama_tanaman')
-        ->take(4)
+        ->take(3)
         ->get();
 
     $slides = HeroSlide::query()->aktif()->urut()->get();
+    $heroUtama = \App\Models\HeroSetting::utama();
     $kwtLokasis = KwtLokasi::query()->aktif()->urut()->get();
 
-    return view('home', compact('unggulan', 'slides', 'kwtLokasis'));
+    return view('home', compact('unggulan', 'slides', 'heroUtama', 'kwtLokasis'));
 })->name('home');
 
 Route::get('/tanaman', [PlantController::class, 'index'])->name('plants.index');
@@ -30,7 +31,19 @@ Route::get('/kwt/{kwtLokasi:slug}', function (KwtLokasi $kwtLokasi) {
     return view('kwt.show', ['lokasi' => $kwtLokasi]);
 })->name('kwt.show');
 
-Route::get('/tentang', fn () => view('about'))->name('about');
+Route::get('/program/{kunci}', function (string $kunci) {
+    $program = \App\Models\ProgramFoto::query()->where('kunci', $kunci)->first();
+    $kegiatan = \App\Models\ProgramFoto::kegiatanUntuk($kunci);
+
+    abort_if($program === null && $kegiatan === [], 404);
+
+    $program ??= new \App\Models\ProgramFoto(['kunci' => $kunci]);
+
+    return view('program.show', [
+        'program' => $program,
+        'ikon' => $program->ikon ?: ($kegiatan['ikon'] ?? null),
+    ]);
+})->name('program.show');
 
 /*
 |--------------------------------------------------------------------------

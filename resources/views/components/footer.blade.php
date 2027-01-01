@@ -8,7 +8,7 @@
     $lokasi = trim((string) config('desa_hijau.alamat')) ?: 'Kec. Sukatani, Kab. Purwakarta';
 @endphp
 
-<footer class="mt-14 border-t border-[#0B1C14] bg-[#112A1E] text-white">
+<footer class="mt-6 border-t border-[#0B1C14] bg-brand-dark text-white">
     <x-container class="py-10">
         <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div>
@@ -27,7 +27,6 @@
                 <p class="text-xs font-semibold uppercase tracking-wider text-[#A7F3D0]">Tautan</p>
                 <a href="{{ route('home') }}" class="w-fit font-medium text-white/90 transition hover:text-white hover:underline">Beranda</a>
                 <a href="{{ route('plants.index') }}" class="w-fit font-medium text-white/90 transition hover:text-white hover:underline">Katalog Tanaman</a>
-                <a href="{{ route('about') }}" class="w-fit font-medium text-white/90 transition hover:text-white hover:underline">Tentang &amp; Kontak</a>
             </nav>
 
             <div class="text-sm">
